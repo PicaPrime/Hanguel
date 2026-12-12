@@ -1,0 +1,204 @@
+// Checking typed and spoken answers, with specific feedback instead of a bare "wrong".
+import {
+  CHO,
+  JUNG,
+  ROM_JUNG,
+  compareBlocks,
+  compose,
+  decompose,
+  editDistance,
+  isHangul,
+  isVowel,
+  jamoSimilarity,
+  romanize,
+  withIeung,
+} from './hangul.js';
+
+const SINO_DIGITS = { 0: '영', 1: '일', 2: '이', 3: '삼', 4: '사', 5: '오', 6: '육', 7: '칠', 8: '팔', 9: '구' };
+
+/** Keep only Hangul (and digits), NFC-normalised. */
+export const normalizeHangul = (s) => (s ?? '').normalize('NFC').replace(/[^\p{Script=Hangul}0-9]/gu, '');
+
+/** Speech engines often write numbers as digits: 2 → 이, 5 → 오. */
+const digitsToHangul = (s) => s.replace(/[0-9]/g, (d) => SINO_DIGITS[d]);
+
+export const normalizeRoman = (s) => (s ?? '').toLowerCase().replace(/[^a-z]/g, '');
+
+/** Every Hangul spelling we accept for an item. */
+export function hangulTargets(item) {
+  const forms = new Set([item.hangul]);
+  if (item.kind === 'vowel') forms.add(item.syllable); // ㅏ or 아
+  return [...forms].map(normalizeHangul);
+}
+
+const PART_NAMES = { consonant: 'first consonant', vowel: 'vowel', final: 'final consonant' };
+const ordinal = (n) => ['1st', '2nd', '3rd', '4th', '5th'][n] ?? `${n + 1}th`;
+
+/** A sentence that says exactly which part of which block differs. */
+export function explainDifference(target, attempt) {
+  if (!attempt) return '';
+  const T = [...target];
+  const A = [...attempt];
+  if (T.length !== A.length) {
+    return `“${target}” has ${T.length} block${T.length > 1 ? 's' : ''}; your answer has ${A.length}.`;
+  }
+  const notes = compareBlocks(target, attempt)
+    .map((b, i) => {
+      if (b.ok || !b.wrong?.length) return null;
+      const where = T.length > 1 ? ` in the ${ordinal(i)} block` : '';
+      return b.wrong
+        .map((w) => `the ${PART_NAMES[w.part]}${where} should be ${w.want || 'empty'}, not ${w.got || 'empty'}`)
+        .join(', and ');
+    })
+    .filter(Boolean);
+  if (!notes.length) return '';
+  const text = notes.join('; ');
+  return text.charAt(0).toUpperCase() + text.slice(1) + '.';
+}
+
+/** Typed Hangul answer. */
+export function checkHangul(input, item) {
+  const answer = normalizeHangul(input);
+  if (!answer) return { status: 'empty' };
+  const targets = hangulTargets(item);
+  if (targets.includes(answer)) return { status: 'correct' };
+  // Vowel items: typing the bare vowel without ㅇ is close but not a full syllable.
+  if (item.kind === 'vowel' && answer.length === 1 && decompose(answer)?.jung === item.hangul) {
+    return { status: 'correct' };
+  }
+  const target = item.kind === 'vowel' ? item.syllable : item.hangul;
+  // A bare vowel (ㅓ) is read as its syllable (어) so the difference can be named.
+  const asSyllables = [...answer].map((ch) => (isVowel(ch) ? withIeung(ch) : ch)).join('');
+  if (item.kind === 'vowel' && answer.length === 1) {
+    const got = decompose(asSyllables)?.jung;
+    if (got && got !== item.hangul) {
+      return {
+        status: 'wrong',
+        detail: `You typed ${got} [${ROM_JUNG[got]}]; this one is ${item.hangul} [${ROM_JUNG[item.hangul]}].`,
+      };
+    }
+  }
+  if (asSyllables === target) {
+    const bare = [...answer].find(isVowel);
+    return { status: 'wrong', detail: `A vowel never stands alone in a word: write ${withIeung(bare)}, not ${bare}.` };
+  }
+  const detail = explainDifference(target, asSyllables);
+  if (detail) return { status: 'wrong', detail };
+  const T = [...target];
+  return {
+    status: 'wrong',
+    detail:
+      T.length > 1
+        ? `Write it as ${T.length} blocks, each a consonant with its vowel: ${T.join(' + ')}.`
+        : `Write ㅇ and the vowel together in one block: ${target}.`,
+  };
+}
+
+/** Every open syllable (no final consonant) by its romanization: “yo” → 요. */
+const SYLLABLE_BY_ROMAN = (() => {
+  const map = new Map();
+  for (const cho of CHO) {
+    for (const jung of JUNG) {
+      const s = compose(cho, jung);
+      const r = romanize(s);
+      if (!map.has(r)) map.set(r, s);
+    }
+  }
+  return map;
+})();
+
+/**
+ * Read a romanized answer as syllables, using the learner's own hyphens or
+ * spaces when given, otherwise the split that best matches the target.
+ * Returns one { roman, hangul } per block, or null if it can't be read.
+ */
+function readSyllables(raw, wantRomans) {
+  const n = wantRomans.length;
+  const pieces = (raw ?? '')
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter(Boolean);
+  const asBlocks = (parts) => parts.map((r) => ({ roman: r, hangul: SYLLABLE_BY_ROMAN.get(r) }));
+  if (pieces.length === n && pieces.every((p) => SYLLABLE_BY_ROMAN.has(p))) return asBlocks(pieces);
+  const text = pieces.join('');
+  let best = null;
+  const walk = (rest, parts) => {
+    if (parts.length === n) {
+      if (rest) return;
+      const misses = parts.filter((p, i) => p !== wantRomans[i]).length;
+      if (!best || misses < best.misses) best = { parts: [...parts], misses };
+      return;
+    }
+    for (let len = 1; len <= Math.min(4, rest.length); len++) {
+      const head = rest.slice(0, len);
+      if (SYLLABLE_BY_ROMAN.has(head)) walk(rest.slice(len), [...parts, head]);
+    }
+  };
+  walk(text, []);
+  return best ? asBlocks(best.parts) : null;
+}
+
+/**
+ * Typed romanization. A slip that turns into another real syllable (yoyu for
+ * yo-yo) is a wrong vowel, never a typo, and the answer says which block
+ * differs. Other one-letter slips in longer answers count, but only softly.
+ */
+export function checkRoman(input, item) {
+  const answer = normalizeRoman(input);
+  if (!answer) return { status: 'empty' };
+  const targets = [item.roman, ...(item.romanAlt ?? [])].map(normalizeRoman);
+  if (targets.includes(answer)) return { status: 'correct' };
+
+  const word = item.kind === 'vowel' ? item.syllable : item.hangul;
+  const blocks = [...word];
+  const wantRomans = blocks.map((b) => romanize(b));
+  const read = readSyllables(input, wantRomans);
+  if (read) {
+    const notes = read
+      .map((got, i) => {
+        if (got.roman === wantRomans[i]) return null;
+        const where = blocks.length > 1 ? `The ${ordinal(i)} block is` : 'It’s';
+        return `${where} “${wantRomans[i]}” (${blocks[i]}), not “${got.roman}” (${got.hangul})`;
+      })
+      .filter(Boolean);
+    if (notes.length) return { status: 'wrong', detail: notes.join('. ') + '.' };
+  }
+
+  const nearest = Math.min(...targets.map((t) => editDistance(t, answer)));
+  if (nearest === 1 && answer.length >= 4) {
+    return { status: 'correct', soft: true, detail: `Watch the spelling: it’s “${item.roman}”.` };
+  }
+  const detail =
+    blocks.length > 1
+      ? `Read it one block at a time: ${blocks.map((b, i) => `${b} “${wantRomans[i]}”`).join(', ')}.`
+      : `${word} is written “${wantRomans[0]}”.`;
+  return { status: 'wrong', detail };
+}
+
+/**
+ * Spoken answer: the recogniser gives several guesses. Correct if any guess
+ * matches; otherwise report the closest guess and how it differs.
+ */
+export function checkSpeech(alternatives, item) {
+  const guesses = (alternatives ?? []).map((a) => digitsToHangul(normalizeHangul(a))).filter(Boolean);
+  if (!guesses.length) return { status: 'empty', heard: '' };
+
+  const targets = [...hangulTargets(item), ...(item.speech ?? []).map((s) => digitsToHangul(normalizeHangul(s)))];
+  const target = item.kind === 'vowel' ? item.syllable : item.hangul;
+  const hit = guesses.find((g) => targets.includes(g));
+  if (hit) return { status: 'correct', heard: hit };
+
+  // Some engines join a repeated word or add filler; accept a guess that contains the word.
+  const contains = target.length > 1 && guesses.find((g) => g.length <= target.length + 2 && g.includes(target));
+  if (contains) return { status: 'correct', heard: contains };
+
+  const best = guesses.map((g) => ({ g, score: jamoSimilarity(target, g) })).sort((a, b) => b.score - a.score)[0];
+  const heard = best.g;
+  return {
+    status: best.score >= 0.6 ? 'close' : 'wrong',
+    heard,
+    heardRoman: [...heard].every(isHangul) ? romanize(heard) : '',
+    score: best.score,
+    detail: explainDifference(target, heard),
+  };
+}

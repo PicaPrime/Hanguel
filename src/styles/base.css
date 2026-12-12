@@ -1,0 +1,421 @@
+/* Tokens, reset, type, the app shell and buttons.
+   Idea: the Korean practice notebook. White paper, ink-navy text, taegeuk blue
+   for actions, and red only where a teacher's pen would mark a correction.
+   Dark: the same sheet at night. Graphite paper, chalk-white ink, and the grid
+   still printed in blue, so it reads as manuscript paper rather than a navy screen. */
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#ffffff, #16181b);
+  --surface: light-dark(#f5f7fb, #1d2024);
+  --ink: light-dark(#1d2433, #ecebe6);
+  --mute: light-dark(#596377, #a4a7ad);
+  --line: light-dark(#dde4ee, #2d3137);
+  --grid: light-dark(#c4d4ec, #3c5276);
+  --blue: light-dark(#0047a0, #8fb6ff);
+  --on-blue: light-dark(#ffffff, #0e1522);
+  --blue-wash: light-dark(#edf3fc, #1b2230);
+  --red: light-dark(#c62a36, #ff8b90);
+  --red-wash: light-dark(#fcefef, #2c1b1d);
+  --green: light-dark(#1b7445, #72d4a2);
+  --green-wash: light-dark(#ebf6ef, #18261f);
+
+  --ui: 'IBM Plex Sans KR', system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+  --glyph: 'Noto Serif KR', 'Nanum Myeongjo', 'Batang', serif;
+
+  /* Controls get a hint of a corner; squares and sections get none. */
+  --radius: 3px;
+  --wrap: 1040px;
+  --tap: 44px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.6 var(--ui);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  margin: 0 0 0.5em;
+  text-wrap: balance;
+  font-weight: 600;
+}
+h1 {
+  font-size: clamp(2rem, 4.2vw, 2.75rem);
+  letter-spacing: -0.01em;
+}
+h2 {
+  font-size: 1.5rem;
+}
+h3 {
+  font-size: 1.125rem;
+}
+p {
+  margin: 0 0 1em;
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--blue);
+  text-underline-offset: 0.18em;
+}
+
+[lang='ko'] {
+  word-break: keep-all;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  background: var(--blue);
+  color: var(--on-blue);
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  z-index: 20;
+}
+.skip:focus {
+  top: 12px;
+}
+
+.lead {
+  font-size: 1.125rem;
+  color: var(--mute);
+  max-width: 62ch;
+}
+.hint {
+  color: var(--mute);
+  font-size: 0.9375rem;
+}
+
+/* ---------- Shell ---------- */
+
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  max-width: var(--wrap);
+  width: 100%;
+  margin: 0 auto;
+  padding: 14px max(4vw, 16px);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--blue);
+  font: 900 1.25rem/1 var(--glyph);
+  color: var(--ink);
+  background:
+    linear-gradient(var(--grid), var(--grid)) center / 1px 100% no-repeat,
+    linear-gradient(var(--grid), var(--grid)) center / 100% 1px no-repeat;
+}
+
+.topnav {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.topnav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0 12px;
+  color: var(--mute);
+  text-decoration: none;
+  font-weight: 500;
+}
+.topnav a:hover {
+  color: var(--ink);
+}
+.topnav a.active {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--blue);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.45em;
+}
+
+/* A count written into a filled square. */
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  background: var(--blue);
+  color: var(--on-blue);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: clamp(12px, 3vw, 32px) max(4vw, 16px) 64px;
+}
+
+.footer {
+  border-top: 1px solid var(--line);
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+.footer p {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 18px max(4vw, 16px);
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0 18px;
+  border-radius: var(--radius);
+  border: 2px solid transparent;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    transform 0.1s;
+  white-space: nowrap;
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.btn--primary {
+  background: var(--blue);
+  color: var(--on-blue);
+}
+.btn--primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--blue) 86%, var(--ink));
+}
+.btn--quiet {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+}
+.btn--quiet:hover:not(:disabled) {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+/* Destructive confirmations are ink, not red: red is kept for marking answers. */
+.btn--danger {
+  background: var(--ink);
+  color: var(--paper);
+}
+/* A control that is recording or listening right now: blue, with a beating dot. */
+.btn--live {
+  background: var(--blue-wash);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.btn--live::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: beat 1s ease-in-out infinite alternate;
+}
+@keyframes beat {
+  to {
+    opacity: 0.25;
+  }
+}
+.btn--good {
+  background: var(--green);
+  color: #fff;
+}
+.btn--small {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 0.9375rem;
+}
+.btn--large {
+  min-height: 52px;
+  padding: 0 24px;
+  font-size: 1.0625rem;
+}
+
+/* Icon controls are squares; circles are kept for sound (icon-btn--sound). */
+.icon-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius);
+  border: 2px solid var(--line);
+  background: var(--paper);
+  color: var(--blue);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.icon-btn:hover {
+  border-color: var(--blue);
+}
+.icon-btn.is-on,
+.icon-btn.is-playing {
+  background: var(--blue-wash);
+  border-color: var(--blue);
+}
+.icon-btn--sound {
+  border-radius: 50%;
+}
+.icon-btn--sm {
+  width: 36px;
+  height: 36px;
+}
+/* The small button looks 36px but takes taps across 44px. */
+.icon-btn--sm::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.icon-btn__word {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.icon-btn--lg .icon-btn__word {
+  font-size: 0.875rem;
+}
+/* No Korean voice: the control is struck through and explains itself when tapped. */
+.icon-btn.is-mute {
+  color: var(--mute);
+  border-color: var(--line);
+  background: linear-gradient(to top right, transparent calc(50% - 1px), var(--mute) 50%, transparent calc(50% + 1px))
+    var(--paper);
+}
+.icon-btn--sm svg {
+  width: 18px;
+  height: 18px;
+}
+.icon-btn--lg {
+  width: 56px;
+  height: 56px;
+}
+.icon-btn--lg svg {
+  width: 26px;
+  height: 26px;
+}
+
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+  font: inherit;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
