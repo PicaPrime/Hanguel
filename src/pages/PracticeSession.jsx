@@ -112,7 +112,7 @@ function PracticeSession({ sessionKey }) {
             : ALL_ITEMS.filter((i) => progress.items[i.id]);
     } else if (lesson) {
       pool = lessonItems(lesson).filter(
-        (i) => set === 'both' || (set === 'vowels' ? i.kind === 'vowel' : i.kind === 'word'),
+        (i) => set === 'both' || (set === 'vowels' ? i.kind !== 'word' : i.kind === 'word'),
       );
     } else pool = [];
     const queue = pickSession(pool, progress.items, size);
@@ -196,7 +196,7 @@ function PracticeSession({ sessionKey }) {
     }
     // "Read and type" promises no sound, so the answer is only read aloud in the other modes.
     if (audible && !settings.noAudio && mode.id !== 'text' && question.type !== 'speak') {
-      speak(item.kind === 'vowel' ? item.syllable : item.hangul);
+      speak(item.syllable);
     }
   };
 
@@ -283,14 +283,14 @@ function PracticeSession({ sessionKey }) {
                 <span lang="ko" className="feedback__hangul">
                   {question.item.hangul}
                 </span>
-                {question.item.kind === 'vowel' && (
+                {question.item.kind !== 'word' && (
                   <span lang="ko" className="feedback__syl">
                     ({question.item.syllable})
                   </span>
                 )}
                 <span>[{question.item.roman}]</span>
                 <span>
-                  {question.item.kind === 'word' ? question.item.meaning : `as in ${question.item.vowel.guide}`}
+                  {question.item.kind === 'word' ? question.item.meaning : question.item.hint}
                 </span>
                 <SayButton text={question.item.syllable} size="sm" />
               </p>
@@ -402,9 +402,9 @@ function ListenPick({ q, result, onAnswer }) {
         result={result}
         onAnswer={onAnswer}
         glyph
-        render={(o) => <span lang="ko">{o.kind === 'vowel' ? o.syllable : o.hangul}</span>}
+        render={(o) => <span lang="ko">{o.syllable}</span>}
         explain={(o) =>
-          `You picked ${o.kind === 'vowel' ? o.syllable : o.hangul}, which sounds like [${o.roman}]${o.kind === 'word' ? ` and means “${o.meaning}”` : ''}.`
+          `You picked ${o.syllable}, which sounds like [${o.roman}]${o.kind === 'word' ? ` and means “${o.meaning}”` : ''}.`
         }
       />
     </>
@@ -412,30 +412,30 @@ function ListenPick({ q, result, onAnswer }) {
 }
 
 function ReadChoose({ q, result, onAnswer }) {
-  const isVowel = q.item.kind === 'vowel';
+  const isLetter = q.item.kind !== 'word';
   return (
     <>
       <div className="prompt">
         <p className="prompt__glyph" lang="ko">
-          {isVowel ? q.item.syllable : q.item.hangul}
+          {q.item.syllable}
         </p>
-        <p className="prompt__ask">{isVowel ? 'How does it sound?' : 'What does it mean?'}</p>
+        <p className="prompt__ask">{isLetter ? 'How does it sound?' : 'What does it mean?'}</p>
       </div>
       <Choices
         q={q}
         result={result}
         onAnswer={onAnswer}
         render={(o) =>
-          isVowel ? (
+          isLetter ? (
             <span>
-              [{o.roman}] as in {o.vowel?.guide ?? o.meaning}
+              [{o.roman}] {o.hint ?? o.meaning}
             </span>
           ) : (
             <span>{o.meaning}</span>
           )
         }
         explain={(o) =>
-          isVowel
+          isLetter
             ? `[${o.roman}] is the sound of ${o.syllable ?? o.hangul}.`
             : `“${o.meaning}” is ${o.hangul} [${o.roman}].`
         }
@@ -451,11 +451,13 @@ function TypeHangul({ q, result, onAnswer, lesson, prompt }) {
   const [msg, setMsg] = useState('');
   const inputRef = useRef(null);
   const item = q.item;
-  const isVowel = item.kind === 'vowel';
+  const isLetter = item.kind !== 'word';
   const highlight = useMemo(
     () => [
       'ㅇ',
-      ...(lesson ? lesson.vowels.flatMap((v) => [v.char, ...(v.parts ?? [])]) : 'ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅔ'.split('')),
+      ...(lesson
+        ? [...lesson.letters.flatMap((v) => [v.char, ...(v.parts ?? [])]), ...(lesson.letterKind === 'consonant' ? ['ㅏ'] : [])]
+        : 'ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅔ'.split('')),
     ],
     [lesson],
   );
@@ -497,9 +499,14 @@ function TypeHangul({ q, result, onAnswer, lesson, prompt }) {
           </div>
         ) : (
           <p className="prompt__text">
-            {isVowel ? (
+            {item.kind === 'consonant' ? (
               <>
-                The vowel that sounds like <strong>[{item.roman}]</strong>, as in {item.vowel.guide}
+                The consonant <strong>{item.letter.nameRoman}</strong> (<span lang="ko">{item.letter.name}</span>),{' '}
+                <strong>[{item.letter.sound}]</strong>: {item.letter.guide}
+              </>
+            ) : isLetter ? (
+              <>
+                The vowel that sounds like <strong>[{item.roman}]</strong>, as in {item.letter.guide}
               </>
             ) : (
               <>“{item.meaning}”</>
@@ -509,14 +516,16 @@ function TypeHangul({ q, result, onAnswer, lesson, prompt }) {
         <p className="prompt__ask">
           {prompt === 'audio'
             ? 'Type what you hear.'
-            : isVowel
-              ? 'Type the vowel on its own or with ㅇ in front. Both count.'
+            : item.kind === 'consonant'
+              ? 'Type the consonant on its own or with ㅏ after it. Both count.'
+              : isLetter
+                ? 'Type the vowel on its own or with ㅇ in front. Both count.'
               : 'Write the Korean word.'}
         </p>
         {hint && !result && (
           <p className="prompt__hint">
             Sounds like “{item.roman}”
-            {isVowel ? '' : `: ${[...item.hangul].length} block${[...item.hangul].length > 1 ? 's' : ''}`}.
+            {isLetter ? '' : `: ${[...item.hangul].length} block${[...item.hangul].length > 1 ? 's' : ''}`}.
           </p>
         )}
       </div>
@@ -568,7 +577,7 @@ function TypeRoman({ q, result, onAnswer }) {
     <>
       <div className="prompt">
         <p className="prompt__glyph" lang="ko">
-          {item.kind === 'vowel' ? item.syllable : item.hangul}
+          {item.syllable}
         </p>
         <p className="prompt__ask">
           Type how it sounds in English letters{item.kind === 'word' ? '. Spaces and hyphens don’t matter' : ''}.
@@ -620,7 +629,7 @@ function Speak({ q, result, onAnswer, onMicBlocked }) {
     <>
       <div className="prompt">
         <p className="prompt__glyph" lang="ko">
-          {item.kind === 'vowel' ? item.syllable : item.hangul}
+          {item.syllable}
         </p>
         <p className="prompt__ask">Read it out loud.</p>
         {showSound ? (
@@ -699,10 +708,10 @@ function Summary({ log, base, backTo, onAgain, onMissed }) {
               {missed.map((it) => (
                 <li key={it.id}>
                   <span lang="ko" className="summary__glyph">
-                    {it.kind === 'vowel' ? `${it.hangul} ${it.syllable}` : it.hangul}
+                    {it.kind === 'word' ? it.hangul : `${it.hangul} ${it.syllable}`}
                   </span>
                   <span>[{it.roman}]</span>
-                  <span>{it.kind === 'word' ? it.meaning : `as in ${it.vowel.guide}`}</span>
+                  <span>{it.kind === 'word' ? it.meaning : it.hint}</span>
                   <SayButton text={it.syllable} size="sm" />
                 </li>
               ))}

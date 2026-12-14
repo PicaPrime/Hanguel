@@ -54,7 +54,7 @@ export default function PracticeSetup() {
   return (
     <form className="setup" onSubmit={start}>
       <div className="setup__status">
-        <ProgressSquares items={items.filter((i) => i.kind === 'vowel')} records={records} />
+        <ProgressSquares items={items.filter((i) => i.kind !== 'word')} records={records} />
         <ProgressLegend />
         <p>
           {due > 0

@@ -1,8 +1,9 @@
 // Lesson content. Lesson 1 follows Sadia's "Class 01: Korean Introduction & Basic
 // Vowels" handout. Lesson 2 follows the compound-vowel pages at the end of the same
 // handout. Extra words come from the "First Hangul words" practice page.
+// Lesson 3 follows Sadia's "Class 02: Basic Consonants" handout.
 
-import { withIeung } from '../lib/hangul.js';
+import { compose, romanize, withIeung } from '../lib/hangul.js';
 
 // Mouth shapes drawn by <MouthShape>: wide, relaxed, round, pursed, flat, smile.
 const MOUTH = {
@@ -113,6 +114,82 @@ export const COMPOUND_VOWELS = [
   },
 ];
 
+// The 14 basic consonants in 가나다 order, from the Class 02 chart. `roman` is the
+// sound of the practice syllable (consonant + ㅏ), `sound` the consonant's own value.
+// `from` is the consonant it was built from by adding strokes; roots have `pictures`.
+export const BASIC_CONSONANTS = [
+  {
+    char: 'ㄱ', name: '기역', nameRoman: 'Giyeok', sound: 'g / k', ipa: 'k', guide: 'soft g/k, as in go',
+    tip: 'The back of the tongue touches the soft palate. Soft and unaspirated: no puff of air.',
+    place: 'Back of the tongue (velar)', pictures: 'the back of the tongue rising to the soft palate',
+  },
+  {
+    char: 'ㄴ', name: '니은', nameRoman: 'Nieun', sound: 'n', ipa: 'n', guide: 'n, as in no',
+    tip: 'The tongue tip presses just behind the upper front teeth, like n in no.',
+    place: 'Tongue tip (alveolar)', pictures: 'the tongue tip touching the gum ridge',
+  },
+  {
+    char: 'ㄷ', name: '디귿', nameRoman: 'Digeut', sound: 'd / t', ipa: 't', guide: 'soft d/t, as in day',
+    tip: 'The tongue tip taps the upper gum ridge firmly. Soft and unaspirated.',
+    place: 'Tongue tip (alveolar)', from: 'ㄴ',
+  },
+  {
+    char: 'ㄹ', name: '리을', nameRoman: 'Rieul', sound: 'r / l', ipa: 'ɾ', guide: 'a light flap between r and l',
+    tip: 'One light flap of the tongue tip, somewhere between English r and l.',
+    place: 'Tongue tip, flapped (liquid)',
+  },
+  {
+    char: 'ㅁ', name: '미음', nameRoman: 'Mieum', sound: 'm', ipa: 'm', guide: 'm, as in mom',
+    tip: 'The square shape mirrors closed lips. Hum it like m in mom.',
+    place: 'Both lips (bilabial)', pictures: 'closed lips',
+  },
+  {
+    char: 'ㅂ', name: '비읍', nameRoman: 'Bieup', sound: 'b / p', ipa: 'p', guide: 'soft b/p, as in boy',
+    tip: 'Both lips press together and release gently. Soft b/p.',
+    place: 'Both lips (bilabial)', from: 'ㅁ',
+  },
+  {
+    char: 'ㅅ', name: '시옷', nameRoman: 'Siot', sound: 's', ipa: 's', guide: 's, as in sun',
+    tip: 'Air flows gently over the tongue near the teeth. Before ㅣ it sounds like sh: 시 is “shi”.',
+    place: 'Teeth (dental)', pictures: 'a tooth',
+  },
+  {
+    char: 'ㅇ', name: '이응', nameRoman: 'Ieung', sound: 'silent', ipa: '–', guide: 'silent before a vowel',
+    tip: 'The circle pictures an open throat. At the start of a syllable it makes no sound, as in Lesson 1.',
+    place: 'Throat (open)', pictures: 'an open throat',
+  },
+  {
+    char: 'ㅈ', name: '지읒', nameRoman: 'Jieut', sound: 'j', ipa: 'tɕ', guide: 'soft j, as in jam',
+    tip: 'The middle of the tongue touches the hard palate. Soft and unaspirated.',
+    place: 'Hard palate (palatal)', from: 'ㅅ',
+  },
+  {
+    char: 'ㅊ', name: '치읓', nameRoman: 'Chieut', sound: 'ch', ipa: 'tɕʰ', guide: 'ch with a puff of air, as in church',
+    tip: 'Same tongue position as ㅈ, but with a strong puff of air.',
+    place: 'Hard palate (palatal)', from: 'ㅈ',
+  },
+  {
+    char: 'ㅋ', name: '키읔', nameRoman: 'Kieuk', sound: 'k', ipa: 'kʰ', guide: 'k with a puff of air, as in kite',
+    tip: 'The aspirated partner of ㄱ: release a crisp burst of air.',
+    place: 'Back of the tongue (velar)', from: 'ㄱ',
+  },
+  {
+    char: 'ㅌ', name: '티읕', nameRoman: 'Tieut', sound: 't', ipa: 'tʰ', guide: 't with a puff of air, as in top',
+    tip: 'The aspirated partner of ㄷ: a strong puff of air.',
+    place: 'Tongue tip (alveolar)', from: 'ㄷ',
+  },
+  {
+    char: 'ㅍ', name: '피읖', nameRoman: 'Pieup', sound: 'p', ipa: 'pʰ', guide: 'p with a puff of air, as in pie',
+    tip: 'The aspirated partner of ㅂ: a strong burst of air from the lips.',
+    place: 'Both lips (bilabial)', from: 'ㅂ',
+  },
+  {
+    char: 'ㅎ', name: '히읗', nameRoman: 'Hieut', sound: 'h', ipa: 'h', guide: 'h, as in hat',
+    tip: 'An open-throat breath sound, like h in hat.',
+    place: 'Throat (glottal)', from: 'ㅇ',
+  },
+].map((c) => ({ ...c, syllable: compose(c.char, 'ㅏ'), roman: romanize(compose(c.char, 'ㅏ')) }));
+
 // Words: hangul, roman, meaning, source ('handout' | 'extra'), optional romanAlt, note, speech (extra accepted transcripts).
 const LESSON1_WORDS = [
   { hangul: '아이', roman: 'a-i', meaning: 'child, kid', source: 'handout' },
@@ -165,6 +242,32 @@ const LESSON2_WORDS = [
   },
 ];
 
+// Only basic consonants and basic vowels, and no final consonants yet.
+const LESSON3_WORDS = [
+  { hangul: '가수', roman: 'ga-su', meaning: 'singer', source: 'handout' },
+  { hangul: '나무', roman: 'na-mu', meaning: 'tree, wood', source: 'handout' },
+  { hangul: '다리', roman: 'da-ri', meaning: 'leg / bridge', source: 'handout' },
+  { hangul: '바다', roman: 'ba-da', meaning: 'sea, ocean', source: 'handout' },
+  { hangul: '사자', roman: 'sa-ja', meaning: 'lion', source: 'handout' },
+  { hangul: '모자', roman: 'mo-ja', meaning: 'hat, cap', source: 'handout' },
+  { hangul: '포도', roman: 'po-do', meaning: 'grape', source: 'handout' },
+  { hangul: '하마', roman: 'ha-ma', meaning: 'hippopotamus', source: 'handout' },
+  { hangul: '아기', roman: 'a-gi', meaning: 'baby', source: 'extra' },
+  { hangul: '고기', roman: 'go-gi', meaning: 'meat', source: 'extra' },
+  { hangul: '나비', roman: 'na-bi', meaning: 'butterfly', source: 'extra' },
+  { hangul: '우리', roman: 'u-ri', meaning: 'we, us, our', source: 'extra' },
+  { hangul: '두부', roman: 'du-bu', meaning: 'tofu', source: 'extra' },
+  { hangul: '바지', roman: 'ba-ji', meaning: 'trousers', source: 'extra' },
+  { hangul: '기차', roman: 'gi-cha', meaning: 'train', source: 'extra' },
+  { hangul: '치마', roman: 'chi-ma', meaning: 'skirt', source: 'extra' },
+  { hangul: '커피', roman: 'keo-pi', meaning: 'coffee', source: 'extra' },
+  { hangul: '코', roman: 'ko', meaning: 'nose', source: 'extra' },
+  { hangul: '토마토', roman: 'to-ma-to', meaning: 'tomato', source: 'extra' },
+  { hangul: '하나', roman: 'ha-na', meaning: 'one (native Korean number)', source: 'extra', speech: ['1'] },
+  { hangul: '어머니', roman: 'eo-meo-ni', meaning: 'mother', source: 'extra' },
+  { hangul: '아버지', roman: 'a-beo-ji', meaning: 'father', source: 'extra' },
+];
+
 export const LESSONS = [
   {
     id: '1',
@@ -178,7 +281,8 @@ export const LESSONS = [
       'Recognise, pronounce and write the 10 basic vowels in the right stroke order.',
       'Combine the silent placeholder ㅇ with vowels to form syllables and read basic words.',
     ],
-    vowels: BASIC_VOWELS,
+    letterKind: 'vowel',
+    letters: BASIC_VOWELS,
     words: LESSON1_WORDS,
     drills: [
       { id: 'A', title: 'Drill set A', note: 'Vowels in order', items: ['아', '야', '어', '여', '오', '요', '우', '유', '으', '이'] },
@@ -203,7 +307,8 @@ export const LESSONS = [
       'Place the silent ㅇ above the horizontal stroke of a mixed vowel.',
       'Read and say everyday words such as 왜, 와, 예 and 위.',
     ],
-    vowels: COMPOUND_VOWELS,
+    letterKind: 'vowel',
+    letters: COMPOUND_VOWELS,
     words: LESSON2_WORDS,
     drills: [
       { id: 'A', title: 'Drill set A', note: 'Compound vowels in order', items: ['애', '에', '얘', '예', '와', '왜', '외', '워', '웨', '위', '의'] },
@@ -214,24 +319,68 @@ export const LESSONS = [
       readAloud: ['애', '에', '와', '워', '위', '의'],
     },
   },
+  {
+    id: '3',
+    number: 3,
+    title: 'Basic consonants',
+    korean: '기본 자음',
+    source: 'Sadia’s Class 02 handout',
+    summary: 'The 14 basic consonants, how their shapes picture the mouth, and how a consonant and a vowel snap into one block.',
+    goals: [
+      'Recognise, pronounce and write all 14 basic consonants, from ㄱ to ㅎ.',
+      'Hear the difference between plain consonants (ㄱ ㄷ ㅂ ㅈ) and their aspirated partners (ㅋ ㅌ ㅍ ㅊ).',
+      'Combine a consonant and a vowel to read and write open syllables such as 가, 나, 다, 라, 마, 바, 사.',
+    ],
+    letterKind: 'consonant',
+    letters: BASIC_CONSONANTS,
+    words: LESSON3_WORDS,
+    drills: [
+      {
+        id: 'A', title: 'Drill set A', note: 'Consonants in 가나다 order',
+        items: ['가', '나', '다', '라', '마', '바', '사', '아', '자', '차', '카', '타', '파', '하'],
+      },
+      { id: 'B', title: 'Drill set B', note: 'Plain, then with a puff of air', items: ['가', '카', '다', '타', '바', '파', '자', '차'] },
+      { id: 'C', title: 'Word drill A', note: 'Words from the handout', items: ['가수', '나무', '다리', '바다'] },
+      { id: 'D', title: 'Word drill B', note: 'Words from the handout', items: ['사자', '모자', '포도', '하마'] },
+    ],
+    // Part A of the handout's worksheet: build each block from its letters.
+    worksheet: [['ㄱ', 'ㅏ'], ['ㄴ', 'ㅏ'], ['ㄷ', 'ㅗ'], ['ㅁ', 'ㅜ'], ['ㅂ', 'ㅏ'], ['ㅅ', 'ㅣ']],
+    homework: {
+      writeTimes: 5,
+      readAloud: ['가', '나', '다', '라', '마', '바', '사'],
+    },
+  },
 ];
+
+/** The five vowels the Class 02 syllable chart pairs with each consonant. */
+export const CHART_VOWELS = ['ㅏ', 'ㅓ', 'ㅗ', 'ㅜ', 'ㅣ'];
+
+/** “vowel” or “consonant”, for headings and counts. */
+export const letterNoun = (lesson, plural = false) => `${lesson.letterKind}${plural ? 's' : ''}`;
 
 export const getLesson = (id) => LESSONS.find((l) => l.id === String(id));
 
-// Practice items: one per vowel and one per word.
+// Practice items: one per letter and one per word. A letter item is practised
+// as its open syllable: a vowel with the silent ㅇ (아), a consonant with ㅏ (가).
 export const itemId = (lessonId, kind, hangul) => `${lessonId}:${kind}:${hangul}`;
 
+/** Letters (vowels or consonants) as opposed to words. */
+export const isLetterItem = (item) => item.kind !== 'word';
+
 export function lessonItems(lesson) {
-  const vowels = lesson.vowels.map((v) => ({
-    id: itemId(lesson.id, 'v', v.char),
-    kind: 'vowel',
+  const consonant = lesson.letterKind === 'consonant';
+  const letters = lesson.letters.map((v) => ({
+    id: itemId(lesson.id, consonant ? 'c' : 'v', v.char),
+    kind: consonant ? 'consonant' : 'vowel',
     lessonId: lesson.id,
     hangul: v.char,
-    syllable: withIeung(v.char),
+    syllable: consonant ? v.syllable : withIeung(v.char),
     roman: v.roman,
     romanAlt: v.romanAlt ?? [],
-    meaning: `[${v.roman}] as in ${v.guide}`,
-    vowel: v,
+    // What the sound is, shown after [roman] in answers and choices.
+    hint: consonant ? `${v.nameRoman}: ${v.guide}` : `as in ${v.guide}`,
+    meaning: consonant ? `[${v.sound}] ${v.nameRoman}` : `[${v.roman}] as in ${v.guide}`,
+    letter: v,
   }));
   const words = lesson.words.map((w) => ({
     id: itemId(lesson.id, 'w', w.hangul),
@@ -246,7 +395,7 @@ export function lessonItems(lesson) {
     speech: w.speech ?? [],
     source: w.source,
   }));
-  return [...vowels, ...words];
+  return [...letters, ...words];
 }
 
 export const ALL_ITEMS = LESSONS.flatMap(lessonItems);

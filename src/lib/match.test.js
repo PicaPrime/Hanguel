@@ -79,3 +79,36 @@ describe('explainDifference', () => {
     expect(explainDifference('아이', '아')).toMatch(/2 blocks/);
   });
 });
+
+describe('consonant letters (lesson 3)', () => {
+  const l3 = lessonItems(getLesson('3'));
+  const c = (h) => l3.find((i) => i.hangul === h);
+  it('practises each consonant as its syllable with ㅏ', () => {
+    expect(c('ㄱ').syllable).toBe('가');
+    expect(c('ㅊ').roman).toBe('cha');
+    expect(c('ㅇ').roman).toBe('a');
+  });
+  it('accepts the consonant alone or with ㅏ', () => {
+    expect(checkHangul('ㄱ', c('ㄱ')).status).toBe('correct');
+    expect(checkHangul('가', c('ㄱ')).status).toBe('correct');
+  });
+  it('names a different consonant and its sound', () => {
+    expect(checkHangul('ㅋ', c('ㄱ')).detail).toBe('You typed ㅋ [k]; this one is ㄱ [g].');
+  });
+  it('points to the wrong first consonant in a syllable', () => {
+    expect(checkHangul('카', c('ㄱ')).detail).toBe('The first consonant should be ㄱ, not ㅋ.');
+  });
+  it('keeps plain and aspirated apart when romanizing', () => {
+    expect(checkRoman('ga', c('ㄱ')).status).toBe('correct');
+    const r = checkRoman('ka', c('ㄱ'));
+    expect(r.status).toBe('wrong');
+    expect(r.detail).toBe('It’s “ga” (가), not “ka” (카).');
+  });
+  it('checks spoken consonant syllables and words', () => {
+    expect(checkSpeech(['가'], c('ㄱ')).status).toBe('correct');
+    expect(checkSpeech(['나무'], l3.find((i) => i.hangul === '나무')).status).toBe('correct');
+  });
+  it('romanizes every lesson 3 word the way the data says', () => {
+    for (const w of l3.filter((i) => i.kind === 'word')) expect(checkRoman(w.roman, w).status).toBe('correct');
+  });
+});

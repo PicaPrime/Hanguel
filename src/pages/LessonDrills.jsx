@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { MicIcon, PlayIcon, StopIcon } from '../components/Icons.jsx';
 import SpeakCheck from '../components/SpeakCheck.jsx';
+import { letterNoun } from '../data/lessons.js';
 import { Say, useSilent } from '../components/SayButton.jsx';
 import { normalizeHangul } from '../lib/match.js';
 import { useSpeech } from '../speech/SpeechContext.jsx';
@@ -168,7 +169,7 @@ function Homework({ lesson, items }) {
   const noMic = settings.noMic || !(recognitionSupported || recordingSupported);
   const [current, setCurrent] = useState(null);
   const goal = lesson.homework.writeTimes;
-  const doneWriting = lesson.vowels.filter((v) => (writing[`${lesson.id}:${v.char}`] ?? 0) >= goal).length;
+  const doneWriting = lesson.letters.filter((v) => (writing[`${lesson.id}:${v.char}`] ?? 0) >= goal).length;
   const pseudoItem = (syllable) =>
     items.find((i) => i.syllable === syllable) ?? {
       id: syllable,
@@ -183,12 +184,14 @@ function Homework({ lesson, items }) {
       <h2 id="hw-title">Homework from class</h2>
 
       <div className="panel">
-        <h3>Write each vowel {goal} times</h3>
+        <h3>
+          Write each {letterNoun(lesson)} {goal} times
+        </h3>
         <p className="panel__lead">
-          {doneWriting} of {lesson.vowels.length} done. Open a letter to trace it.
+          {doneWriting} of {lesson.letters.length} done. Open a letter to trace it.
         </p>
         <ul className="hw-write">
-          {lesson.vowels.map((v) => {
+          {lesson.letters.map((v) => {
             const n = writing[`${lesson.id}:${v.char}`] ?? 0;
             return (
               <li key={v.char}>

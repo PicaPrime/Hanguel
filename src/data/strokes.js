@@ -24,6 +24,22 @@ export const STROKES = {
   ㅞ: ['M6 42 H52', 'M29 42 V74', 'M52 56 H64', 'M64 10 V90', 'M86 10 V90'],
   ㅟ: ['M8 42 H62', 'M35 42 V74', 'M78 10 V90'],
   ㅢ: ['M8 60 H62', 'M78 10 V90'],
+
+  // Basic consonants (Lesson 3), drawn a little smaller than the box so they
+  // can be scaled down beside or above a vowel.
+  ㄱ: ['M22 22 H76 V80'],
+  ㄴ: ['M26 20 V78 H80'],
+  ㄷ: ['M24 22 H78', 'M24 22 V78 H80'],
+  ㄹ: ['M22 18 H76 V48', 'M22 48 H76', 'M22 48 V80 H80'],
+  ㅁ: ['M24 22 V78', 'M24 22 H76 V78', 'M24 78 H76'],
+  ㅂ: ['M26 18 V80', 'M74 18 V80', 'M26 48 H74', 'M26 80 H74'],
+  ㅅ: ['M50 18 L20 80', 'M43 32 L80 80'],
+  ㅈ: ['M22 22 H76 L24 80', 'M51 50 L80 80'],
+  ㅊ: ['M38 12 H62', 'M22 28 H76 L24 84', 'M51 55 L80 84'],
+  ㅋ: ['M22 22 H76 V80', 'M22 50 H76'],
+  ㅌ: ['M24 20 H78', 'M24 50 H76', 'M24 20 V80 H80'],
+  ㅍ: ['M20 22 H80', 'M38 22 V78', 'M62 22 V78', 'M16 78 H84'],
+  ㅎ: ['M40 10 H60', 'M22 28 H78', 'M50 42 A21 21 0 1 0 50.01 42'],
 };
 
 /** Where each stroke starts, for the small order numbers. */

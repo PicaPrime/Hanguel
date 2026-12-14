@@ -4,7 +4,7 @@ import PracticeSquare from '../components/PracticeSquare.jsx';
 import ProgressSquares, { ProgressLegend } from '../components/ProgressSquares.jsx';
 import { SayButton } from '../components/SayButton.jsx';
 import StrokeOrder from '../components/StrokeOrder.jsx';
-import { ALL_ITEMS, getLesson, LESSONS, lessonItems } from '../data/lessons.js';
+import { ALL_ITEMS, getLesson, LESSONS, lessonItems, letterNoun } from '../data/lessons.js';
 import { withIeung } from '../lib/hangul.js';
 import { currentStreak, isDue, stage, todayKey } from '../lib/srs.js';
 import { useProgress } from '../state/ProgressContext.jsx';
@@ -32,7 +32,7 @@ export default function Home() {
       <section className="hero" aria-labelledby="hero-title">
         <div className="sheet-line">
           <PracticeSquare size="hero" className="sheet-line__model">
-            <StrokeOrder vowel={heroVowel} withIeung showNumbers={false} />
+            <StrokeOrder letter={heroVowel} withIeung showNumbers={false} />
           </PracticeSquare>
           {TRACE.map((opacity, i) => (
             <PracticeSquare
@@ -42,7 +42,7 @@ export default function Home() {
               style={{ '--trace': opacity }}
               aria-hidden="true"
             >
-              <StrokeOrder vowel={heroVowel} withIeung autoPlay={false} showNumbers={false} replay={false} />
+              <StrokeOrder letter={heroVowel} withIeung autoPlay={false} showNumbers={false} replay={false} />
             </PracticeSquare>
           ))}
         </div>
@@ -81,7 +81,7 @@ export default function Home() {
         <ol className="lesson-list">
           {LESSONS.map((lesson) => {
             const li = lessonItems(lesson);
-            const vowels = li.filter((i) => i.kind === 'vowel');
+            const letters = li.filter((i) => i.kind !== 'word');
             const words = li.filter((i) => i.kind === 'word');
             const knownOf = (list) => list.filter((i) => stage(items[i.id]) === 'known').length;
             return (
@@ -99,9 +99,9 @@ export default function Home() {
                   </p>
                 </div>
                 <p className="lesson-row__summary">{lesson.summary}</p>
-                <ProgressSquares items={vowels} records={items} />
+                <ProgressSquares items={letters} records={items} />
                 <p className="lesson-row__meta">
-                  {knownOf(vowels)} of {vowels.length} vowels and {knownOf(words)} of {words.length} words known. Based
+                  {knownOf(letters)} of {letters.length} {letterNoun(lesson, true)} and {knownOf(words)} of {words.length} words known. Based
                   on {lesson.source}.
                 </p>
                 <div className="lesson-row__links">

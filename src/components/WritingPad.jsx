@@ -1,12 +1,11 @@
 // Trace a letter with a finger, stylus or mouse over a faint model, like the
 // handout's writing grid. No handwriting recognition: the point is the motion.
 import { useEffect, useRef, useState } from 'react';
-import { STROKES } from '../data/strokes.js';
 import { EraseIcon } from './Icons.jsx';
 import PracticeSquare from './PracticeSquare.jsx';
-import StrokeOrder from './StrokeOrder.jsx';
+import StrokeOrder, { blockParts, strokeCount } from './StrokeOrder.jsx';
 
-export default function WritingPad({ vowel, withIeung, count = 0, goal = 5, onWritten }) {
+export default function WritingPad({ letter, withIeung, withVowel, count = 0, goal = 5, onWritten }) {
   const canvasRef = useRef(null);
   const drawing = useRef(false);
   const [inked, setInked] = useState(false);
@@ -44,7 +43,7 @@ export default function WritingPad({ vowel, withIeung, count = 0, goal = 5, onWr
   };
 
   // New letter, fresh page.
-  useEffect(clear, [vowel, withIeung]);
+  useEffect(clear, [letter, withIeung, withVowel]);
 
   const point = (e) => {
     const r = canvasRef.current.getBoundingClientRect();
@@ -70,14 +69,23 @@ export default function WritingPad({ vowel, withIeung, count = 0, goal = 5, onWr
     drawing.current = false;
   };
 
-  const total = (withIeung ? STROKES.ㅇ.length : 0) + (STROKES[vowel]?.length ?? 0);
+  const total = strokeCount(letter, { withIeung, withVowel });
+  const parts = blockParts(letter, { withIeung, withVowel });
+  const what = [parts.initial, parts.vowel].filter(Boolean).join(' and ');
 
   return (
     <div className="pad">
       <PracticeSquare size="pad" className="pad__square">
         {showModel && (
           <div className="pad__model" aria-hidden="true">
-            <StrokeOrder vowel={vowel} withIeung={withIeung} autoPlay={false} showNumbers replay={false} />
+            <StrokeOrder
+              letter={letter}
+              withIeung={withIeung}
+              withVowel={withVowel}
+              autoPlay={false}
+              showNumbers
+              replay={false}
+            />
           </div>
         )}
         <canvas
@@ -87,7 +95,7 @@ export default function WritingPad({ vowel, withIeung, count = 0, goal = 5, onWr
           onPointerMove={move}
           onPointerUp={up}
           onPointerCancel={up}
-          aria-label={`Writing area. Trace ${withIeung ? 'ㅇ and ' : ''}${vowel} in ${total} strokes.`}
+          aria-label={`Writing area. Trace ${what} in ${total} strokes.`}
           role="img"
         />
       </PracticeSquare>

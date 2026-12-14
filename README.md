@@ -2,7 +2,7 @@
 
 A single page app for learning to read, write, type and say Hangeul. It is built with React and React Router in plain JavaScript (no TypeScript).
 
-Lesson 1 follows Sadia's Class 01 handout, "Korean Introduction & Basic Vowels": the history of Hangeul, the 천지인 strokes, the ten basic vowels, where the silent ㅇ goes, the speed-reading drills and the homework. Its words and practice modes are carried over from the "First Hangul words" artifact. Lesson 2 covers the eleven compound vowels.
+Lesson 1 follows Sadia's Class 01 handout, "Korean Introduction & Basic Vowels": the history of Hangeul, the 천지인 strokes, the ten basic vowels, where the silent ㅇ goes, the speed-reading drills and the homework. Its words and practice modes are carried over from the "First Hangul words" artifact. Lesson 2 covers the eleven compound vowels. Lesson 3 follows the Class 02 handout, "Basic Consonants": the 14 basic consonants, the five root shapes, plain and aspirated pairs, the consonant + vowel syllable chart, its first real words and the Part A build worksheet.
 
 ## Run it
 

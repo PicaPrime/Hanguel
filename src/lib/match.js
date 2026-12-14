@@ -2,11 +2,13 @@
 import {
   CHO,
   JUNG,
+  ROM_CHO,
   ROM_JUNG,
   compareBlocks,
   compose,
   decompose,
   editDistance,
+  isConsonant,
   isHangul,
   isVowel,
   jamoSimilarity,
@@ -27,7 +29,7 @@ export const normalizeRoman = (s) => (s ?? '').toLowerCase().replace(/[^a-z]/g, 
 /** Every Hangul spelling we accept for an item. */
 export function hangulTargets(item) {
   const forms = new Set([item.hangul]);
-  if (item.kind === 'vowel') forms.add(item.syllable); // ㅏ or 아
+  if (item.kind !== 'word') forms.add(item.syllable); // ㅏ or 아, ㄱ or 가
   return [...forms].map(normalizeHangul);
 }
 
@@ -66,7 +68,15 @@ export function checkHangul(input, item) {
   if (item.kind === 'vowel' && answer.length === 1 && decompose(answer)?.jung === item.hangul) {
     return { status: 'correct' };
   }
-  const target = item.kind === 'vowel' ? item.syllable : item.hangul;
+  const target = item.kind === 'word' ? item.hangul : item.syllable;
+  // Consonant items: a different bare consonant gets named with its sound.
+  if (item.kind === 'consonant' && answer.length === 1 && isConsonant(answer)) {
+    const sound = (c) => ROM_CHO[c] || 'silent';
+    return {
+      status: 'wrong',
+      detail: `You typed ${answer} [${sound(answer)}]; this one is ${item.hangul} [${sound(item.hangul)}].`,
+    };
+  }
   // A bare vowel (ㅓ) is read as its syllable (어) so the difference can be named.
   const asSyllables = [...answer].map((ch) => (isVowel(ch) ? withIeung(ch) : ch)).join('');
   if (item.kind === 'vowel' && answer.length === 1) {
@@ -90,7 +100,9 @@ export function checkHangul(input, item) {
     detail:
       T.length > 1
         ? `Write it as ${T.length} blocks, each a consonant with its vowel: ${T.join(' + ')}.`
-        : `Write ㅇ and the vowel together in one block: ${target}.`,
+        : item.kind === 'consonant'
+          ? `Type ${item.hangul} on its own, or with ㅏ as one block: ${target}.`
+          : `Write ㅇ and the vowel together in one block: ${target}.`,
   };
 }
 
@@ -149,7 +161,7 @@ export function checkRoman(input, item) {
   const targets = [item.roman, ...(item.romanAlt ?? [])].map(normalizeRoman);
   if (targets.includes(answer)) return { status: 'correct' };
 
-  const word = item.kind === 'vowel' ? item.syllable : item.hangul;
+  const word = item.kind === 'word' ? item.hangul : item.syllable;
   const blocks = [...word];
   const wantRomans = blocks.map((b) => romanize(b));
   const read = readSyllables(input, wantRomans);
@@ -184,7 +196,7 @@ export function checkSpeech(alternatives, item) {
   if (!guesses.length) return { status: 'empty', heard: '' };
 
   const targets = [...hangulTargets(item), ...(item.speech ?? []).map((s) => digitsToHangul(normalizeHangul(s)))];
-  const target = item.kind === 'vowel' ? item.syllable : item.hangul;
+  const target = item.kind === 'word' ? item.hangul : item.syllable;
   const hit = guesses.find((g) => targets.includes(g));
   if (hit) return { status: 'correct', heard: hit };
 

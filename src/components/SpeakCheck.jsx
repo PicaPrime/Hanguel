@@ -30,7 +30,7 @@ export default function SpeakCheck({ item, onDone, onBlocked, compact = false })
   const [tries, setTries] = useState(0);
   const [fallback, setFallback] = useState(false);
   const [showNote] = useState(() => !noteSeen());
-  const target = item.kind === 'vowel' ? item.syllable : item.hangul;
+  const target = item.kind === 'word' ? item.hangul : item.syllable;
   const micBlocked = MIC_BLOCKED.includes(rec.error);
   const noRecogniser = NO_RECOGNISER.includes(rec.error);
 

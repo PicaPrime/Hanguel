@@ -31,7 +31,7 @@ The curriculum follows Sadia's Korean class handouts in order, starting with Cla
 - React with React Router, in plain JavaScript (no TypeScript), built with Vite. Static site; no backend.
 - Progress, streak and settings are stored in the browser's local storage only.
 - Speech uses the browser's Web Speech API. In Chrome and Edge, recognised speech is sent to the browser maker's service; recordings for record-and-compare never leave the page.
-- Current content: Lesson 1 (the ten basic vowels, from the Class 01 handout) and Lesson 2 (the eleven compound vowels).
+- Current content: Lesson 1 (the ten basic vowels, from the Class 01 handout) Lesson 2 (the eleven compound vowels) and Lesson 3 (the 14 basic consonants, from the Class 02 handout).
 - Roadmap: add lessons as the handouts progress, until the whole of Hangeul is covered (consonants, final consonants and beyond). The order follows the handouts; the content of future handouts is not known yet.
 - Terminology: the app uses "Hangeul" for the alphabet in its interface.
 
