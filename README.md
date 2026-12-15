@@ -2,7 +2,7 @@
 
 A single page app for learning to read, write, type and say Hangeul. It is built with React and React Router in plain JavaScript (no TypeScript).
 
-Lesson 1 follows Sadia's Class 01 handout, "Korean Introduction & Basic Vowels": the history of Hangeul, the 천지인 strokes, the ten basic vowels, where the silent ㅇ goes, the speed-reading drills and the homework. Its words and practice modes are carried over from the "First Hangul words" artifact. Lesson 2 covers the eleven compound vowels. Lesson 3 follows the Class 02 handout, "Basic Consonants": the 14 basic consonants, the five root shapes, plain and aspirated pairs, the consonant + vowel syllable chart, its first real words and the Part A build worksheet.
+Lesson 1, "Korean Introduction & Basic Vowels", covers the history of Hangeul, the 천지인 strokes, the ten basic vowels, where the silent ㅇ goes, the speed-reading drills and the homework. Lesson 2 covers the eleven compound vowels. Lesson 3, "Basic Consonants", covers the 14 basic consonants, the five root shapes, plain and aspirated pairs, the consonant + vowel syllable chart, its first real words and a build-and-write worksheet.
 
 ## Run it
 
@@ -29,11 +29,11 @@ The built site is fully static. If you host it anywhere other than the domain ro
 
 ## What's in a lesson
 
-- **Learn**: the handout, step by step, with animated stroke order.
+- **Learn**: the lesson, step by step, with animated stroke order.
 - **Letters**: each vowel with its sound, mouth shape, a tip, a "say it" check and a tracing pad.
 - **Words**: flash cards. Read the word, tap to check, hear it, then say it.
 - **Build a syllable**: ㅇ + vowel, plus a box that splits any Korean you type into its letters.
-- **Drills & homework**: the handout's speed-reading lines (listen, read aloud, time yourself), the "write each vowel 5 times" task, and the read-aloud checklist.
+- **Drills & homework**: speed-reading lines (listen, read aloud, time yourself), the "write each vowel 5 times" task, and the read-aloud checklist.
 - **Practise**: short mixed sessions of listen-and-pick, read-and-choose, type in Hangeul, type the sound, and speak.
 
 **Review** brings back letters and words on a spaced-repetition schedule. **Voice & settings** is where you pick a voice, test the microphone and change typing options.

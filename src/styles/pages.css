@@ -206,7 +206,7 @@
 
 /* ---------- Learn ---------- */
 
-/* The handout's steps: a numbered row, the current number filled in. */
+/* The lesson steps: a numbered row, the current number filled in. */
 .steps {
   display: flex;
   flex-wrap: wrap;

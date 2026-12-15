@@ -10,7 +10,7 @@ import { useProgress } from '../state/ProgressContext.jsx';
 
 const FILTERS = [
   { id: 'all', label: 'All' },
-  { id: 'handout', label: 'Handout' },
+  { id: 'core', label: 'Core' },
   { id: 'extra', label: 'Extra' },
 ];
 
@@ -19,8 +19,8 @@ export default function LessonWords() {
   const { record, settings } = useProgress();
   const { speak, audible } = useSpeech();
   const [params, setParams] = useSearchParams();
-  const hasHandout = items.some((i) => i.source === 'handout');
-  const filter = hasHandout ? (params.get('show') ?? 'all') : 'all';
+  const hasCore = items.some((i) => i.source === 'core');
+  const filter = hasCore ? (params.get('show') ?? 'all') : 'all';
   const words = useMemo(
     () => items.filter((i) => i.kind === 'word' && (filter === 'all' || i.source === filter)),
     [items, filter],
@@ -73,8 +73,8 @@ export default function LessonWords() {
 
   return (
     <div className="words">
-      {hasHandout && (
-        <div className="segmented" role="group" aria-label="Which words: all, from the handout, or extra">
+      {hasCore && (
+        <div className="segmented" role="group" aria-label="Which words: all, core, or extra">
           {FILTERS.map((f) => (
             <button
               key={f.id}
@@ -127,7 +127,7 @@ export default function LessonWords() {
         </button>
         <div className="flash__tools">
           <SayPair text={word.hangul} />
-          {word.source === 'extra' && hasHandout && <span className="tag">Extra word</span>}
+          {word.source === 'extra' && hasCore && <span className="tag">Extra word</span>}
         </div>
         {open && (
           <div className="flash__grade" role="group" aria-label="Did you read it right?">

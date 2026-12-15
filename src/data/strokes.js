@@ -1,5 +1,5 @@
 // Stroke paths in a 100×100 box, listed in writing order
-// (top to bottom, left to right, as the handout teaches).
+// (top to bottom, left to right, the standard order).
 
 export const STROKES = {
   ㅇ: ['M50 22 A28 28 0 1 0 50.01 22'], // one stroke, anticlockwise from the top

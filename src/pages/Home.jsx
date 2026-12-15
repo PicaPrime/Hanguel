@@ -51,7 +51,7 @@ export default function Home() {
           <h1 id="hero-title">Read, hear, type and say your first Korean letters.</h1>
           <div className="hero__side">
             <p className="lead">
-              Start with the ten basic vowels from Class 01. Every letter can be heard, traced, typed and spoken, and
+              Start with the ten basic vowels. Every letter can be heard, traced, typed and spoken, and
               the app checks you as you go.
             </p>
             <div className="hero__actions">
@@ -101,8 +101,7 @@ export default function Home() {
                 <p className="lesson-row__summary">{lesson.summary}</p>
                 <ProgressSquares items={letters} records={items} />
                 <p className="lesson-row__meta">
-                  {knownOf(letters)} of {letters.length} {letterNoun(lesson, true)} and {knownOf(words)} of {words.length} words known. Based
-                  on {lesson.source}.
+                  {knownOf(letters)} of {letters.length} {letterNoun(lesson, true)} and {knownOf(words)} of {words.length} words known.
                 </p>
                 <div className="lesson-row__links">
                   <Link to={`/lesson/${lesson.id}/learn`} className="btn btn--quiet btn--small">

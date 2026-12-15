@@ -1,4 +1,4 @@
-// Simple lip drawings for each vowel shape in the handout's mouth chart.
+// Simple lip drawings for each vowel shape.
 const SHAPES = {
   wide: { rx: 30, ry: 24, irx: 22, iry: 17, teeth: false },
   relaxed: { rx: 30, ry: 15, irx: 22, iry: 9, teeth: false },

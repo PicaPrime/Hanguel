@@ -1,7 +1,5 @@
-// Lesson content. Lesson 1 follows Sadia's "Class 01: Korean Introduction & Basic
-// Vowels" handout. Lesson 2 follows the compound-vowel pages at the end of the same
-// handout. Extra words come from the "First Hangul words" practice page.
-// Lesson 3 follows Sadia's "Class 02: Basic Consonants" handout.
+// Lesson content. Lesson 1: Korean introduction and the basic vowels.
+// Lesson 2: the compound vowels. Lesson 3: the basic consonants.
 
 import { compose, romanize, withIeung } from '../lib/hangul.js';
 
@@ -114,7 +112,7 @@ export const COMPOUND_VOWELS = [
   },
 ];
 
-// The 14 basic consonants in 가나다 order, from the Class 02 chart. `roman` is the
+// The 14 basic consonants in 가나다 order. `roman` is the
 // sound of the practice syllable (consonant + ㅏ), `sound` the consonant's own value.
 // `from` is the consonant it was built from by adding strokes; roots have `pictures`.
 export const BASIC_CONSONANTS = [
@@ -190,15 +188,15 @@ export const BASIC_CONSONANTS = [
   },
 ].map((c) => ({ ...c, syllable: compose(c.char, 'ㅏ'), roman: romanize(compose(c.char, 'ㅏ')) }));
 
-// Words: hangul, roman, meaning, source ('handout' | 'extra'), optional romanAlt, note, speech (extra accepted transcripts).
+// Words: hangul, roman, meaning, source ('core' | 'extra'), optional romanAlt, note, speech (extra accepted transcripts).
 const LESSON1_WORDS = [
-  { hangul: '아이', roman: 'a-i', meaning: 'child, kid', source: 'handout' },
-  { hangul: '오이', roman: 'o-i', meaning: 'cucumber', source: 'handout', speech: ['5이'] },
-  { hangul: '우유', roman: 'u-yu', meaning: 'milk', source: 'handout' },
-  { hangul: '여우', roman: 'yeo-u', meaning: 'fox', source: 'handout' },
-  { hangul: '이', roman: 'i', meaning: 'teeth / the number two (2)', source: 'handout', speech: ['2', '이빨'] },
-  { hangul: '오', roman: 'o', meaning: 'the number five (5)', source: 'handout', speech: ['5'] },
-  { hangul: '아우', roman: 'a-u', meaning: 'younger sibling / a howling sound', source: 'handout' },
+  { hangul: '아이', roman: 'a-i', meaning: 'child, kid', source: 'core' },
+  { hangul: '오이', roman: 'o-i', meaning: 'cucumber', source: 'core', speech: ['5이'] },
+  { hangul: '우유', roman: 'u-yu', meaning: 'milk', source: 'core' },
+  { hangul: '여우', roman: 'yeo-u', meaning: 'fox', source: 'core' },
+  { hangul: '이', roman: 'i', meaning: 'teeth / the number two (2)', source: 'core', speech: ['2', '이빨'] },
+  { hangul: '오', roman: 'o', meaning: 'the number five (5)', source: 'core', speech: ['5'] },
+  { hangul: '아우', roman: 'a-u', meaning: 'younger sibling / a howling sound', source: 'core' },
   { hangul: '여유', roman: 'yeo-yu', meaning: 'spare time, room to relax', source: 'extra' },
   { hangul: '이유', roman: 'i-yu', meaning: 'reason', source: 'extra' },
   { hangul: '유아', roman: 'yu-a', meaning: 'infant, toddler', source: 'extra' },
@@ -244,14 +242,14 @@ const LESSON2_WORDS = [
 
 // Only basic consonants and basic vowels, and no final consonants yet.
 const LESSON3_WORDS = [
-  { hangul: '가수', roman: 'ga-su', meaning: 'singer', source: 'handout' },
-  { hangul: '나무', roman: 'na-mu', meaning: 'tree, wood', source: 'handout' },
-  { hangul: '다리', roman: 'da-ri', meaning: 'leg / bridge', source: 'handout' },
-  { hangul: '바다', roman: 'ba-da', meaning: 'sea, ocean', source: 'handout' },
-  { hangul: '사자', roman: 'sa-ja', meaning: 'lion', source: 'handout' },
-  { hangul: '모자', roman: 'mo-ja', meaning: 'hat, cap', source: 'handout' },
-  { hangul: '포도', roman: 'po-do', meaning: 'grape', source: 'handout' },
-  { hangul: '하마', roman: 'ha-ma', meaning: 'hippopotamus', source: 'handout' },
+  { hangul: '가수', roman: 'ga-su', meaning: 'singer', source: 'core' },
+  { hangul: '나무', roman: 'na-mu', meaning: 'tree, wood', source: 'core' },
+  { hangul: '다리', roman: 'da-ri', meaning: 'leg / bridge', source: 'core' },
+  { hangul: '바다', roman: 'ba-da', meaning: 'sea, ocean', source: 'core' },
+  { hangul: '사자', roman: 'sa-ja', meaning: 'lion', source: 'core' },
+  { hangul: '모자', roman: 'mo-ja', meaning: 'hat, cap', source: 'core' },
+  { hangul: '포도', roman: 'po-do', meaning: 'grape', source: 'core' },
+  { hangul: '하마', roman: 'ha-ma', meaning: 'hippopotamus', source: 'core' },
   { hangul: '아기', roman: 'a-gi', meaning: 'baby', source: 'extra' },
   { hangul: '고기', roman: 'go-gi', meaning: 'meat', source: 'extra' },
   { hangul: '나비', roman: 'na-bi', meaning: 'butterfly', source: 'extra' },
@@ -274,7 +272,6 @@ export const LESSONS = [
     number: 1,
     title: 'Korean introduction & basic vowels',
     korean: '한글 소개 및 기본 모음 10개',
-    source: 'Sadia’s Class 01 handout',
     summary: 'Where Hangeul comes from, the 10 basic vowels, and the silent ㅇ that turns a vowel into a syllable.',
     goals: [
       'Understand the history, philosophy and structure of Hangeul (한글).',
@@ -300,7 +297,6 @@ export const LESSONS = [
     number: 2,
     title: 'Compound vowels',
     korean: '이중모음',
-    source: 'the Lesson 02 pages of Sadia’s Class 01 handout',
     summary: 'Eleven vowels made by joining two basic vowels, and where ㅇ goes when a vowel has both kinds of stroke.',
     goals: [
       'See how two basic vowels join into one of the 11 compound vowels.',
@@ -324,7 +320,6 @@ export const LESSONS = [
     number: 3,
     title: 'Basic consonants',
     korean: '기본 자음',
-    source: 'Sadia’s Class 02 handout',
     summary: 'The 14 basic consonants, how their shapes picture the mouth, and how a consonant and a vowel snap into one block.',
     goals: [
       'Recognise, pronounce and write all 14 basic consonants, from ㄱ to ㅎ.',
@@ -340,10 +335,10 @@ export const LESSONS = [
         items: ['가', '나', '다', '라', '마', '바', '사', '아', '자', '차', '카', '타', '파', '하'],
       },
       { id: 'B', title: 'Drill set B', note: 'Plain, then with a puff of air', items: ['가', '카', '다', '타', '바', '파', '자', '차'] },
-      { id: 'C', title: 'Word drill A', note: 'Words from the handout', items: ['가수', '나무', '다리', '바다'] },
-      { id: 'D', title: 'Word drill B', note: 'Words from the handout', items: ['사자', '모자', '포도', '하마'] },
+      { id: 'C', title: 'Word drill A', note: 'Everyday words', items: ['가수', '나무', '다리', '바다'] },
+      { id: 'D', title: 'Word drill B', note: 'Animals and things', items: ['사자', '모자', '포도', '하마'] },
     ],
-    // Part A of the handout's worksheet: build each block from its letters.
+    // Worksheet: build each block from its letters.
     worksheet: [['ㄱ', 'ㅏ'], ['ㄴ', 'ㅏ'], ['ㄷ', 'ㅗ'], ['ㅁ', 'ㅜ'], ['ㅂ', 'ㅏ'], ['ㅅ', 'ㅣ']],
     homework: {
       writeTimes: 5,
@@ -352,7 +347,7 @@ export const LESSONS = [
   },
 ];
 
-/** The five vowels the Class 02 syllable chart pairs with each consonant. */
+/** The five vowels the syllable chart pairs with each consonant. */
 export const CHART_VOWELS = ['ㅏ', 'ㅓ', 'ㅗ', 'ㅜ', 'ㅣ'];
 
 /** “vowel” or “consonant”, for headings and counts. */

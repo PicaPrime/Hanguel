@@ -1,4 +1,4 @@
-// Short, one-idea-per-page walk through the handout's teaching sections.
+// Short, one-idea-per-page walk through each lesson's ideas.
 import { useState } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router';
 import PracticeSquare from '../components/PracticeSquare.jsx';
@@ -268,11 +268,11 @@ function Goals({ lesson }) {
         <li>
           <Link to="../build">Build a syllable</Link>:{' '}
           {isCons
-            ? 'put a consonant and a vowel together, and do the handout’s Part A. Optional.'
+            ? 'put a consonant and a vowel together, and fill in the worksheet. Optional.'
             : 'put ㅇ and a vowel together. Optional.'}
         </li>
         <li>
-          <Link to="../drills">Drills &amp; homework</Link>: the handout’s reading drills and class homework. Optional.
+          <Link to="../drills">Drills &amp; homework</Link>: reading drills and homework. Optional.
         </li>
         <li>
           <Link to="../practice">Practise</Link>: a short checked session with text and voice.

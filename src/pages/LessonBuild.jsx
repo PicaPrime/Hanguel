@@ -1,6 +1,6 @@
 // Put a first letter and a vowel together, and split any Korean you type into its parts.
 // Vowel lessons build ㅇ + vowel; the consonant lesson builds consonant + vowel and
-// adds the handout's Part A worksheet.
+// adds a build-and-write worksheet.
 import { useState } from 'react';
 import { useOutletContext } from 'react-router';
 import HangulInput from '../components/HangulInput.jsx';
@@ -145,7 +145,7 @@ function ConsonantBuilder({ lesson, items, consonant, vowel, onConsonant, onVowe
   );
 }
 
-/** Part A of the handout: build each block from its parts, then hear it. */
+/** Worksheet: build each block from its parts, then hear it. */
 function Worksheet({ rows, highlight, onShow }) {
   const [at, setAt] = useState(0);
   const [value, setValue] = useState('');
@@ -178,7 +178,7 @@ function Worksheet({ rows, highlight, onShow }) {
 
   return (
     <section className="panel worksheet" aria-labelledby="ws-title">
-      <h3 id="ws-title">Handout Part A: build and write</h3>
+      <h3 id="ws-title">Build and write</h3>
       <p className="panel__lead">
         Combine each consonant and vowel into one square block. {done.length} of {rows.length} done.
       </p>

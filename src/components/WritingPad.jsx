@@ -1,5 +1,5 @@
 // Trace a letter with a finger, stylus or mouse over a faint model, like the
-// handout's writing grid. No handwriting recognition: the point is the motion.
+// writing grid on paper. No handwriting recognition: the point is the motion.
 import { useEffect, useRef, useState } from 'react';
 import { EraseIcon } from './Icons.jsx';
 import PracticeSquare from './PracticeSquare.jsx';
@@ -118,7 +118,7 @@ export default function WritingPad({ letter, withIeung, withVowel, count = 0, go
           Done, next one
         </button>
       </div>
-      {/* The handout's homework is on paper; this also lets keyboard and switch users count it. */}
+      {/* The homework is on paper; this also lets keyboard and switch users count it. */}
       {!inked && count < goal && (
         <button type="button" className="link-btn pad__paper" onClick={() => onWritten?.()}>
           I wrote it on paper

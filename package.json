@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "A single page app for practising Hangeul with text and voice, starting with Sadia's Class 01 handout.",
+  "description": "A single page app for practising Hangeul with text and voice.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

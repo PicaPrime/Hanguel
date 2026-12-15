@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
-import { ALL_ITEMS, getLesson } from '../data/lessons.js';
+import { ALL_ITEMS } from '../data/lessons.js';
 import { isDue } from '../lib/srs.js';
 import { useProgress } from '../state/ProgressContext.jsx';
 import VoiceNotice from './VoiceNotice.jsx';
@@ -9,7 +9,6 @@ export default function Layout() {
   const { items } = useProgress();
   const { pathname, hash } = useLocation();
   const due = ALL_ITEMS.filter((i) => isDue(items[i.id])).length;
-  const lesson = getLesson(pathname.match(/^\/lesson\/([^/]+)/)?.[1]);
 
   // New page: start at the top (or at the #section asked for).
   useEffect(() => {
@@ -50,7 +49,6 @@ export default function Layout() {
       </main>
       <footer className="footer">
         <p>
-          {lesson ? `Lesson ${lesson.number} follows ${lesson.source}.` : 'The lessons follow Sadia’s class handouts.'}{' '}
           Progress is saved in this browser only.
         </p>
       </footer>

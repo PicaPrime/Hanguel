@@ -1,4 +1,4 @@
-// Speed-reading drills (the handout's tongue twisters) and the class homework.
+// Speed-reading drills (tongue twisters) and the homework.
 import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { MicIcon, PlayIcon, StopIcon } from '../components/Icons.jsx';

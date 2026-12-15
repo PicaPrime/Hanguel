@@ -1,6 +1,6 @@
 # Research notes
 
-What I read before building, and what each finding changed in the app. The lesson content itself comes from Sadia's Class 01 handout ("Korean Introduction & Basic Vowels") and the "First Hangul words" artifact; this file covers how the app teaches and checks it.
+What I read before building, and what each finding changed in the app. This file covers how the app teaches and checks its lessons.
 
 ## 1. Lesson flow and feedback
 
