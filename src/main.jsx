@@ -1,19 +1,9 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
-import { RouterProvider } from 'react-router/dom';
-import { router } from './router.jsx';
-import { ProgressProvider } from './state/ProgressContext.jsx';
-import { SpeechProvider } from './speech/SpeechContext.jsx';
 import './styles/base.css';
 import './styles/components.css';
 import './styles/pages.css';
+import { loadLanguage } from './i18n/index.js';
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <ProgressProvider>
-      <SpeechProvider>
-        <RouterProvider router={router} />
-      </SpeechProvider>
-    </ProgressProvider>
-  </StrictMode>,
-);
+// The language comes first: anything the app imports may hold translated text.
+loadLanguage()
+  .then(() => import('./App.jsx'))
+  .then(({ mount }) => mount(document.getElementById('root')));

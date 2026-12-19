@@ -1,5 +1,6 @@
 // Korean speech recognition with the Web Speech API.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { t } from '../i18n/index.js';
 
 const Recognition =
   typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : undefined;
@@ -8,15 +9,16 @@ export const recognitionSupported = !!Recognition;
 
 /** Plain-language help for each error the recogniser can raise. */
 export const RECOGNITION_ERRORS = {
-  'not-allowed':
+  'not-allowed': t(
     'The microphone is blocked for this site. Allow it in the browser’s site settings (on a computer, the icon beside the address; on a phone, the browser menu), then try again.',
-  'service-not-allowed': 'This browser won’t allow speech recognition here. Try Chrome or Edge.',
-  'no-speech': 'No speech came through. Speak a little louder, close to the microphone.',
-  'audio-capture': 'No microphone was found. Connect one or check your sound settings.',
-  network: 'Speech recognition in this browser needs an internet connection. Check your connection and try again.',
-  'language-not-supported': 'This browser can’t recognise Korean speech. Try Chrome or Edge.',
-  'phrases-not-supported': 'This browser can’t recognise Korean speech. Try Chrome or Edge.',
-  unsupported: 'This browser has no speech recognition. Use Chrome, Edge or Safari, or record yourself instead.',
+  ),
+  'service-not-allowed': t('This browser won’t allow speech recognition here. Try Chrome or Edge.'),
+  'no-speech': t('No speech came through. Speak a little louder, close to the microphone.'),
+  'audio-capture': t('No microphone was found. Connect one or check your sound settings.'),
+  network: t('Speech recognition in this browser needs an internet connection. Check your connection and try again.'),
+  'language-not-supported': t('This browser can’t recognise Korean speech. Try Chrome or Edge.'),
+  'phrases-not-supported': t('This browser can’t recognise Korean speech. Try Chrome or Edge.'),
+  unsupported: t('This browser has no speech recognition. Use Chrome, Edge or Safari, or record yourself instead.'),
 };
 
 /** Whether on-device Korean recognition is available (Edge with the on-device model). */

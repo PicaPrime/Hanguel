@@ -1,5 +1,6 @@
 // Record a short clip of the learner's voice to play back next to the model audio.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { t } from '../i18n/index.js';
 
 export const recordingSupported =
   typeof window !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && 'MediaRecorder' in window;
@@ -23,7 +24,7 @@ export function useRecorder({ maxSeconds = 4 } = {}) {
   const start = useCallback(async () => {
     setError('');
     if (!recordingSupported) {
-      setError('This browser can’t record audio.');
+      setError(t('This browser can’t record audio.'));
       return;
     }
     try {
@@ -44,8 +45,8 @@ export function useRecorder({ maxSeconds = 4 } = {}) {
     } catch (e) {
       setError(
         e?.name === 'NotAllowedError'
-          ? 'The microphone is blocked. Allow it from the lock icon next to the address, then try again.'
-          : 'No microphone was found. Connect one or check your sound settings.',
+          ? t('The microphone is blocked. Allow it from the lock icon next to the address, then try again.')
+          : t('No microphone was found. Connect one or check your sound settings.'),
       );
     }
   }, [maxSeconds]);

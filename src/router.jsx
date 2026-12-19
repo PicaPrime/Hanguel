@@ -9,8 +9,12 @@ import LessonBuild from './pages/LessonBuild.jsx';
 import LessonDrills from './pages/LessonDrills.jsx';
 import PracticeSetup from './pages/PracticeSetup.jsx';
 import PracticeSession from './pages/PracticeSession.jsx';
+import Read from './pages/Read.jsx';
+import ReadRound from './pages/ReadRound.jsx';
 import Review from './pages/Review.jsx';
+import Roadmap from './pages/Roadmap.jsx';
 import Settings from './pages/Settings.jsx';
+import Write from './pages/Write.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 export const router = createBrowserRouter([
@@ -33,11 +37,15 @@ export const router = createBrowserRouter([
           { path: 'practice', element: <PracticeSetup /> },
         ],
       },
+      { path: 'read', element: <Read /> },
+      { path: 'write', element: <Write /> },
       { path: 'review', element: <Review /> },
+      { path: 'roadmap', element: <Roadmap /> },
       { path: 'settings', element: <Settings /> },
       { path: '*', element: <NotFound /> },
     ],
   },
-  // Practice sessions get a focused screen without the site navigation.
+  // Practice sessions and reading rounds get a focused screen without the site navigation.
   { path: '/practice/:lessonId', element: <PracticeSession />, errorElement: <NotFound /> },
+  { path: '/read/:roundId', element: <ReadRound />, errorElement: <NotFound /> },
 ]);

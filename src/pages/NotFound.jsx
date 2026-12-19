@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import PracticeSquare from '../components/PracticeSquare.jsx';
+import { t } from '../i18n/index.js';
 
 export default function NotFound() {
   return (
@@ -9,10 +10,10 @@ export default function NotFound() {
           ?
         </span>
       </PracticeSquare>
-      <h1>This page doesn’t exist</h1>
-      <p>The link may be old, or the lesson hasn’t been written yet.</p>
+      <h1>{t('This page doesn’t exist')}</h1>
+      <p>{t('The link may be old, or the lesson hasn’t been written yet.')}</p>
       <Link to="/" className="btn btn--primary">
-        Go to lessons
+        {t('Go to lessons')}
       </Link>
     </div>
   );

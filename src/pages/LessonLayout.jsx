@@ -2,18 +2,11 @@ import { useEffect, useMemo } from 'react';
 import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router';
 import { ChevronRight } from '../components/Icons.jsx';
 import PracticeSquare from '../components/PracticeSquare.jsx';
+import { LESSON_STEPS as SECTIONS } from '../data/appMap.js';
 import { getLesson, lessonItems } from '../data/lessons.js';
+import { num, t } from '../i18n/index.js';
 import { useProgress } from '../state/ProgressContext.jsx';
 import NotFound from './NotFound.jsx';
-
-const SECTIONS = [
-  { path: 'learn', label: 'Learn' },
-  { path: 'letters', label: 'Letters' },
-  { path: 'words', label: 'Words' },
-  { path: 'build', label: 'Build a syllable', short: 'Build' },
-  { path: 'drills', label: 'Drills & homework', short: 'Drills' },
-  { path: 'practice', label: 'Practise' },
-];
 
 export default function LessonLayout() {
   const { lessonId } = useParams();
@@ -36,11 +29,11 @@ export default function LessonLayout() {
     <div className="lesson">
       <header className="lesson__head">
         <PracticeSquare size="num" className="num-square square--num-lg" aria-hidden="true">
-          <span>{lesson.number}</span>
+          <span>{num(lesson.number)}</span>
         </PracticeSquare>
         <div>
           <h1>
-            <span className="sr-only">Lesson {lesson.number}: </span>
+            <span className="sr-only">{t('Lesson {number}:', { number: lesson.number })} </span>
             {lesson.title}
           </h1>
           <p className="lesson__ko" lang="ko">
@@ -48,7 +41,7 @@ export default function LessonLayout() {
           </p>
         </div>
       </header>
-      <nav className="tabs" aria-label={`Lesson ${lesson.number} sections`}>
+      <nav className="tabs" aria-label={t('Lesson {number} sections', { number: lesson.number })}>
         {SECTIONS.map((s) => (
           <NavLink key={s.path} to={s.path} className={`tabs__link${s.path === 'practice' ? ' tabs__link--go' : ''}`}>
             {s.short ? (
@@ -66,9 +59,10 @@ export default function LessonLayout() {
         <Outlet context={{ lesson, items }} />
       </div>
       {next && (
-        <nav className="next-step" aria-label="Next section">
+        <nav className="next-step" aria-label={t('Next section')}>
           <Link to={next.path} className="btn btn--quiet btn--large">
-            {next.path === 'practice' ? 'Practise this lesson' : `Next: ${next.label}`} <ChevronRight />
+            {next.path === 'practice' ? t('Practise this lesson') : t('Next: {label}', { label: next.label })}{' '}
+            <ChevronRight />
           </Link>
         </nav>
       )}

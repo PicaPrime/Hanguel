@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { t } from '../i18n/index.js';
 import { useSpeech } from '../speech/SpeechContext.jsx';
 import { CloseIcon } from './Icons.jsx';
 
@@ -28,11 +29,11 @@ export default function VoiceNotice() {
     <div className="notice" role="status">
       <p>
         {status === 'unsupported'
-          ? 'This browser can’t play speech.'
-          : 'No Korean voice on this device, so sound is off.'}{' '}
-        <Link to="/settings#voice">Add one</Link>
+          ? t('This browser can’t play speech.')
+          : t('No Korean voice on this device, so sound is off.')}{' '}
+        <Link to="/settings#voice">{t('Add one')}</Link>
       </p>
-      <button type="button" className="notice__close" onClick={hide} aria-label="Hide this message">
+      <button type="button" className="notice__close" onClick={hide} aria-label={t('Hide this message')}>
         <CloseIcon width={18} height={18} />
       </button>
     </div>

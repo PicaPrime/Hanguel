@@ -3,13 +3,14 @@
 //  2. an English keyboard, with keys mapped to the Korean layout (r → ㄱ, k → ㅏ),
 //  3. a real Korean keyboard/IME, with composition handled so Enter doesn't fire early.
 import { forwardRef, useImperativeHandle, useRef } from 'react';
+import { t } from '../i18n/index.js';
 import { backspaceKey, typeKey } from '../lib/hangul.js';
 import { useProgress } from '../state/ProgressContext.jsx';
 import HangulKeyboard, { QWERTY_TO_JAMO } from './HangulKeyboard.jsx';
 import { KeyboardIcon } from './Icons.jsx';
 
 const HangulInput = forwardRef(function HangulInput(
-  { value, onChange, onSubmit, disabled, highlight, label = 'Your answer in Hangeul', id = 'hangul-answer' },
+  { value, onChange, onSubmit, disabled, highlight, label = t('Your answer in Hangeul'), id = 'hangul-answer' },
   ref,
 ) {
   const { settings, updateSettings } = useProgress();
@@ -84,18 +85,18 @@ const HangulInput = forwardRef(function HangulInput(
           className={`icon-btn${settings.onScreenKeys ? ' is-on' : ''}`}
           onClick={() => updateSettings({ onScreenKeys: !settings.onScreenKeys })}
           aria-pressed={settings.onScreenKeys}
-          aria-label="Show the on-screen Korean keyboard"
-          title="On-screen Korean keyboard"
+          aria-label={t('Show the on-screen Korean keyboard')}
+          title={t('On-screen Korean keyboard')}
         >
           <KeyboardIcon />
         </button>
       </div>
       <p className="hinput__hint">
         {settings.qwertyMap
-          ? 'Typing on an English keyboard? Keys follow the Korean layout: d = ㅇ, k = ㅏ, l = ㅣ.'
-          : 'Type with your Korean keyboard, or use the keys below.'}{' '}
+          ? t('Typing on an English keyboard? Keys follow the Korean layout: d = ㅇ, k = ㅏ, l = ㅣ.')
+          : t('Type with your Korean keyboard, or use the keys below.')}{' '}
         <button type="button" className="link-btn" onClick={() => updateSettings({ qwertyMap: !settings.qwertyMap })}>
-          {settings.qwertyMap ? 'I have a Korean keyboard' : 'Map my English keys'}
+          {settings.qwertyMap ? t('I have a Korean keyboard') : t('Map my English keys')}
         </button>
       </p>
       {settings.onScreenKeys && !disabled && (

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useOutletContext } from 'react-router';
 import ProgressSquares, { ProgressLegend } from '../components/ProgressSquares.jsx';
+import { num, t, tn, tx } from '../i18n/index.js';
 import { PRACTICE_MODES } from '../lib/questions.js';
 import { isDue } from '../lib/srs.js';
 import { useSpeech } from '../speech/SpeechContext.jsx';
@@ -9,10 +10,12 @@ import { recordingSupported } from '../speech/useRecorder.js';
 import { useProgress } from '../state/ProgressContext.jsx';
 
 const SETS = [
-  { id: 'both', label: 'Both' },
-  { id: 'vowels', label: 'Letters' },
-  { id: 'words', label: 'Words' },
+  { id: 'both', label: t('Both') },
+  { id: 'vowels', label: t('Letters') },
+  { id: 'words', label: t('Words') },
 ];
+// The same three inside a sentence.
+const SET_NAMES = { both: t('both letters and words'), vowels: t('letters'), words: t('words') };
 const SIZES = [5, 10, 20];
 
 export default function PracticeSetup() {
@@ -24,10 +27,10 @@ export default function PracticeSetup() {
 
   // Why a mode can't be used right now, or '' when it can.
   const blocked = (id) => {
-    if (id === 'speak' && !canSpeak) return 'This browser can’t use a microphone.';
-    if (id === 'speak' && settings.noMic) return 'Speaking is turned off below.';
-    if (id === 'listen' && settings.noAudio) return 'Listening is turned off below.';
-    if (id === 'listen' && !audible && status !== 'checking') return 'Needs a Korean voice on this device.';
+    if (id === 'speak' && !canSpeak) return t('This browser can’t use a microphone.');
+    if (id === 'speak' && settings.noMic) return t('Speaking is turned off below.');
+    if (id === 'listen' && settings.noAudio) return t('Listening is turned off below.');
+    if (id === 'listen' && !audible && status !== 'checking') return t('Needs a Korean voice on this device.');
     return '';
   };
   const saved = settings.practice;
@@ -58,28 +61,31 @@ export default function PracticeSetup() {
         <ProgressLegend />
         <p>
           {due > 0
-            ? `${due} item${due > 1 ? 's are' : ' is'} due for review and will come first.`
-            : 'Nothing due yet: you’ll get new and weaker items first.'}
+            ? tn(
+                due,
+                '{n} item is due for review and will come first.',
+                '{n} items are due for review and will come first.',
+              )
+            : t('Nothing due yet: you’ll get new and weaker items first.')}
         </p>
       </div>
 
       {!open ? (
         <div className="setup__quick">
           <p>
-            <strong>{modeTitle}</strong>, {SETS.find((s) => s.id === set).label.toLowerCase()}
-            {set === 'both' ? ' letters and words' : ''}, {size} questions.{' '}
+            <strong>{modeTitle}</strong>, {SET_NAMES[set]}, {t('{n} questions.', { n: size })}{' '}
             <button type="button" className="link-btn" onClick={() => setOpen(true)}>
-              Change
+              {t('Change')}
             </button>
           </p>
           <button type="submit" className="btn btn--primary btn--large">
-            Start {size} questions
+            {t('Start {size} questions', { size })}
           </button>
         </div>
       ) : (
         <>
           <fieldset className="setup__modes">
-            <legend>How do you want to practise?</legend>
+            <legend>{t('How do you want to practise?')}</legend>
             {PRACTICE_MODES.map((m) => {
               const reason = blocked(m.id);
               return (
@@ -97,7 +103,10 @@ export default function PracticeSetup() {
                     {m.description}
                     {reason && <span className="mode__why"> {reason}</span>}
                     {m.id === 'mixed' && !audible && status !== 'checking' && !settings.noAudio && (
-                      <span className="mode__why"> Without a Korean voice, listening questions are left out.</span>
+                      <span className="mode__why">
+                        {' '}
+                        {t('Without a Korean voice, listening questions are left out.')}
+                      </span>
                     )}
                   </span>
                 </label>
@@ -105,30 +114,33 @@ export default function PracticeSetup() {
             })}
             {!recognitionSupported && canSpeak && (
               <p className="note">
-                This browser can’t check speech, so speaking questions ask you to record yourself and compare. Chrome
-                and Edge can check it for you.
+                {t(
+                  'This browser can’t check speech, so speaking questions ask you to record yourself and compare. Chrome and Edge can check it for you.',
+                )}
               </p>
             )}
           </fieldset>
 
           <fieldset className="setup__toggles">
-            <legend>Leave out, on this device</legend>
+            <legend>{t('Leave out, on this device')}</legend>
             <label className="toggle">
-              <input type="checkbox" checked={settings.noMic} onChange={toggleOff('noMic', 'speak')} /> Speaking
-              questions
+              <input type="checkbox" checked={settings.noMic} onChange={toggleOff('noMic', 'speak')} />{' '}
+              {t('Speaking questions')}
             </label>
             <label className="toggle">
-              <input type="checkbox" checked={settings.noAudio} onChange={toggleOff('noAudio', 'listen')} /> Listening
-              questions, and answers read aloud
+              <input type="checkbox" checked={settings.noAudio} onChange={toggleOff('noAudio', 'listen')} />{' '}
+              {t('Listening questions, and answers read aloud')}
             </label>
             <p className="hint">
-              Kept until you change it, here or in <Link to="/settings#practice">Settings</Link>.
+              {tx('Kept until you change it, here or in <link>Settings</link>.', {
+                link: <Link to="/settings#practice" />,
+              })}
             </p>
           </fieldset>
 
           <div className="setup__row">
             <fieldset className="segmented-field">
-              <legend>What to practise</legend>
+              <legend>{t('What to practise')}</legend>
               <div className="segmented">
                 {SETS.map((s) => (
                   <button
@@ -144,7 +156,7 @@ export default function PracticeSetup() {
               </div>
             </fieldset>
             <fieldset className="segmented-field">
-              <legend>Questions</legend>
+              <legend>{t('Questions')}</legend>
               <div className="segmented">
                 {SIZES.map((n) => (
                   <button
@@ -154,7 +166,7 @@ export default function PracticeSetup() {
                     aria-pressed={size === n}
                     onClick={() => setSize(n)}
                   >
-                    {n}
+                    {num(n)}
                   </button>
                 ))}
               </div>
@@ -162,7 +174,7 @@ export default function PracticeSetup() {
           </div>
 
           <button type="submit" className="btn btn--primary btn--large">
-            Start {size} questions
+            {t('Start {size} questions', { size })}
           </button>
         </>
       )}

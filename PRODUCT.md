@@ -21,6 +21,9 @@ The curriculum builds Hangeul up in a fixed order, starting with "Korean Introdu
 ## Operating Context
 
 - Learners work through a lesson (learn, letters, words, build a syllable, drills and homework), then short practice sessions of 5, 10 or 20 questions.
+- Learners who want to read first can take "Learn to read", linked from the top bar: 12 rounds, each a few letters followed by real words, mostly borrowed from English. It has its own letter order, and each round builds only on earlier rounds.
+- New learners are shown around by the app map, a tree on the home page above the lessons with one "Start here". The Roadmap page shows the eight stages of Hangeul and how far the learner has come. Both recommend a route and lock nothing.
+- "Learn writing", also in the top bar, is the one place letters are animated: every letter drawn stroke by stroke, with a pad to trace it on. Lesson pages show still letters and link to it. Lesson homework is spoken: say each letter five times.
 - Missed and due items come back on a spaced-repetition schedule (Leitner boxes, from 10 minutes up to 16 days).
 - Typing works from a Korean keyboard, an English keyboard mapped to the standard dubeolsik layout, or the on-screen keyboard.
 - Voice depends on the browser and device: a Korean speech voice may need installing (often on Windows), and speech recognition works in Chrome, Edge and Safari but not Firefox, where record-and-compare is offered instead.
@@ -33,7 +36,8 @@ The curriculum builds Hangeul up in a fixed order, starting with "Korean Introdu
 - Speech uses the browser's Web Speech API. In Chrome and Edge, recognised speech is sent to the browser maker's service; recordings for record-and-compare never leave the page.
 - Current content: Lesson 1 (the ten basic vowels), Lesson 2 (the eleven compound vowels) and Lesson 3 (the 14 basic consonants).
 - Roadmap: add lessons until the whole of Hangeul is covered (double consonants, final consonants and beyond).
-- Terminology: the app uses "Hangeul" for the alphabet in its interface.
+- Terminology: the app uses "Hangeul" for the alphabet in its interface (হাঙ্গুল in Bangla).
+- Languages: the interface and all explanations come in English (the default) and Bangla, chosen with the switch in the top bar. Bangla explains sounds by comparing them with Bangla ones rather than translating the English comparisons. Romanized answers are typed in English letters in both.
 
 ## Brand Commitments
 

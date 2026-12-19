@@ -1,6 +1,8 @@
 // Stroke paths in a 100×100 box, listed in writing order
 // (top to bottom, left to right, the standard order).
 
+import { fit } from '../lib/paths.js';
+
 export const STROKES = {
   ㅇ: ['M50 22 A28 28 0 1 0 50.01 22'], // one stroke, anticlockwise from the top
   ㅏ: ['M48 10 V90', 'M48 48 H74'],
@@ -41,6 +43,11 @@ export const STROKES = {
   ㅍ: ['M20 22 H80', 'M38 22 V78', 'M62 22 V78', 'M16 78 H84'],
   ㅎ: ['M40 10 H60', 'M22 28 H78', 'M50 42 A21 21 0 1 0 50.01 42'],
 };
+
+// Double consonants are the same letter written twice, side by side.
+for (const [double, single] of Object.entries({ ㄲ: 'ㄱ', ㄸ: 'ㄷ', ㅃ: 'ㅂ', ㅆ: 'ㅅ', ㅉ: 'ㅈ' })) {
+  STROKES[double] = [8, 60].flatMap((x) => fit(STROKES[single], { x, y: 22, w: 32, h: 58 }));
+}
 
 /** Where each stroke starts, for the small order numbers. */
 export function strokeStart(d) {

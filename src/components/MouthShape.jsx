@@ -1,4 +1,5 @@
 // Simple lip drawings for each vowel shape.
+import { t } from '../i18n/index.js';
 const SHAPES = {
   wide: { rx: 30, ry: 24, irx: 22, iry: 17, teeth: false },
   relaxed: { rx: 30, ry: 15, irx: 22, iry: 9, teeth: false },
@@ -9,12 +10,12 @@ const SHAPES = {
 };
 
 const NAMES = {
-  wide: 'wide open',
-  relaxed: 'relaxed, half open',
-  round: 'small and round',
-  pursed: 'tight and pushed forward',
-  flat: 'flat and stretched',
-  smile: 'wide smile',
+  wide: t('wide open'),
+  relaxed: t('relaxed, half open'),
+  round: t('small and round'),
+  pursed: t('tight and pushed forward'),
+  flat: t('flat and stretched'),
+  smile: t('wide smile'),
 };
 
 function Lips({ shape }) {
@@ -38,7 +39,9 @@ function Lips({ shape }) {
       ) : (
         <ellipse cx="50" cy="30" rx={s.irx} ry={s.iry} className="mouth__inside" />
       )}
-      {s.teeth && <rect x={50 - s.irx * 0.75} y="29" width={s.irx * 1.5} height="4" rx="1.5" className="mouth__teeth" />}
+      {s.teeth && (
+        <rect x={50 - s.irx * 0.75} y="29" width={s.irx * 1.5} height="4" rx="1.5" className="mouth__teeth" />
+      )}
       {shape === 'pursed' && <path d="M50 12v-6M38 16l-4-5M62 16l4-5" className="mouth__push" />}
     </svg>
   );
@@ -53,7 +56,7 @@ export default function MouthShape({ mouth }) {
           <span key={i} className="mouth__step">
             {i > 0 && (
               <span className="mouth__then" aria-hidden="true">
-                then
+                {t('then')}
               </span>
             )}
             <Lips shape={shape} />
@@ -61,7 +64,9 @@ export default function MouthShape({ mouth }) {
         ))}
       </div>
       <figcaption>
-        <span className="sr-only">Lips: {mouth.shapes.map((s) => NAMES[s]).join(', then ')}. </span>
+        <span className="sr-only">
+          {t('Lips: {shapes}.', { shapes: mouth.shapes.map((s) => NAMES[s]).join(t(', then ')) })}{' '}
+        </span>
         {mouth.label}
       </figcaption>
     </figure>

@@ -96,3 +96,20 @@ Sources: [MDN: SpeechRecognition](https://developer.mozilla.org/en-US/docs/Web/A
 ## 7. Visual direction
 
 The page is styled like a Korean writing notebook (원고지): letters sit in practice squares with dashed centre guides, and lesson progress is a row of those squares filling in. Blue from the taegeuk is used for actions and red only for corrections, so red always means "look again". Glyphs are set in Noto Serif KR, close to handwritten forms, and the interface in IBM Plex Sans KR.
+
+## 8. Showing new learners around
+
+- In a test of 70 people, reading a tutorial first didn't raise task success (91% against 94% for people who skipped it), so the guide is part of the home page, not a pop-up tour.
+- Few people look for a site map (7% in one older study), and compact maps that show everything at once work best. The app map sits above the lessons and stays open until the learner hides it.
+- Duolingo moved to a single path because learners weren't sure they were using it correctly, and long-time users then missed being able to choose. The map marks one start and locks nothing.
+- The map is nested lists of links, not an ARIA tree, which W3C says few sites need. No study was found of a map like this one on a landing page, so watch a few newcomers use it.
+
+Sources: [NN/g: Mobile tutorials](https://www.nngroup.com/articles/mobile-tutorials/), [NN/g: Site map usability](https://www.nngroup.com/articles/site-map-usability/), [Duolingo: New home screen](https://blog.duolingo.com/new-duolingo-home-screen-design/), [NBC News on the Duolingo redesign](https://www.nbcnews.com/tech/tech-news/duolingos-update-redesign-luis-von-ahn-interview-rcna44655), [W3C: Navigation treeview example](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/examples/treeview-navigation/)
+
+## 9. The order of the roadmap
+
+- Courses disagree on letter order, and no evidence was found that one order works better. Most Korean textbooks teach some consonants before the compound vowels. Korea University's, like this app, finishes the vowels first.
+- Final consonants come before sound changes, because the changes act on them.
+- The "ready to move on" checks are our own suggestions. No measured time for learning Hangeul was found, so the roadmap gives none.
+
+Sources: [Choi: Hangeul order in university textbooks](https://cks.pccu.edu.tw/var/file/277/1277/img/1238/07.pdf), [Review of textbooks since 2007](https://scholar.kyobobook.co.kr/article/detail/4010027138831), [National Institute of Korean Language: letters](https://www.korean.go.kr/hangeul/cpron/01_elementary/02_vowel.htm), [Dunlosky et al. 2013](https://scholars.duke.edu/publication/954654)
