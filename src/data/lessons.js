@@ -1,5 +1,6 @@
 // Lesson content. Lesson 1: Korean introduction and the basic vowels.
 // Lesson 2: the compound vowels. Lesson 3: the basic consonants.
+// Lesson 4: the double consonants, and reading whole words.
 
 import { compose, romanize, withIeung } from '../lib/hangul.js';
 
@@ -188,6 +189,35 @@ export const BASIC_CONSONANTS = [
   },
 ].map((c) => ({ ...c, syllable: compose(c.char, 'ㅏ'), roman: romanize(compose(c.char, 'ㅏ')) }));
 
+// The 5 double (tense) consonants. `doubled` is the basic consonant written twice.
+export const DOUBLE_CONSONANTS = [
+  {
+    char: 'ㄲ', name: '쌍기역', nameRoman: 'Ssanggiyeok', sound: 'kk', ipa: 'k͈', guide: 'tight k, like the k in sky',
+    tip: 'Close the back of the tongue as for ㄱ, hold it tight for a moment, then let go with no puff of air.',
+    place: 'Back of the tongue (velar)', doubled: 'ㄱ',
+  },
+  {
+    char: 'ㄸ', name: '쌍디귿', nameRoman: 'Ssangdigeut', sound: 'tt', ipa: 't͈', guide: 'tight t, like the t in stop',
+    tip: 'Press the tongue tip firmly where you say ㄷ, then release it sharply with no puff of air.',
+    place: 'Tongue tip (alveolar)', doubled: 'ㄷ',
+  },
+  {
+    char: 'ㅃ', name: '쌍비읍', nameRoman: 'Ssangbieup', sound: 'pp', ipa: 'p͈', guide: 'tight p, like the p in spy',
+    tip: 'Squeeze the lips together as for ㅂ, then pop them open with no puff of air.',
+    place: 'Both lips (bilabial)', doubled: 'ㅂ',
+  },
+  {
+    char: 'ㅆ', name: '쌍시옷', nameRoman: 'Ssangsiot', sound: 'ss', ipa: 's͈', guide: 'strong, tight s, as in sun said sharply',
+    tip: 'A sharper hiss than ㅅ, with the throat tense and the vowel starting at once. Before ㅣ it sounds like a tight sh.',
+    place: 'Teeth (dental)', doubled: 'ㅅ',
+  },
+  {
+    char: 'ㅉ', name: '쌍지읒', nameRoman: 'Ssangjieut', sound: 'jj', ipa: 't͈ɕ', guide: 'tight j, with no puff of air',
+    tip: 'Tongue position of ㅈ, held tight and released crisply. If you feel breath, it has turned into ㅊ.',
+    place: 'Hard palate (palatal)', doubled: 'ㅈ',
+  },
+].map((c) => ({ ...c, syllable: compose(c.char, 'ㅏ'), roman: romanize(compose(c.char, 'ㅏ')) }));
+
 // Words: hangul, roman, meaning, source ('core' | 'extra'), optional romanAlt, note, speech (extra accepted transcripts).
 const LESSON1_WORDS = [
   { hangul: '아이', roman: 'a-i', meaning: 'child, kid', source: 'core' },
@@ -264,6 +294,34 @@ const LESSON3_WORDS = [
   { hangul: '하나', roman: 'ha-na', meaning: 'one (native Korean number)', source: 'extra', speech: ['1'] },
   { hangul: '어머니', roman: 'eo-meo-ni', meaning: 'mother', source: 'extra' },
   { hangul: '아버지', roman: 'a-beo-ji', meaning: 'father', source: 'extra' },
+];
+
+// Written three times each and read aloud: eight blocks, then twelve words.
+const HOMEWORK4 = [
+  '가', '까', '고', '꼬', '누', '미', '빠', '쓰', '나비', '나무',
+  '바다', '모자', '구두', '우유', '아빠', '오빠', '토끼', '꼬리', '쓰기', '어머니',
+];
+
+// New words only. Words met in earlier lessons are listed in the lesson's `reviewWords`.
+const LESSON4_WORDS = [
+  { hangul: '아빠', roman: 'a-ppa', meaning: 'dad, daddy', source: 'core' },
+  { hangul: '오빠', roman: 'o-ppa', meaning: 'older brother (said by a woman or girl)', source: 'core' },
+  { hangul: '누나', roman: 'nu-na', meaning: 'older sister (said by a man or boy)', source: 'core' },
+  { hangul: '아저씨', roman: 'a-jeo-ssi', meaning: 'mister, middle-aged man', source: 'core' },
+  { hangul: '꼬리', roman: 'kko-ri', meaning: 'tail', source: 'core' },
+  { hangul: '토끼', roman: 'to-kki', meaning: 'rabbit', source: 'core' },
+  { hangul: '오리', roman: 'o-ri', meaning: 'duck', source: 'core' },
+  { hangul: '뿌리', roman: 'ppu-ri', meaning: 'root (of a plant)', source: 'core' },
+  { hangul: '구두', roman: 'gu-du', meaning: 'dress shoes', source: 'core' },
+  { hangul: '쓰기', roman: 'sseu-gi', meaning: 'writing', source: 'core' },
+  { hangul: '찌개', roman: 'jji-gae', meaning: 'Korean stew', source: 'core', note: 'Uses ㅐ from Lesson 2.' },
+  { hangul: '가짜', roman: 'ga-jja', meaning: 'fake, not real', source: 'core' },
+  { hangul: '또', roman: 'tto', meaning: 'again', source: 'extra' },
+  { hangul: '머리띠', roman: 'meo-ri-tti', meaning: 'headband', source: 'extra' },
+  { hangul: '코끼리', roman: 'ko-kki-ri', meaning: 'elephant', source: 'extra' },
+  { hangul: '꼬마', roman: 'kko-ma', meaning: 'little kid', source: 'extra' },
+  { hangul: '비싸다', roman: 'bi-ssa-da', meaning: 'to be expensive', source: 'extra' },
+  { hangul: '짜다', roman: 'jja-da', meaning: 'to be salty', source: 'extra' },
 ];
 
 export const LESSONS = [
@@ -345,6 +403,45 @@ export const LESSONS = [
       readAloud: ['가', '나', '다', '라', '마', '바', '사'],
     },
   },
+  {
+    id: '4',
+    number: 4,
+    title: 'Double consonants & reading words',
+    korean: '쌍자음과 단어 읽기',
+    summary: 'The 5 double consonants, the two ways a block is laid out, and how blocks join into words you can read.',
+    goals: [
+      'Recognise, pronounce and write the 5 double consonants ㄲ ㄸ ㅃ ㅆ ㅉ.',
+      'Tell side-by-side blocks (가, 까) from top-to-bottom blocks (고, 꼬) by looking at the vowel.',
+      'Join blocks from left to right to read, write and say everyday words such as 나무, 아빠 and 토끼.',
+    ],
+    letterKind: 'consonant',
+    letters: DOUBLE_CONSONANTS,
+    words: LESSON4_WORDS,
+    // Practised here too, sharing their progress with the lesson that introduced them.
+    reviewWords: ['나비', '모자', '우유', '포도', '아기', '나무', '바다', '고기', '사자', '치마', '바지', '어머니', '아버지'],
+    // The builder offers the basic consonants as well, with all ten basic vowels.
+    buildWithBasics: true,
+    drills: [
+      { id: 'A', title: 'Drill set A', note: 'Plain, then tight', items: ['가', '까', '다', '따', '바', '빠', '사', '싸', '자', '짜'] },
+      {
+        id: 'B', title: 'Drill set B', note: 'Plain, tight, then with a puff of air',
+        items: ['가', '까', '카', '다', '따', '타', '바', '빠', '파', '자', '짜', '차'],
+      },
+      { id: 'C', title: 'Word drill A', note: 'Words with basic consonants', items: ['나무', '바다', '구두', '누나', '어머니'] },
+      { id: 'D', title: 'Word drill B', note: 'Words with double consonants', items: ['아빠', '토끼', '꼬리', '쓰기', '찌개'] },
+    ],
+    worksheet: [
+      ['ㄱ', 'ㅏ'], ['ㄲ', 'ㅏ'], ['ㄴ', 'ㅗ'], ['ㄸ', 'ㅗ'],
+      ['ㅂ', 'ㅜ'], ['ㅃ', 'ㅜ'], ['ㅅ', 'ㅡ'], ['ㅆ', 'ㅡ'],
+    ],
+    wordWorksheet: ['나무', '바다', '아빠', '토끼', '꼬리', '쓰기'],
+    matchWords: ['나무', '아빠', '토끼', '꼬리', '바다'],
+    homework: {
+      writeTimes: 3,
+      writeItems: HOMEWORK4,
+      readAloud: HOMEWORK4,
+    },
+  },
 ];
 
 /** The five vowels the syllable chart pairs with each consonant. */
@@ -358,6 +455,30 @@ export const getLesson = (id) => LESSONS.find((l) => l.id === String(id));
 // Practice items: one per letter and one per word. A letter item is practised
 // as its open syllable: a vowel with the silent ㅇ (아), a consonant with ㅏ (가).
 export const itemId = (lessonId, kind, hangul) => `${lessonId}:${kind}:${hangul}`;
+
+const wordItem = (lesson, w) => ({
+  id: itemId(lesson.id, 'w', w.hangul),
+  kind: 'word',
+  lessonId: lesson.id,
+  hangul: w.hangul,
+  syllable: w.hangul,
+  roman: w.roman,
+  romanAlt: w.romanAlt ?? [],
+  meaning: w.meaning,
+  note: w.note,
+  speech: w.speech ?? [],
+  source: w.source,
+});
+
+/** A word from an earlier lesson, keeping its own id so progress is shared, not repeated. */
+function reviewItem(lesson, hangul) {
+  for (const earlier of LESSONS) {
+    if (earlier === lesson) break;
+    const w = earlier.words.find((x) => x.hangul === hangul);
+    if (w) return { ...wordItem(earlier, w), source: 'review' };
+  }
+  throw new Error(`Lesson ${lesson.id} reviews ${hangul}, which no earlier lesson teaches.`);
+}
 
 /** Letters (vowels or consonants) as opposed to words. */
 export const isLetterItem = (item) => item.kind !== 'word';
@@ -377,21 +498,11 @@ export function lessonItems(lesson) {
     meaning: consonant ? `[${v.sound}] ${v.nameRoman}` : `[${v.roman}] as in ${v.guide}`,
     letter: v,
   }));
-  const words = lesson.words.map((w) => ({
-    id: itemId(lesson.id, 'w', w.hangul),
-    kind: 'word',
-    lessonId: lesson.id,
-    hangul: w.hangul,
-    syllable: w.hangul,
-    roman: w.roman,
-    romanAlt: w.romanAlt ?? [],
-    meaning: w.meaning,
-    note: w.note,
-    speech: w.speech ?? [],
-    source: w.source,
-  }));
-  return [...letters, ...words];
+  const words = lesson.words.map((w) => wordItem(lesson, w));
+  const review = (lesson.reviewWords ?? []).map((h) => reviewItem(lesson, h));
+  return [...letters, ...words, ...review];
 }
 
-export const ALL_ITEMS = LESSONS.flatMap(lessonItems);
+/** Every item once: review words belong to the lesson that introduced them. */
+export const ALL_ITEMS = LESSONS.flatMap(lessonItems).filter((i) => i.source !== 'review');
 export const findItem = (id) => ALL_ITEMS.find((i) => i.id === id);

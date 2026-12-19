@@ -3,13 +3,13 @@ import { useState } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router';
 import PracticeSquare from '../components/PracticeSquare.jsx';
 import { Say, SayButton, useSilent } from '../components/SayButton.jsx';
-import StrokeOrder from '../components/StrokeOrder.jsx';
-import { BASIC_VOWELS, CHART_VOWELS } from '../data/lessons.js';
-import { compose, romanize, withIeung } from '../lib/hangul.js';
+import StrokeOrder, { strokeCount } from '../components/StrokeOrder.jsx';
+import { BASIC_CONSONANTS, BASIC_VOWELS, CHART_VOWELS, DOUBLE_CONSONANTS } from '../data/lessons.js';
+import { CHO, compose, decompose, romanize, withIeung } from '../lib/hangul.js';
 
 export default function LessonLearn() {
   const { lesson } = useOutletContext();
-  const steps = { 1: lessonOneSteps, 2: lessonTwoSteps, 3: lessonThreeSteps }[lesson.id] ?? lessonTwoSteps;
+  const steps = { 1: lessonOneSteps, 2: lessonTwoSteps, 3: lessonThreeSteps, 4: lessonFourSteps }[lesson.id] ?? lessonTwoSteps;
   const [params, setParams] = useSearchParams();
   const index = Math.min(Math.max(Number(params.get('step') ?? 1), 1), steps.length) - 1;
   const step = steps[index];
@@ -174,7 +174,7 @@ function FortyLetters() {
     { label: 'Basic vowels', count: 10, tone: 'ink', lesson: 'Lesson 1' },
     { label: 'Compound vowels', count: 11, tone: 'blue', lesson: 'Lesson 2' },
     { label: 'Basic consonants', count: 14, tone: 'grid', lesson: 'Lesson 3' },
-    { label: 'Double consonants', count: 5, tone: 'grid' },
+    { label: 'Double consonants', count: 5, tone: 'grid', lesson: 'Lesson 4' },
   ];
   return (
     <div className="prose">
@@ -616,5 +616,248 @@ const lessonThreeSteps = [
   { short: 'Puff of air', title: 'One more stroke, one more puff of air', Body: PuffOfAir },
   { short: 'Snap', title: 'Consonant + vowel: one block', Body: SnapTogether },
   { short: 'Chart', title: 'The syllable chart', Body: SyllableChart },
+  { short: 'Goals', title: 'What you’ll be able to do', Body: Goals },
+];
+
+/* ---------- Lesson 4 ---------- */
+
+const THREE_WAY = [
+  ['ㄱ', 'ㄲ', 'ㅋ'],
+  ['ㄷ', 'ㄸ', 'ㅌ'],
+  ['ㅂ', 'ㅃ', 'ㅍ'],
+  ['ㅈ', 'ㅉ', 'ㅊ'],
+  ['ㅅ', 'ㅆ', null],
+];
+
+function Twins() {
+  const cell = (c, label) =>
+    c ? (
+      <td data-label={label} lang="ko">
+        <span className="table__glyph">{c}</span> <Say text={compose(c, 'ㅏ')} />
+      </td>
+    ) : (
+      <td data-label={label}>none</td>
+    );
+  return (
+    <div className="prose">
+      <p>
+        Five consonants can be written twice, side by side, to make a <strong>double consonant</strong> (
+        <Say text="쌍자음">쌍자음</Say>). The mouth makes the same shape as for the single letter, but it is held tight
+        and released crisply, with no puff of air.
+      </p>
+      <table className="table table--stack table--three">
+        <thead>
+          <tr>
+            <th scope="col">Plain, soft</th>
+            <th scope="col">Double, tight</th>
+            <th scope="col">With a puff of air</th>
+          </tr>
+        </thead>
+        <tbody>
+          {THREE_WAY.map(([plain, tight, puff]) => (
+            <tr key={plain}>
+              {cell(plain, 'Plain, soft')}
+              {cell(tight, 'Double, tight')}
+              {cell(puff, 'With a puff of air')}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        Hold your hand in front of your mouth: you should feel a puff for <Say text="카" />, and nothing at all for{' '}
+        <Say text="까" />.
+      </p>
+    </div>
+  );
+}
+
+function TwoLayouts() {
+  const layouts = [
+    { title: 'Side by side', show: ['ㄲ', 'ㅏ'], rule: 'Tall vowels ㅏ ㅑ ㅓ ㅕ ㅣ: consonant on the left, vowel on the right.', eg: ['가', '까', '나', '따', '미', '빠'] },
+    { title: 'Top to bottom', show: ['ㄲ', 'ㅗ'], rule: 'Wide vowels ㅗ ㅛ ㅜ ㅠ ㅡ: consonant on top, vowel underneath.', eg: ['고', '꼬', '구', '뿌', '누', '쓰'] },
+  ];
+  return (
+    <div className="prose">
+      <p>
+        Look at the long stroke of the vowel. It decides the shape of the block, whether the consonant is single or
+        double. Either way, write the consonant first and the vowel second.
+      </p>
+      <div className="placement">
+        {layouts.map((l) => (
+          <div key={l.title}>
+            <h3>{l.title}</h3>
+            <PracticeSquare size="md">
+              <StrokeOrder letter={l.show[0]} withVowel={l.show[1]} />
+            </PracticeSquare>
+            <p>{l.rule}</p>
+            <p className="syllables" lang="ko">
+              {l.eg.map((s) => (
+                <Say key={s} text={s} />
+              ))}
+            </p>
+          </div>
+        ))}
+      </div>
+      <p>
+        A block never starts with a bare vowel. If there is no consonant sound, the silent ㅇ fills the place, as in{' '}
+        <Say text="아" />.
+      </p>
+    </div>
+  );
+}
+
+function SameSize() {
+  const blocks = [
+    ['ㅇ', 'ㅣ'],
+    ['ㄱ', 'ㅏ'],
+    ['ㄲ', 'ㅏ'],
+    ['ㅃ', 'ㅜ'],
+  ];
+  return (
+    <div className="prose">
+      <p>
+        A double consonant counts as <strong>one</strong> consonant. Write the two halves narrower, close together, so
+        the pair fits in the space a single letter would take.
+      </p>
+      <div className="caution">
+        {blocks.map(([c, v]) => {
+          const syl = compose(c, v);
+          return (
+            <figure key={syl} className="caution__item">
+              <PracticeSquare size="sm">
+                <StrokeOrder letter={c} withVowel={v} showNumbers={false} />
+              </PracticeSquare>
+              <figcaption>
+                <Say text={syl} />, {strokeCount(c, { withVowel: v })} strokes
+              </figcaption>
+            </figure>
+          );
+        })}
+      </div>
+      <p>
+        Keep every block the same square size, however many strokes are inside. That is what makes Korean handwriting
+        look even.
+      </p>
+      <p className="hint">On a Korean keyboard, hold Shift to get a double consonant: Shift + ㄱ gives ㄲ.</p>
+    </div>
+  );
+}
+
+const FORMULA_WORDS = ['나무', '바다', '나비', '모자', '우유', '구두', '어머니', '아빠', '오빠', '꼬리', '쓰기', '찌개'];
+
+function BlocksToWords() {
+  const { items } = useOutletContext();
+  const [pick, setPick] = useState(FORMULA_WORDS[0]);
+  const word = items.find((i) => i.kind === 'word' && i.hangul === pick);
+  const blocks = [...pick];
+  return (
+    <div className="prose">
+      <p>
+        Reading a word takes two steps: put the letters together into blocks, then read the blocks from left to right.
+        Pick a word to see it built.
+      </p>
+      <div className="chips" role="group" aria-label="Words to build">
+        {FORMULA_WORDS.map((w) => (
+          <button
+            key={w}
+            type="button"
+            lang="ko"
+            className={`chip chip--glyph${w === pick ? ' is-on' : ''}`}
+            aria-pressed={w === pick}
+            onClick={() => setPick(w)}
+          >
+            {w}
+          </button>
+        ))}
+      </div>
+      <dl className="formula" aria-live="polite">
+        <div>
+          <dt>Letters</dt>
+          <dd lang="ko">
+            {blocks.map((b, i) => {
+              const p = decompose(b);
+              return (
+                <span key={i} className="formula__group">
+                  {p.cho} + {p.jung}
+                </span>
+              );
+            })}
+          </dd>
+        </div>
+        <div>
+          <dt>Step 1: blocks</dt>
+          <dd lang="ko">
+            {blocks.map((b, i) => (
+              <span key={i} className="formula__group">
+                <Say text={b} />
+              </span>
+            ))}
+          </dd>
+        </div>
+        <div>
+          <dt>Step 2: word</dt>
+          <dd>
+            <Say text={pick} className="formula__word" />{' '}
+            <span className="formula__meaning">
+              [{word.roman}] {word.meaning}
+            </span>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
+function FullChart() {
+  const sounds = Object.fromEntries([...BASIC_CONSONANTS, ...DOUBLE_CONSONANTS].map((c) => [c.char, c.sound]));
+  const doubles = DOUBLE_CONSONANTS.map((c) => c.char);
+  return (
+    <div className="prose">
+      <p>
+        All 19 consonants with the ten basic vowels. The shaded rows are the double consonants. Read a row at a time,
+        and tap a block to hear it.
+      </p>
+      <div className="chart-wrap" tabIndex={0} role="region" aria-label="Full syllable chart, scrolls sideways">
+        <table className="table syl-chart syl-chart--full">
+          <thead>
+            <tr>
+              <th scope="col">Consonant</th>
+              {BASIC_VOWELS.map((v) => (
+                <th key={v.char} scope="col">
+                  <span lang="ko">{v.char}</span> <span className="syl-chart__rom">{v.roman}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {CHO.map((c) => (
+              <tr key={c} className={doubles.includes(c) ? 'is-double' : undefined}>
+                <th scope="row">
+                  <span lang="ko">{c}</span> <span className="syl-chart__rom">{sounds[c]}</span>
+                </th>
+                {BASIC_VOWELS.map((v) => (
+                  <td key={v.char}>
+                    <Say text={compose(c, v.char)} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="hint">
+        After ㅈ, ㅉ and ㅊ the y sound disappears in speech: 져 sounds the same as 저. Some blocks here, such as 뺘, are
+        hardly ever used in real words.
+      </p>
+    </div>
+  );
+}
+
+const lessonFourSteps = [
+  { short: 'Doubles', title: 'Five double consonants', Body: Twins },
+  { short: 'Layouts', title: 'Two ways to lay out a block', Body: TwoLayouts },
+  { short: 'Same size', title: 'One space, one size', Body: SameSize },
+  { short: 'Words', title: 'From letters to words', Body: BlocksToWords },
+  { short: 'Chart', title: 'The full syllable chart', Body: FullChart },
   { short: 'Goals', title: 'What you’ll be able to do', Body: Goals },
 ];

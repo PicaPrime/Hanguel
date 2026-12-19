@@ -69,6 +69,11 @@ export function checkHangul(input, item) {
     return { status: 'correct' };
   }
   const target = item.kind === 'word' ? item.hangul : item.syllable;
+  // Double consonants are one key, not the basic letter typed twice.
+  const basic = item.letter?.doubled;
+  if (basic && answer === basic + basic) {
+    return { status: 'wrong', detail: `${item.hangul} is one letter: press Shift and ${basic}, not ${basic} twice.` };
+  }
   // Consonant items: a different bare consonant gets named with its sound.
   if (item.kind === 'consonant' && answer.length === 1 && isConsonant(answer)) {
     const sound = (c) => ROM_CHO[c] || 'silent';

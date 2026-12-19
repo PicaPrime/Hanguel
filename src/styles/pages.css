@@ -365,6 +365,45 @@
   font: 400 0.8125rem var(--ui);
   color: var(--mute);
 }
+.syl-chart--full {
+  min-width: 720px;
+}
+.syl-chart--full .is-double {
+  background: var(--blue-wash);
+}
+.formula {
+  margin: 20px 0 0;
+  border-top: 1px solid var(--line);
+}
+.formula > div {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 4px 16px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.formula dt {
+  color: var(--mute);
+}
+.formula dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font: 700 1.5rem/1.4 var(--glyph);
+}
+.formula__group {
+  padding: 2px 10px;
+  border: 1.5px solid var(--grid);
+}
+.formula__word {
+  font-size: 2rem;
+}
+.formula__meaning {
+  font: 400 1rem/1.4 var(--ui);
+}
 .syllables {
   display: flex;
   gap: 10px;
@@ -380,6 +419,9 @@
   display: flex;
   gap: 20px;
   flex-wrap: wrap;
+}
+.caution + p {
+  margin-top: 20px;
 }
 .caution__item {
   margin: 0;
@@ -722,6 +764,10 @@
 .worksheet {
   margin-bottom: 24px;
 }
+.worksheet__group {
+  margin: 16px 0 8px;
+  font-size: 1rem;
+}
 .worksheet__ask {
   font-size: 1.25rem;
   margin: 16px 0 8px;
@@ -878,6 +924,18 @@
 }
 .hw-write__cell:hover {
   border-color: var(--blue);
+}
+.hw-write--words {
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+}
+button.hw-write__cell {
+  width: 100%;
+  background: var(--paper);
+  cursor: pointer;
+}
+button.hw-write__cell:disabled {
+  border-color: var(--green);
+  cursor: default;
 }
 .hw-write__char {
   font: 900 1.6rem/1 var(--glyph);
@@ -1720,6 +1778,15 @@
     grid-row: 1 / span 4;
     align-self: start;
     padding-top: 4px;
+  }
+  .table--three tr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .table--three td {
+    grid-column: 1;
+  }
+  .formula > div {
+    grid-template-columns: minmax(0, 1fr);
   }
   .table--stack td[data-label]::before {
     content: attr(data-label) ': ';

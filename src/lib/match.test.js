@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { getLesson, lessonItems } from '../data/lessons.js';
+import { ALL_ITEMS, BASIC_CONSONANTS, DOUBLE_CONSONANTS, getLesson, lessonItems } from '../data/lessons.js';
+import { STROKES } from '../data/strokes.js';
+import { decompose, romanize } from './hangul.js';
 import { checkHangul, checkRoman, checkSpeech, explainDifference } from './match.js';
 
 const items = lessonItems(getLesson('1'));
@@ -77,6 +79,53 @@ describe('speech', () => {
 describe('explainDifference', () => {
   it('notes a different number of blocks', () => {
     expect(explainDifference('아이', '아')).toMatch(/2 blocks/);
+  });
+});
+
+describe('double consonants and words (lesson 4)', () => {
+  const l4 = lessonItems(getLesson('4'));
+  const c = (h) => l4.find((i) => i.hangul === h);
+  it('practises each double consonant as its syllable with ㅏ', () => {
+    expect(['ㄲ', 'ㄸ', 'ㅃ', 'ㅆ', 'ㅉ'].map((x) => c(x).syllable).join('')).toBe('까따빠싸짜');
+    expect(c('ㅉ').roman).toBe('jja');
+    expect(checkHangul('ㄲ', c('ㄲ')).status).toBe('correct');
+    expect(checkHangul('까', c('ㄲ')).status).toBe('correct');
+  });
+  it('explains a basic letter typed once or twice', () => {
+    expect(checkHangul('ㄱ', c('ㄲ')).detail).toBe('You typed ㄱ [g]; this one is ㄲ [kk].');
+    expect(checkHangul('ㄱㄱ', c('ㄲ')).detail).toBe('ㄲ is one letter: press Shift and ㄱ, not ㄱ twice.');
+  });
+  it('keeps plain, tight and aspirated apart in words', () => {
+    expect(checkHangul('아바', c('아빠')).detail).toBe('The first consonant in the 2nd block should be ㅃ, not ㅂ.');
+    expect(checkRoman('apa', c('아빠')).status).toBe('wrong');
+    expect(checkRoman('appa', c('아빠')).status).toBe('correct');
+  });
+  it('romanizes every word the way the data says', () => {
+    for (const w of l4.filter((i) => i.kind === 'word')) expect(romanize(w.hangul)).toBe(w.roman);
+  });
+  it('shares review words with the lesson that taught them', () => {
+    expect(c('나무').id).toBe('3:w:나무');
+    expect(c('우유').id).toBe('1:w:우유');
+    expect(new Set(ALL_ITEMS.map((i) => i.id)).size).toBe(ALL_ITEMS.length);
+    const words = ALL_ITEMS.filter((i) => i.kind === 'word').map((i) => i.hangul);
+    expect(new Set(words).size).toBe(words.length);
+  });
+  it('has a word item behind every worksheet, matching and homework word', () => {
+    const l = getLesson('4');
+    for (const w of [...l.wordWorksheet, ...l.matchWords, ...l.homework.writeItems.filter((x) => x.length > 1)]) {
+      expect(c(w)?.kind, w).toBe('word');
+    }
+  });
+  it('names each consonant with a word that ends in that letter', () => {
+    for (const x of [...BASIC_CONSONANTS, ...DOUBLE_CONSONANTS]) {
+      expect(decompose(x.name.at(-1)).jong, x.char).toBe(x.doubled ?? x.char);
+    }
+  });
+  it('draws a double consonant as two copies of the basic letter', () => {
+    for (const x of DOUBLE_CONSONANTS) {
+      expect(STROKES[x.char].length).toBe(2 * STROKES[x.doubled].length);
+      for (const d of STROKES[x.char]) expect(d).toMatch(/^M[\d.]+ [\d.]+( [HV][\d.]+| L[\d.]+ [\d.]+)+$/);
+    }
   });
 });
 

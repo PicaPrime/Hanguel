@@ -134,7 +134,12 @@ export default function LessonLetters() {
           <p className="letter__tip">{v.tip}</p>
           {isCons ? (
             <p className="letter__place">
-              {v.pictures ? (
+              {v.doubled ? (
+                <>
+                  Two <span lang="ko">{v.doubled}</span> side by side, written narrower and counted as one letter. On a
+                  Korean keyboard, press Shift and <span lang="ko">{v.doubled}</span>.
+                </>
+              ) : v.pictures ? (
                 <>One of the five root shapes: it pictures {v.pictures}.</>
               ) : v.from ? (
                 <>

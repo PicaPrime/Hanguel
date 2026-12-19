@@ -163,6 +163,45 @@ function Drill({ drill, speed }) {
   );
 }
 
+/** Blocks and words to write on paper, ticked off one copy at a time. */
+function WriteOnPaper({ lesson }) {
+  const { writing, addWriting } = useProgress();
+  const { writeItems, writeTimes: goal } = lesson.homework;
+  const times = (s) => Math.min(writing[`${lesson.id}:${s}`] ?? 0, goal);
+  return (
+    <div className="panel">
+      <h3>Write each of these {goal} times</h3>
+      <p className="panel__lead">
+        {writeItems.filter((s) => times(s) >= goal).length} of {writeItems.length} done. Write on squared paper, one
+        block per square, and tap an item each time you finish a copy. To trace a double consonant on screen, use{' '}
+        <Link to="../letters">Letters</Link>.
+      </p>
+      <ul className="hw-write hw-write--words">
+        {writeItems.map((s) => (
+          <li key={s}>
+            <button
+              type="button"
+              className="hw-write__cell"
+              disabled={times(s) >= goal}
+              onClick={() => addWriting(lesson.id, s)}
+              aria-label={`${s}: written ${times(s)} of ${goal} times${times(s) >= goal ? ', done' : '. Add one'}`}
+            >
+              <span className="hw-write__char" lang="ko">
+                {s}
+              </span>
+              <span className="hw-write__ticks" aria-hidden="true">
+                {Array.from({ length: goal }, (_, i) => (
+                  <span key={i} className={i < times(s) ? 'is-done' : ''} />
+                ))}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Homework({ lesson, items }) {
   const { writing, readAloud, markReadAloud, settings } = useProgress();
   // Without a microphone the learner reads aloud on their own and ticks it off themselves.
@@ -181,8 +220,9 @@ function Homework({ lesson, items }) {
 
   return (
     <section className="homework" aria-labelledby="hw-title">
-      <h2 id="hw-title">Homework from class</h2>
+      <h2 id="hw-title">Homework</h2>
 
+      {lesson.homework.writeItems ? <WriteOnPaper lesson={lesson} /> : (
       <div className="panel">
         <h3>
           Write each {letterNoun(lesson)} {goal} times
@@ -208,6 +248,7 @@ function Homework({ lesson, items }) {
           })}
         </ul>
       </div>
+      )}
 
       <div className="panel">
         <h3>Read these aloud until fluent</h3>

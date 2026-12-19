@@ -12,6 +12,7 @@ const FILTERS = [
   { id: 'all', label: 'All' },
   { id: 'core', label: 'Core' },
   { id: 'extra', label: 'Extra' },
+  { id: 'review', label: 'From earlier lessons' },
 ];
 
 export default function LessonWords() {
@@ -20,7 +21,9 @@ export default function LessonWords() {
   const { speak, audible } = useSpeech();
   const [params, setParams] = useSearchParams();
   const hasCore = items.some((i) => i.source === 'core');
-  const filter = hasCore ? (params.get('show') ?? 'all') : 'all';
+  const filters = FILTERS.filter((f) => f.id === 'all' || items.some((i) => i.source === f.id));
+  const asked = params.get('show');
+  const filter = hasCore && filters.some((f) => f.id === asked) ? asked : 'all';
   const words = useMemo(
     () => items.filter((i) => i.kind === 'word' && (filter === 'all' || i.source === filter)),
     [items, filter],
@@ -74,8 +77,8 @@ export default function LessonWords() {
   return (
     <div className="words">
       {hasCore && (
-        <div className="segmented" role="group" aria-label="Which words: all, core, or extra">
-          {FILTERS.map((f) => (
+        <div className="segmented" role="group" aria-label="Which words to show">
+          {filters.map((f) => (
             <button
               key={f.id}
               type="button"
@@ -128,6 +131,7 @@ export default function LessonWords() {
         <div className="flash__tools">
           <SayPair text={word.hangul} />
           {word.source === 'extra' && hasCore && <span className="tag">Extra word</span>}
+          {word.source === 'review' && <span className="tag">From Lesson {word.lessonId}</span>}
         </div>
         {open && (
           <div className="flash__grade" role="group" aria-label="Did you read it right?">

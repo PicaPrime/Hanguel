@@ -31,8 +31,8 @@ The curriculum builds Hangeul up in a fixed order, starting with "Korean Introdu
 - React with React Router, in plain JavaScript (no TypeScript), built with Vite. Static site; no backend.
 - Progress, streak and settings are stored in the browser's local storage only.
 - Speech uses the browser's Web Speech API. In Chrome and Edge, recognised speech is sent to the browser maker's service; recordings for record-and-compare never leave the page.
-- Current content: Lesson 1 (the ten basic vowels), Lesson 2 (the eleven compound vowels) and Lesson 3 (the 14 basic consonants).
-- Roadmap: add lessons until the whole of Hangeul is covered (double consonants, final consonants and beyond).
+- Current content: Lesson 1 (the ten basic vowels), Lesson 2 (the eleven compound vowels), Lesson 3 (the 14 basic consonants) and Lesson 4 (the five double consonants, and reading whole words).
+- Roadmap: add lessons until the whole of Hangeul is covered (final consonants and beyond).
 - Terminology: the app uses "Hangeul" for the alphabet in its interface.
 
 ## Brand Commitments

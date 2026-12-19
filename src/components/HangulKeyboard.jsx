@@ -20,6 +20,8 @@ const jamoFor = (key, shift) => (shift && QWERTY_TO_JAMO[key.toUpperCase()]) || 
 
 export default function HangulKeyboard({ onKey, onBackspace, onSpace, highlight = [] }) {
   const [shift, setShift] = useState(false);
+  // Point to Shift when the lesson needs a letter that only appears with it (ㄲ, ㅖ).
+  const needsShift = Object.entries(QWERTY_TO_JAMO).some(([k, j]) => k !== k.toLowerCase() && highlight.includes(j));
   const press = (key) => {
     onKey(jamoFor(key, shift));
     setShift(false);
@@ -34,7 +36,7 @@ export default function HangulKeyboard({ onKey, onBackspace, onSpace, highlight 
           {r === 2 && (
             <button
               type="button"
-              className={`kbd__key kbd__key--wide${shift ? ' is-on' : ''}`}
+              className={`kbd__key kbd__key--wide${shift ? ' is-on' : ''}${needsShift ? ' is-lesson' : ''}`}
               onMouseDown={keep}
               onClick={() => setShift((s) => !s)}
               aria-pressed={shift}

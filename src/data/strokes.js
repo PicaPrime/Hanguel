@@ -1,7 +1,7 @@
 // Stroke paths in a 100×100 box, listed in writing order
 // (top to bottom, left to right, the standard order).
 
-export const STROKES = {
+const SINGLE = {
   ㅇ: ['M50 22 A28 28 0 1 0 50.01 22'], // one stroke, anticlockwise from the top
   ㅏ: ['M48 10 V90', 'M48 48 H74'],
   ㅑ: ['M48 10 V90', 'M48 36 H74', 'M48 62 H74'],
@@ -40,6 +40,29 @@ export const STROKES = {
   ㅌ: ['M24 20 H78', 'M24 50 H76', 'M24 20 V80 H80'],
   ㅍ: ['M20 22 H80', 'M38 22 V78', 'M62 22 V78', 'M16 78 H84'],
   ㅎ: ['M40 10 H60', 'M22 28 H78', 'M50 42 A21 21 0 1 0 50.01 42'],
+};
+
+/** Squeeze a straight-line path (M, H, V, L) sideways: x becomes x·scale + shift. */
+function squeeze(d, scale, shift) {
+  const fit = (x) => Number((Number(x) * scale + shift).toFixed(2));
+  return d
+    .replace(/([ML])\s*([\d.]+)\s+([\d.]+)/g, (_, cmd, x, y) => `${cmd}${fit(x)} ${y}`)
+    .replace(/H\s*([\d.]+)/g, (_, x) => `H${fit(x)}`);
+}
+
+/** Double consonants (Lesson 4): the basic letter twice, narrower, left one first. */
+const twin = (char) => [
+  ...SINGLE[char].map((d) => squeeze(d, 0.64, -6)),
+  ...SINGLE[char].map((d) => squeeze(d, 0.64, 42)),
+];
+
+export const STROKES = {
+  ...SINGLE,
+  ㄲ: twin('ㄱ'),
+  ㄸ: twin('ㄷ'),
+  ㅃ: twin('ㅂ'),
+  ㅆ: twin('ㅅ'),
+  ㅉ: twin('ㅈ'),
 };
 
 /** Where each stroke starts, for the small order numbers. */
