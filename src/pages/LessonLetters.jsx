@@ -1,27 +1,27 @@
 import { useEffect, useState } from 'react';
-import { useOutletContext, useSearchParams } from 'react-router';
+import { Link, useOutletContext, useSearchParams } from 'react-router';
 import { ChevronLeft, ChevronRight } from '../components/Icons.jsx';
+import LetterShape from '../components/LetterShape.jsx';
 import MouthShape from '../components/MouthShape.jsx';
-import PracticeSquare from '../components/PracticeSquare.jsx';
 import { ProgressLegend } from '../components/ProgressSquares.jsx';
-import { Say, SayPair } from '../components/SayButton.jsx';
+import { Say, SayPair, SaySquare, useSayPick } from '../components/SayButton.jsx';
 import SpeakCheck from '../components/SpeakCheck.jsx';
-import StrokeOrder from '../components/StrokeOrder.jsx';
-import WritingPad from '../components/WritingPad.jsx';
-import { letterNoun } from '../data/lessons.js';
+import { t, tx } from '../i18n/index.js';
 import { vowelOrientation, withIeung } from '../lib/hangul.js';
 import { stage } from '../lib/srs.js';
 import { useProgress } from '../state/ProgressContext.jsx';
 
+const STAGE_NAMES = { known: t('known'), learning: t('learning'), new: t('not started') };
+
 const PLACEMENT = {
-  vertical: 'Vertical vowel: ㅇ goes on the left.',
-  horizontal: 'Horizontal vowel: ㅇ goes on top.',
-  mixed: 'Mixed vowel: ㅇ goes directly above the horizontal stroke.',
+  vertical: t('Vertical vowel: ㅇ goes on the left.'),
+  horizontal: t('Horizontal vowel: ㅇ goes on top.'),
+  mixed: t('Mixed vowel: ㅇ goes directly above the horizontal stroke.'),
 };
 
 export default function LessonLetters() {
   const { lesson, items } = useOutletContext();
-  const { items: records, writing, addWriting, record } = useProgress();
+  const { items: records, record } = useProgress();
   const [params, setParams] = useSearchParams();
   const vowels = lesson.letters;
   const isCons = lesson.letterKind === 'consonant';
@@ -35,8 +35,8 @@ export default function LessonLetters() {
   const syllable = isCons ? v.syllable : withIeung(v.char);
   const orientation = isCons ? null : vowelOrientation(v.char);
   const pairing = isCons ? { withVowel: withO ? 'ㅏ' : undefined } : { withIeung: withO };
-  const written = writing[`${lesson.id}:${v.char}`] ?? 0;
 
+  const say = useSayPick();
   const select = (i) => setParams({ v: vowels[(i + vowels.length) % vowels.length].char }, { replace: true });
 
   useEffect(() => {
@@ -54,7 +54,7 @@ export default function LessonLetters() {
       <div
         className="letter-picker"
         role="tablist"
-        aria-label={isCons ? 'Consonants' : 'Vowels'}
+        aria-label={isCons ? t('Consonants') : t('Vowels')}
         onKeyDown={(e) => {
           // Arrow keys move between letters and take the focus with them, as in any tab list.
           const to = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: vowels.length - 1 }[e.key];
@@ -76,12 +76,15 @@ export default function LessonLetters() {
               aria-controls="letter-panel"
               tabIndex={i === index ? 0 : -1}
               className={`letter-picker__key letter-picker__key--${st}${i === index ? ' is-on' : ''}`}
-              onClick={() => select(i)}
+              onClick={() => {
+                select(i);
+                say(isCons ? x.syllable : withIeung(x.char));
+              }}
               lang="ko"
             >
               {x.char}
               <span className="letter-picker__rom">{isCons ? x.sound : x.roman}</span>
-              <span className="sr-only">, {st === 'new' ? 'not started' : st}</span>
+              <span className="sr-only">, {STAGE_NAMES[st]}</span>
             </button>
           );
         })}
@@ -90,13 +93,14 @@ export default function LessonLetters() {
 
       <section className="letter" id="letter-panel" role="tabpanel" aria-labelledby="letter-title">
         <div className="letter__visual">
-          <PracticeSquare size="xl">
-            <StrokeOrder letter={v.char} {...pairing} />
-          </PracticeSquare>
+          <SaySquare text={syllable} size="xl">
+            <LetterShape letter={v.char} {...pairing} />
+          </SaySquare>
           <label className="toggle">
             <input type="checkbox" checked={withO} onChange={(e) => setWithO(e.target.checked)} />{' '}
-            {isCons ? 'Show with ㅏ' : 'Show with the silent ㅇ'}
+            {isCons ? t('Show with ㅏ') : t('Show with the silent ㅇ')}
           </label>
+          <Link to={`/write?v=${encodeURIComponent(v.char)}`}>{t('Watch and write it')}</Link>
         </div>
 
         <div className="letter__info">
@@ -106,7 +110,7 @@ export default function LessonLetters() {
           </h2>
           {isCons && (
             <p className="letter__name">
-              Its name is <Say text={v.name} /> ({v.nameRoman}).
+              {tx('Its name is {say} ({nameRoman}).', { say: <Say text={v.name} />, nameRoman: v.nameRoman })}
             </p>
           )}
           <div className="letter__sound">
@@ -114,21 +118,22 @@ export default function LessonLetters() {
             <p>
               {isCons ? (
                 <>
-                  With ㅏ it reads <strong lang="ko">{syllable}</strong> [{v.roman}]. The consonant is{' '}
-                  <strong>{v.guide}</strong>
+                  {tx('With ㅏ it reads {syllable} [{roman}]. The consonant is {sound}', {
+                    syllable: <strong lang="ko">{syllable}</strong>,
+                    roman: v.roman,
+                    sound: <strong>{v.guide}</strong>,
+                  })}
                 </>
               ) : (
-                <>
-                  Sounds like <strong>{v.guide}</strong>
-                </>
+                <>{tx('Sounds like {sound}', { sound: <strong>{v.guide}</strong> })}</>
               )}
-              {v.ipa !== '–' && <span className="letter__ipa"> (phonetic symbol [{v.ipa}])</span>}
+              {v.ipa !== '–' && <span className="letter__ipa"> {t('(phonetic symbol [{ipa}])', { ipa: v.ipa })}</span>}
             </p>
           </div>
           <MouthShape mouth={v.mouth} />
           {isCons && (
             <p className="letter__where">
-              <strong>Where it’s made:</strong> {v.place}.
+              <strong>{t('Where it’s made:')}</strong> {t('{text}.', { text: v.place })}
             </p>
           )}
           <p className="letter__tip">{v.tip}</p>
@@ -136,65 +141,47 @@ export default function LessonLetters() {
             <p className="letter__place">
               {v.doubled ? (
                 <>
-                  Two <span lang="ko">{v.doubled}</span> side by side, written narrower and counted as one letter. On a
-                  Korean keyboard, press Shift and <span lang="ko">{v.doubled}</span>.
+                  {tx(
+                    'Two {letter} side by side, written narrower and counted as one letter. On a Korean keyboard, press Shift and {letter}.',
+                    { letter: <span lang="ko">{v.doubled}</span> },
+                  )}
                 </>
               ) : v.pictures ? (
-                <>One of the five root shapes: it pictures {v.pictures}.</>
+                t('One of the five root shapes: it pictures {pictures}.', { pictures: v.pictures })
               ) : v.from ? (
-                <>
-                  Built from <span lang="ko">{v.from}</span> by adding a stroke.
-                </>
+                <>{tx('Built from {letter} by adding a stroke.', { letter: <span lang="ko">{v.from}</span> })}</>
               ) : (
-                <>A tongue-tip sound like ㄴ, with its own shape.</>
+                t('A tongue-tip sound like ㄴ, with its own shape.')
               )}{' '}
-              A vertical vowel goes on its right, a horizontal one underneath.
+              {t('A vertical vowel goes on its right, a horizontal one underneath.')}
             </p>
           ) : (
-          <p className="letter__place">
-            {PLACEMENT[orientation]} With ㅇ: <strong lang="ko">{syllable}</strong>
-            {v.parts && (
-              <>
-                . Made from <span lang="ko">{v.parts.join(' + ')}</span>.
-              </>
-            )}
-          </p>
+            <p className="letter__place">
+              {PLACEMENT[orientation]} {tx('With ㅇ: {syllable}.', { syllable: <strong lang="ko">{syllable}</strong> })}
+              {v.parts && <> {tx('Made from {parts}.', { parts: <span lang="ko">{v.parts.join(' + ')}</span> })}</>}
+            </p>
           )}
           <div className="letter__nav">
             <button type="button" className="btn btn--quiet" onClick={() => select(index - 1)}>
-              <ChevronLeft /> Previous
+              <ChevronLeft /> {t('Previous')}
             </button>
             <button type="button" className="btn btn--quiet" onClick={() => select(index + 1)}>
-              Next <ChevronRight />
+              {t('Next')} <ChevronRight />
             </button>
           </div>
         </div>
       </section>
 
-      <div className="letter__practice">
-        <section aria-labelledby="say-title" className="panel">
-          <h3 id="say-title">Say it</h3>
-          <p className="panel__lead">
-            Say <strong lang="ko">{syllable}</strong> out loud. Single syllables are hard for speech engines, so if it
-            mishears you, compare with your own recording.
-          </p>
-          <SpeakCheck key={v.char} item={item} onDone={(r) => r.correct && record(item.id, true, { soft: true })} />
-        </section>
-
-        <section aria-labelledby="write-title" className="panel" id="write">
-          <h3 id="write-title">Write it</h3>
-          <p className="panel__lead">
-            Trace the {letterNoun(lesson)} {lesson.homework.writeTimes} times, following the numbered strokes.
-          </p>
-          <WritingPad
-            letter={v.char}
-            {...pairing}
-            count={written}
-            goal={lesson.homework.writeTimes}
-            onWritten={() => addWriting(lesson.id, v.char)}
-          />
-        </section>
-      </div>
+      <section aria-labelledby="say-title" className="panel">
+        <h3 id="say-title">{t('Say it')}</h3>
+        <p className="panel__lead">
+          {tx(
+            'Say {syllable} out loud. Single syllables are hard for speech engines, so if it mishears you, compare with your own recording.',
+            { syllable: <strong lang="ko">{syllable}</strong> },
+          )}
+        </p>
+        <SpeakCheck key={v.char} item={item} onDone={(r) => r.correct && record(item.id, true, { soft: true })} />
+      </section>
     </div>
   );
 }

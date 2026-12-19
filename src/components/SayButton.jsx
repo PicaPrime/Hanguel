@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { t, tx } from '../i18n/index.js';
 import { romanize } from '../lib/hangul.js';
 import { useSpeech } from '../speech/SpeechContext.jsx';
+import { useProgress } from '../state/ProgressContext.jsx';
 import { SpeakerIcon } from './Icons.jsx';
+import PracticeSquare from './PracticeSquare.jsx';
 
 /** True when tapping a sound control can't produce Korean speech. */
 export function useSilent() {
@@ -22,9 +25,15 @@ export function useTold() {
 }
 
 export function NoVoice() {
+  const ref = useRef(null);
+  // Beside a control near the right edge, slide left so the page never scrolls sideways.
+  useLayoutEffect(() => {
+    const over = ref.current.getBoundingClientRect().right + 8 - document.documentElement.clientWidth;
+    if (over > 0) ref.current.style.marginLeft = `${-over}px`;
+  }, []);
   return (
-    <span className="say-off" role="status">
-      No Korean voice. <Link to="/settings#voice">Add one</Link>
+    <span className="say-off" role="status" ref={ref}>
+      {tx('No Korean voice. <link>Add one</link>', { link: <Link to="/settings#voice" /> })}
     </span>
   );
 }
@@ -35,7 +44,8 @@ export function SayButton({ text, slow = false, size = 'md', label, className = 
   const silent = useSilent();
   const [told, tell] = useTold();
   const active = speaking === text;
-  const name = label ?? `${slow ? 'Listen slowly to' : 'Listen to'} ${text}`;
+  const name =
+    label ?? (slow ? t('Listen slowly to {label}', { label: text }) : t('Listen to {label}', { label: text }));
   return (
     <span className="say-btn">
       <button
@@ -46,9 +56,9 @@ export function SayButton({ text, slow = false, size = 'md', label, className = 
           if (silent) tell();
           else speak(text, { slow });
         }}
-        aria-label={silent ? `${name}: unavailable, no Korean voice on this device` : name}
+        aria-label={silent ? t('{name}: unavailable, no Korean voice on this device', { name }) : name}
       >
-        {slow ? <span className="icon-btn__word">slow</span> : <SpeakerIcon />}
+        {slow ? <span className="icon-btn__word">{t('slow')}</span> : <SpeakerIcon />}
       </button>
       {told && <NoVoice />}
     </span>
@@ -63,6 +73,45 @@ export function SayPair({ text, size = 'md' }) {
       <SayButton text={text} slow size={size} />
     </span>
   );
+}
+
+/** Says a syllable when its key or chip is picked, where the pick itself is the main thing: no voice, no fuss. */
+export function useSayPick() {
+  const { speak, audible } = useSpeech();
+  const { settings } = useProgress();
+  return (text) => {
+    if (audible && !settings.noAudio) speak(text);
+  };
+}
+
+/** A block of Hangul that says `text` when tapped. `onSay` replaces the plain reading of the text. */
+export function SayBlock({ as: Tag = 'button', text, label = text, onSay, className = '', children, ...rest }) {
+  const { speak, speaking } = useSpeech();
+  const silent = useSilent();
+  const [told, tell] = useTold();
+  const name = t('Listen to {label}', { label });
+  const say = onSay ?? (() => speak(text));
+  return (
+    <span className="say-block">
+      <Tag
+        type="button"
+        className={`${className}${speaking === text ? ' is-playing' : ''}`}
+        onClick={() => (silent ? tell() : say())}
+        aria-label={silent ? t('{name}: unavailable, no Korean voice on this device', { name }) : name}
+        {...rest}
+      >
+        {children}
+      </Tag>
+      {told && <NoVoice />}
+    </span>
+  );
+}
+
+const SquareButton = (props) => <PracticeSquare as="button" {...props} />;
+
+/** A practice square that says what is written in it when tapped. Takes the same sizes as PracticeSquare. */
+export function SaySquare(props) {
+  return <SayBlock as={SquareButton} {...props} />;
 }
 
 /** Inline Hangul you can tap to hear. With no Korean voice, a tap shows how it sounds in letters instead. */

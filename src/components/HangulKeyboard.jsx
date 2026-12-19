@@ -1,13 +1,43 @@
 // On-screen Korean keyboard in the standard 2-set (dubeolsik) layout.
 // Keys used in the current lesson are highlighted so beginners find them fast.
 import { useState } from 'react';
+import { t } from '../i18n/index.js';
 import { BackspaceIcon } from './Icons.jsx';
 
 export const QWERTY_TO_JAMO = {
-  q: 'ㅂ', w: 'ㅈ', e: 'ㄷ', r: 'ㄱ', t: 'ㅅ', y: 'ㅛ', u: 'ㅕ', i: 'ㅑ', o: 'ㅐ', p: 'ㅔ',
-  a: 'ㅁ', s: 'ㄴ', d: 'ㅇ', f: 'ㄹ', g: 'ㅎ', h: 'ㅗ', j: 'ㅓ', k: 'ㅏ', l: 'ㅣ',
-  z: 'ㅋ', x: 'ㅌ', c: 'ㅊ', v: 'ㅍ', b: 'ㅠ', n: 'ㅜ', m: 'ㅡ',
-  Q: 'ㅃ', W: 'ㅉ', E: 'ㄸ', R: 'ㄲ', T: 'ㅆ', O: 'ㅒ', P: 'ㅖ',
+  q: 'ㅂ',
+  w: 'ㅈ',
+  e: 'ㄷ',
+  r: 'ㄱ',
+  t: 'ㅅ',
+  y: 'ㅛ',
+  u: 'ㅕ',
+  i: 'ㅑ',
+  o: 'ㅐ',
+  p: 'ㅔ',
+  a: 'ㅁ',
+  s: 'ㄴ',
+  d: 'ㅇ',
+  f: 'ㄹ',
+  g: 'ㅎ',
+  h: 'ㅗ',
+  j: 'ㅓ',
+  k: 'ㅏ',
+  l: 'ㅣ',
+  z: 'ㅋ',
+  x: 'ㅌ',
+  c: 'ㅊ',
+  v: 'ㅍ',
+  b: 'ㅠ',
+  n: 'ㅜ',
+  m: 'ㅡ',
+  Q: 'ㅃ',
+  W: 'ㅉ',
+  E: 'ㄸ',
+  R: 'ㄲ',
+  T: 'ㅆ',
+  O: 'ㅒ',
+  P: 'ㅖ',
 };
 
 const ROWS = [
@@ -30,7 +60,7 @@ export default function HangulKeyboard({ onKey, onBackspace, onSpace, highlight 
   const keep = (e) => e.preventDefault();
 
   return (
-    <div className="kbd" role="group" aria-label="Korean keyboard">
+    <div className="kbd" role="group" aria-label={t('Korean keyboard')}>
       {ROWS.map((row, r) => (
         <div className="kbd__row" key={r}>
           {r === 2 && (
@@ -40,7 +70,7 @@ export default function HangulKeyboard({ onKey, onBackspace, onSpace, highlight 
               onMouseDown={keep}
               onClick={() => setShift((s) => !s)}
               aria-pressed={shift}
-              aria-label="Shift: double consonants and ㅒ ㅖ"
+              aria-label={t('Shift: double consonants and ㅒ ㅖ')}
             >
               ⇧
             </button>
@@ -70,7 +100,7 @@ export default function HangulKeyboard({ onKey, onBackspace, onSpace, highlight 
               className="kbd__key kbd__key--wide"
               onMouseDown={keep}
               onClick={onBackspace}
-              aria-label="Delete last letter"
+              aria-label={t('Delete last letter')}
             >
               <BackspaceIcon />
             </button>
@@ -79,7 +109,7 @@ export default function HangulKeyboard({ onKey, onBackspace, onSpace, highlight 
       ))}
       <div className="kbd__row">
         <button type="button" className="kbd__key kbd__key--space" onMouseDown={keep} onClick={onSpace}>
-          space
+          {t('space')}
         </button>
       </div>
     </div>

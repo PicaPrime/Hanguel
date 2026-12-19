@@ -2,6 +2,7 @@
 // Lesson 2: the compound vowels. Lesson 3: the basic consonants.
 // Lesson 4: the double consonants, and reading whole words.
 
+import { localize, t } from '../i18n/index.js';
 import { compose, romanize, withIeung } from '../lib/hangul.js';
 
 // Mouth shapes drawn by <MouthShape>: wide, relaxed, round, pursed, flat, smile.
@@ -16,10 +17,10 @@ const MOUTH = {
 
 const glide = (from, to) => ({
   shapes: [...MOUTH[from].shapes, ...MOUTH[to].shapes],
-  label: `Start from ${from}, glide quickly into ${to}`,
+  label: t('Start from {from}, glide quickly into {to}', { from, to }),
 });
 
-export const BASIC_VOWELS = [
+export const BASIC_VOWELS = localize([
   {
     char: 'ㅏ', roman: 'a', ipa: 'a', orientation: 'vertical', guide: 'father / ah',
     tip: 'Open your mouth wide and say a clear “ah”.', mouth: MOUTH.ㅏ,
@@ -60,9 +61,9 @@ export const BASIC_VOWELS = [
     char: 'ㅣ', roman: 'i', ipa: 'i', orientation: 'vertical', guide: 'teeth / see',
     tip: 'Bring your tongue forward and say a crisp “ee”.', mouth: MOUTH.ㅣ,
   },
-];
+]);
 
-export const COMPOUND_VOWELS = [
+export const COMPOUND_VOWELS = localize([
   {
     char: 'ㅐ', roman: 'ae', ipa: 'ɛ', parts: ['ㅏ', 'ㅣ'], guide: 'ae, mouth a little wider than ㅔ',
     tip: 'One sound, not a glide. Open slightly wider than for ㅔ.',
@@ -111,12 +112,12 @@ export const COMPOUND_VOWELS = [
     tip: 'Flat ㅡ, then quickly into ㅣ. Inside a word it is often said like ㅣ.',
     mouth: glide('ㅡ', 'ㅣ'),
   },
-];
+]);
 
 // The 14 basic consonants in 가나다 order. `roman` is the
 // sound of the practice syllable (consonant + ㅏ), `sound` the consonant's own value.
 // `from` is the consonant it was built from by adding strokes; roots have `pictures`.
-export const BASIC_CONSONANTS = [
+export const BASIC_CONSONANTS = localize([
   {
     char: 'ㄱ', name: '기역', nameRoman: 'Giyeok', sound: 'g / k', ipa: 'k', guide: 'soft g/k, as in go',
     tip: 'The back of the tongue touches the soft palate. Soft and unaspirated: no puff of air.',
@@ -153,7 +154,7 @@ export const BASIC_CONSONANTS = [
     place: 'Teeth (dental)', pictures: 'a tooth',
   },
   {
-    char: 'ㅇ', name: '이응', nameRoman: 'Ieung', sound: 'silent', ipa: '–', guide: 'silent before a vowel',
+    char: 'ㅇ', name: '이응', nameRoman: 'Ieung', sound: t('silent'), ipa: '–', guide: 'silent before a vowel',
     tip: 'The circle pictures an open throat. At the start of a syllable it makes no sound, as in Lesson 1.',
     place: 'Throat (open)', pictures: 'an open throat',
   },
@@ -187,10 +188,10 @@ export const BASIC_CONSONANTS = [
     tip: 'An open-throat breath sound, like h in hat.',
     place: 'Throat (glottal)', from: 'ㅇ',
   },
-].map((c) => ({ ...c, syllable: compose(c.char, 'ㅏ'), roman: romanize(compose(c.char, 'ㅏ')) }));
+]).map((c) => ({ ...c, syllable: compose(c.char, 'ㅏ'), roman: romanize(compose(c.char, 'ㅏ')) }));
 
 // The 5 double (tense) consonants. `doubled` is the basic consonant written twice.
-export const DOUBLE_CONSONANTS = [
+export const DOUBLE_CONSONANTS = localize([
   {
     char: 'ㄲ', name: '쌍기역', nameRoman: 'Ssanggiyeok', sound: 'kk', ipa: 'k͈', guide: 'tight k, like the k in sky',
     tip: 'Close the back of the tongue as for ㄱ, hold it tight for a moment, then let go with no puff of air.',
@@ -216,10 +217,10 @@ export const DOUBLE_CONSONANTS = [
     tip: 'Tongue position of ㅈ, held tight and released crisply. If you feel breath, it has turned into ㅊ.',
     place: 'Hard palate (palatal)', doubled: 'ㅈ',
   },
-].map((c) => ({ ...c, syllable: compose(c.char, 'ㅏ'), roman: romanize(compose(c.char, 'ㅏ')) }));
+]).map((c) => ({ ...c, syllable: compose(c.char, 'ㅏ'), roman: romanize(compose(c.char, 'ㅏ')) }));
 
 // Words: hangul, roman, meaning, source ('core' | 'extra'), optional romanAlt, note, speech (extra accepted transcripts).
-const LESSON1_WORDS = [
+const LESSON1_WORDS = localize([
   { hangul: '아이', roman: 'a-i', meaning: 'child, kid', source: 'core' },
   { hangul: '오이', roman: 'o-i', meaning: 'cucumber', source: 'core', speech: ['5이'] },
   { hangul: '우유', roman: 'u-yu', meaning: 'milk', source: 'core' },
@@ -234,9 +235,9 @@ const LESSON1_WORDS = [
   { hangul: '아야', roman: 'a-ya', meaning: 'ouch!', source: 'extra' },
   { hangul: '요요', roman: 'yo-yo', meaning: 'yo-yo (the toy)', source: 'extra' },
   { hangul: '이야', roman: 'i-ya', meaning: 'wow! (when amazed)', source: 'extra' },
-];
+]);
 
-const LESSON2_WORDS = [
+const LESSON2_WORDS = localize([
   { hangul: '왜', roman: 'wae', meaning: 'why', source: 'extra' },
   { hangul: '와', roman: 'wa', meaning: 'wow! / and (casual)', source: 'extra' },
   { hangul: '예', roman: 'ye', meaning: 'yes (polite)', source: 'extra', note: 'Also written 네 (ne) in everyday speech.', speech: ['네'] },
@@ -268,10 +269,10 @@ const LESSON2_WORDS = [
     hangul: '외워요', roman: 'oe-wo-yo', meaning: '(I) memorise, learn by heart', source: 'extra', romanAlt: ['we-wo-yo'],
     note: 'Perfect for a student: 단어를 외워요 = I memorise words.',
   },
-];
+]);
 
 // Only basic consonants and basic vowels, and no final consonants yet.
-const LESSON3_WORDS = [
+const LESSON3_WORDS = localize([
   { hangul: '가수', roman: 'ga-su', meaning: 'singer', source: 'core' },
   { hangul: '나무', roman: 'na-mu', meaning: 'tree, wood', source: 'core' },
   { hangul: '다리', roman: 'da-ri', meaning: 'leg / bridge', source: 'core' },
@@ -294,7 +295,7 @@ const LESSON3_WORDS = [
   { hangul: '하나', roman: 'ha-na', meaning: 'one (native Korean number)', source: 'extra', speech: ['1'] },
   { hangul: '어머니', roman: 'eo-meo-ni', meaning: 'mother', source: 'extra' },
   { hangul: '아버지', roman: 'a-beo-ji', meaning: 'father', source: 'extra' },
-];
+]);
 
 // Written three times each and read aloud: eight blocks, then twelve words.
 const HOMEWORK4 = [
@@ -303,7 +304,7 @@ const HOMEWORK4 = [
 ];
 
 // New words only. Words met in earlier lessons are listed in the lesson's `reviewWords`.
-const LESSON4_WORDS = [
+const LESSON4_WORDS = localize([
   { hangul: '아빠', roman: 'a-ppa', meaning: 'dad, daddy', source: 'core' },
   { hangul: '오빠', roman: 'o-ppa', meaning: 'older brother (said by a woman or girl)', source: 'core' },
   { hangul: '누나', roman: 'nu-na', meaning: 'older sister (said by a man or boy)', source: 'core' },
@@ -322,9 +323,9 @@ const LESSON4_WORDS = [
   { hangul: '꼬마', roman: 'kko-ma', meaning: 'little kid', source: 'extra' },
   { hangul: '비싸다', roman: 'bi-ssa-da', meaning: 'to be expensive', source: 'extra' },
   { hangul: '짜다', roman: 'jja-da', meaning: 'to be salty', source: 'extra' },
-];
+]);
 
-export const LESSONS = [
+export const LESSONS = localize([
   {
     id: '1',
     number: 1,
@@ -346,7 +347,7 @@ export const LESSONS = [
       { id: 'D', title: 'Word drill B', note: 'Tongue twister', items: ['오이', '아이', '오이', '유'] },
     ],
     homework: {
-      writeTimes: 5,
+      sayTimes: 5,
       readAloud: ['아', '어', '오', '우', '으', '이'],
     },
   },
@@ -369,7 +370,7 @@ export const LESSONS = [
       { id: 'B', title: 'Word drill', note: 'Short questions and answers', items: ['왜요', '예', '와요', '위에'] },
     ],
     homework: {
-      writeTimes: 5,
+      sayTimes: 5,
       readAloud: ['애', '에', '와', '워', '위', '의'],
     },
   },
@@ -399,7 +400,7 @@ export const LESSONS = [
     // Worksheet: build each block from its letters.
     worksheet: [['ㄱ', 'ㅏ'], ['ㄴ', 'ㅏ'], ['ㄷ', 'ㅗ'], ['ㅁ', 'ㅜ'], ['ㅂ', 'ㅏ'], ['ㅅ', 'ㅣ']],
     homework: {
-      writeTimes: 5,
+      sayTimes: 5,
       readAloud: ['가', '나', '다', '라', '마', '바', '사'],
     },
   },
@@ -437,18 +438,22 @@ export const LESSONS = [
     wordWorksheet: ['나무', '바다', '아빠', '토끼', '꼬리', '쓰기'],
     matchWords: ['나무', '아빠', '토끼', '꼬리', '바다'],
     homework: {
+      sayTimes: 5,
       writeTimes: 3,
       writeItems: HOMEWORK4,
       readAloud: HOMEWORK4,
     },
   },
-];
+]);
 
 /** The five vowels the syllable chart pairs with each consonant. */
 export const CHART_VOWELS = ['ㅏ', 'ㅓ', 'ㅗ', 'ㅜ', 'ㅣ'];
 
 /** “vowel” or “consonant”, for headings and counts. */
-export const letterNoun = (lesson, plural = false) => `${lesson.letterKind}${plural ? 's' : ''}`;
+export function letterNoun(lesson, plural = false) {
+  if (lesson.letterKind === 'vowel') return plural ? t('vowels') : t('vowel');
+  return plural ? t('consonants') : t('consonant');
+}
 
 export const getLesson = (id) => LESSONS.find((l) => l.id === String(id));
 
@@ -494,8 +499,8 @@ export function lessonItems(lesson) {
     roman: v.roman,
     romanAlt: v.romanAlt ?? [],
     // What the sound is, shown after [roman] in answers and choices.
-    hint: consonant ? `${v.nameRoman}: ${v.guide}` : `as in ${v.guide}`,
-    meaning: consonant ? `[${v.sound}] ${v.nameRoman}` : `[${v.roman}] as in ${v.guide}`,
+    hint: consonant ? `${v.nameRoman}: ${v.guide}` : t('as in {guide}', { guide: v.guide }),
+    meaning: consonant ? `[${v.sound}] ${v.nameRoman}` : `[${v.roman}] ${t('as in {guide}', { guide: v.guide })}`,
     letter: v,
   }));
   const words = lesson.words.map((w) => wordItem(lesson, w));

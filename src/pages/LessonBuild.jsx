@@ -4,26 +4,28 @@
 import { useState } from 'react';
 import { useOutletContext } from 'react-router';
 import HangulInput from '../components/HangulInput.jsx';
-import PracticeSquare from '../components/PracticeSquare.jsx';
-import { Say, SayButton } from '../components/SayButton.jsx';
-import StrokeOrder from '../components/StrokeOrder.jsx';
+import LetterShape from '../components/LetterShape.jsx';
+import { Say, SayButton, SaySquare, useSayPick } from '../components/SayButton.jsx';
 import { BASIC_CONSONANTS, BASIC_VOWELS, CHART_VOWELS } from '../data/lessons.js';
+import { t, tx } from '../i18n/index.js';
 import { compose, decompose, isJamo, romanize, vowelOrientation, withIeung } from '../lib/hangul.js';
 import { explainDifference, normalizeHangul } from '../lib/match.js';
 
 const RULE = {
-  vertical: 'Vertical vowel, so ㅇ sits on the left.',
-  horizontal: 'Horizontal vowel, so ㅇ sits on top.',
-  mixed: 'This vowel has a horizontal stroke, so ㅇ sits directly above it.',
+  vertical: t('Vertical vowel, so ㅇ sits on the left.'),
+  horizontal: t('Horizontal vowel, so ㅇ sits on top.'),
+  mixed: t('This vowel has a horizontal stroke, so ㅇ sits directly above it.'),
 };
 
 const GROUP_TITLES = {
-  vertical: 'Vertical vowels: ㅇ on the left',
-  horizontal: 'Horizontal vowels: ㅇ on top',
-  mixed: 'Mixed vowels: ㅇ above the horizontal stroke',
+  vertical: t('Vertical vowels: ㅇ on the left'),
+  horizontal: t('Horizontal vowels: ㅇ on top'),
+  mixed: t('Mixed vowels: ㅇ above the horizontal stroke'),
 };
 
-function Keys({ label, list, value, onPick }) {
+/** Letter keys. Picking one also says the block it makes, which `blockOf` works out. */
+function Keys({ label, list, value, onPick, blockOf }) {
+  const say = useSayPick();
   return (
     <div className="vowel-keys" role="group" aria-label={label}>
       {list.map((x) => (
@@ -32,7 +34,10 @@ function Keys({ label, list, value, onPick }) {
           type="button"
           className={x === value ? 'is-on' : ''}
           aria-pressed={x === value}
-          onClick={() => onPick(x)}
+          onClick={() => {
+            onPick(x);
+            say(blockOf(x));
+          }}
           lang="ko"
         >
           {x}
@@ -48,7 +53,7 @@ function FoundIn({ items, syllable }) {
     <p className="build__used">
       {usedIn.length ? (
         <>
-          Found in:{' '}
+          {t('Found in:')}{' '}
           {usedIn.map((w, i) => (
             <span key={w.id}>
               {i > 0 && ', '}
@@ -57,7 +62,7 @@ function FoundIn({ items, syllable }) {
           ))}
         </>
       ) : (
-        'No word in this lesson uses it yet.'
+        t('No word in this lesson uses it yet.')
       )}
     </p>
   );
@@ -77,15 +82,15 @@ function VowelBuilder({ lesson, items }) {
         {groups.map(({ g, list }) => (
           <div key={g}>
             <h3 className="build__group">{GROUP_TITLES[g]}</h3>
-            <Keys label={GROUP_TITLES[g]} list={list} value={vowel} onPick={setVowel} />
+            <Keys label={GROUP_TITLES[g]} list={list} value={vowel} onPick={setVowel} blockOf={withIeung} />
           </div>
         ))}
       </div>
 
       <div className="build__result">
-        <PracticeSquare size="lg">
-          <StrokeOrder letter={vowel} withIeung />
-        </PracticeSquare>
+        <SaySquare text={syllable} size="lg">
+          <LetterShape letter={vowel} withIeung />
+        </SaySquare>
         <p className="build__eq">
           <span lang="ko" className="build__ieung">
             ㅇ
@@ -102,6 +107,7 @@ function VowelBuilder({ lesson, items }) {
 
 function ConsonantBuilder({ lesson, items, consonant, vowel, onConsonant, onVowel }) {
   const syllable = compose(consonant, vowel);
+  const withVowel = (x) => compose(consonant, x);
   const vertical = vowelOrientation(vowel) === 'vertical';
   const byOrientation = (o) => BASIC_VOWELS.filter((x) => x.orientation === o).map((x) => x.char);
   const own = lesson.letters.map((x) => x.char);
@@ -110,29 +116,48 @@ function ConsonantBuilder({ lesson, items, consonant, vowel, onConsonant, onVowe
   return (
     <div className="build__grid">
       <div className="build__pick">
-        <h3 className="build__group">{lesson.buildWithBasics ? 'Double consonants' : 'Pick a consonant'}</h3>
-        <Keys label="Consonants" list={own} value={consonant} onPick={onConsonant} />
+        <h3 className="build__group">{lesson.buildWithBasics ? t('Double consonants') : t('Pick a consonant')}</h3>
+        <Keys
+          label={t('Consonants')}
+          list={own}
+          value={consonant}
+          onPick={onConsonant}
+          blockOf={(x) => compose(x, vowel)}
+        />
         {lesson.buildWithBasics && (
           <>
-            <h3 className="build__group">Basic consonants</h3>
+            <h3 className="build__group">{t('Basic consonants')}</h3>
             <Keys
-              label="Basic consonants"
+              label={t('Basic consonants')}
               list={BASIC_CONSONANTS.map((x) => x.char)}
               value={consonant}
               onPick={onConsonant}
+              blockOf={(x) => compose(x, vowel)}
             />
           </>
         )}
-        <h3 className="build__group">Vertical vowels go on the right</h3>
-        <Keys label="Vertical vowels" list={byOrientation('vertical')} value={vowel} onPick={onVowel} />
-        <h3 className="build__group">Horizontal vowels go underneath</h3>
-        <Keys label="Horizontal vowels" list={byOrientation('horizontal')} value={vowel} onPick={onVowel} />
+        <h3 className="build__group">{t('Vertical vowels go on the right')}</h3>
+        <Keys
+          label={t('Vertical vowels')}
+          list={byOrientation('vertical')}
+          value={vowel}
+          onPick={onVowel}
+          blockOf={withVowel}
+        />
+        <h3 className="build__group">{t('Horizontal vowels go underneath')}</h3>
+        <Keys
+          label={t('Horizontal vowels')}
+          list={byOrientation('horizontal')}
+          value={vowel}
+          onPick={onVowel}
+          blockOf={withVowel}
+        />
       </div>
 
       <div className="build__result">
-        <PracticeSquare size="lg">
-          <StrokeOrder letter={consonant} withVowel={vowel} />
-        </PracticeSquare>
+        <SaySquare text={syllable} size="lg">
+          <LetterShape letter={consonant} withVowel={vowel} />
+        </SaySquare>
         <p className="build__eq">
           <span lang="ko" className="build__ieung">
             {consonant}
@@ -142,12 +167,12 @@ function ConsonantBuilder({ lesson, items, consonant, vowel, onConsonant, onVowe
         </p>
         <p className="build__rule">
           {vertical
-            ? `${vowel} is a vertical vowel, so it sits on the right of ${consonant}.`
-            : `${vowel} is a horizontal vowel, so it sits underneath ${consonant}.`}
-          {consonant === 'ㅇ' && ' ㅇ is silent here.'}
+            ? t('{vowel} is a vertical vowel, so it sits on the right of {consonant}.', { vowel, consonant })
+            : t('{vowel} is a horizontal vowel, so it sits underneath {consonant}.', { vowel, consonant })}
+          {consonant === 'ㅇ' && ` ${t('ㅇ is silent here.')}`}
         </p>
         <p className="syllables build__row" lang="ko">
-          <span className="sr-only">The {consonant} row of the chart: </span>
+          <span className="sr-only">{t('The {consonant} row of the chart:', { consonant })} </span>
           {row.map((x) => (
             <Say key={x} text={compose(consonant, x)} />
           ))}
@@ -165,8 +190,8 @@ const blockTask = ([cons, vowel]) => {
     want,
     chip: `${cons} + ${vowel}`,
     ask: `${cons} + ${vowel}`,
-    right: `Right: ${want} is read “${romanize(want)}”.`,
-    retry: `Put ${cons} and ${vowel} together in one block.`,
+    right: t('Right: {want} is read “{roman}”.', { want, roman: romanize(want) }),
+    retry: t('Put {cons} and {vowel} together in one block.', { cons, vowel }),
     parts: [cons, vowel],
   };
 };
@@ -181,8 +206,12 @@ const wordTask = (word) => {
     chipIsEnglish: true,
     ask: letters.join(' + '),
     meaning: word.meaning,
-    right: `Right: ${blocks.join(' + ')} = ${word.hangul}, read “${word.roman}”. Now say it aloud.`,
-    retry: `Make ${blocks.length} blocks, each a consonant with its vowel.`,
+    right: t('Right: {parts} = {hangul}, read “{roman}”. Now say it aloud.', {
+      parts: blocks.join(' + '),
+      hangul: word.hangul,
+      roman: word.roman,
+    }),
+    retry: t('Make {count} blocks, each a consonant with its vowel.', { count: blocks.length }),
   };
 };
 
@@ -206,7 +235,7 @@ function Worksheet({ groups, highlight, onShow }) {
   const check = () => {
     const got = normalizeHangul(value);
     if (!got) {
-      setMsg({ ok: false, text: 'Type your answer first.' });
+      setMsg({ ok: false, text: t('Type your answer first.') });
       return;
     }
     if (got === want) {
@@ -220,10 +249,12 @@ function Worksheet({ groups, highlight, onShow }) {
 
   return (
     <section className="panel worksheet" aria-labelledby="ws-title">
-      <h3 id="ws-title">Build and write</h3>
+      <h3 id="ws-title">{t('Build and write')}</h3>
       <p className="panel__lead">
-        Combine each consonant and vowel into one square block
-        {groups.length > 1 && ', then build whole words'}. {done.length} of {rows.length} done.
+        {groups.length > 1
+          ? t('Combine each consonant and vowel into one square block, then build whole words.')
+          : t('Combine each consonant and vowel into one square block.')}{' '}
+        {t('{done} of {total} done.', { done: done.length, total: rows.length })}
       </p>
       {groups.map((g, n) => {
         const first = groups.slice(0, n).reduce((sum, x) => sum + x.tasks.length, 0);
@@ -231,19 +262,19 @@ function Worksheet({ groups, highlight, onShow }) {
           <div key={g.title}>
             {groups.length > 1 && <h4 className="worksheet__group">{g.title}</h4>}
             <div className="chips" role="group" aria-label={g.title}>
-              {g.tasks.map((t, k) => {
+              {g.tasks.map((item, k) => {
                 const i = first + k;
                 return (
                   <button
                     key={i}
                     type="button"
-                    lang={t.chipIsEnglish ? undefined : 'ko'}
+                    lang={item.chipIsEnglish ? undefined : 'ko'}
                     className={`chip${i === at ? ' is-on' : ''}${done.includes(i) ? ' is-done' : ''}`}
                     aria-pressed={i === at}
                     onClick={() => pick(i)}
                   >
-                    {t.chip}
-                    {done.includes(i) && <span className="sr-only"> (done)</span>}
+                    {item.chip}
+                    {done.includes(i) && <span className="sr-only"> {t('(done)')}</span>}
                   </button>
                 );
               })}
@@ -256,7 +287,11 @@ function Worksheet({ groups, highlight, onShow }) {
       </p>
       <HangulInput
         id="worksheet-input"
-        label={`${task.meaning ? 'Word' : 'Block'} for ${task.ask.replaceAll('+', 'plus')}`}
+        label={
+          task.meaning
+            ? t('Word for {letters}', { letters: task.ask.replaceAll('+', 'plus') })
+            : t('Block for {letters}', { letters: task.ask.replaceAll('+', 'plus') })
+        }
         value={value}
         onChange={(v) => {
           setValue(v);
@@ -268,11 +303,11 @@ function Worksheet({ groups, highlight, onShow }) {
       <div className="answer__actions">
         {solved && at < rows.length - 1 && (
           <button type="button" className="btn btn--quiet" onClick={() => pick(at + 1)}>
-            Next
+            {t('Next')}
           </button>
         )}
         <button type="button" className="btn btn--primary" onClick={check}>
-          Check
+          {t('Check')}
         </button>
       </div>
       {msg && (
@@ -280,7 +315,7 @@ function Worksheet({ groups, highlight, onShow }) {
           {msg.text} {msg.ok && <SayButton text={want} size="sm" />}
         </p>
       )}
-      <p className="hint">On paper, write each block twice as well, saying it aloud.</p>
+      <p className="hint">{t('On paper, write each block twice as well, saying it aloud.')}</p>
     </section>
   );
 }
@@ -301,23 +336,29 @@ function MatchWords({ words }) {
 
   const answer = (m) => {
     if (m.id !== current) {
-      setMsg({ ok: false, text: `Not that one. Read it block by block: ${word.roman}.` });
+      setMsg({ ok: false, text: t('Not that one. Read it block by block: {roman}.', { roman: word.roman }) });
       return;
     }
     const nowDone = [...new Set([...done, m.id])];
     setDone(nowDone);
     const next = words.find((w) => !nowDone.includes(w.id));
-    setMsg({ ok: true, text: `Right: ${m.hangul} means ${m.meaning}.${next ? '' : ' All matched.'}` });
+    setMsg({
+      ok: true,
+      text: next
+        ? t('Right: {hangul} means {meaning}.', { hangul: m.hangul, meaning: m.meaning })
+        : t('Right: {hangul} means {meaning}. All matched.', { hangul: m.hangul, meaning: m.meaning }),
+    });
     if (next) setCurrent(next.id);
   };
 
   return (
     <section className="panel worksheet" aria-labelledby="match-title">
-      <h3 id="match-title">Read and match</h3>
+      <h3 id="match-title">{t('Read and match')}</h3>
       <p className="panel__lead">
-        Pick a word, read it aloud, then pick what it means. {done.length} of {words.length} matched.
+        {t('Pick a word, read it aloud, then pick what it means.')}{' '}
+        {t('{done} of {total} matched.', { done: done.length, total: words.length })}
       </p>
-      <div className="chips" role="group" aria-label="Korean words">
+      <div className="chips" role="group" aria-label={t('Korean words')}>
         {words.map((w) => (
           <button
             key={w.id}
@@ -331,11 +372,11 @@ function MatchWords({ words }) {
             }}
           >
             {w.hangul}
-            {done.includes(w.id) && <span className="sr-only"> (matched)</span>}
+            {done.includes(w.id) && <span className="sr-only"> {t('(matched)')}</span>}
           </button>
         ))}
       </div>
-      <div className="chips" role="group" aria-label={`Meaning of ${word.hangul}`}>
+      <div className="chips" role="group" aria-label={t('Meaning of {word}', { word: word.hangul })}>
         {meanings.map((m) => (
           <button
             key={m.id}
@@ -362,8 +403,8 @@ export default function LessonBuild() {
   const [vowel, setVowel] = useState('ㅏ');
   const findWord = (h) => items.find((i) => i.kind === 'word' && i.hangul === h);
   const groups = [
-    { title: 'Blocks', tasks: (lesson.worksheet ?? []).map(blockTask) },
-    { title: 'Words', tasks: (lesson.wordWorksheet ?? []).map((h) => wordTask(findWord(h))) },
+    { title: t('Blocks'), tasks: (lesson.worksheet ?? []).map(blockTask) },
+    { title: t('Words'), tasks: (lesson.wordWorksheet ?? []).map((h) => wordTask(findWord(h))) },
   ].filter((g) => g.tasks.length);
   const highlight = isCons
     ? [
@@ -402,28 +443,38 @@ export default function LessonBuild() {
       {lesson.matchWords && <MatchWords words={lesson.matchWords.map(findWord)} />}
 
       <section className="panel splitter" aria-labelledby="split-title">
-        <h3 id="split-title">Split any Korean into its letters</h3>
-        <p className="panel__lead">Type a word and see each block broken into consonant, vowel and final consonant.</p>
-        <HangulInput value={text} onChange={setText} highlight={highlight} id="split-input" label="Korean to split" />
+        <h3 id="split-title">{t('Split any Korean into its letters')}</h3>
+        <p className="panel__lead">
+          {t('Type a word and see each block broken into consonant, vowel and final consonant.')}
+        </p>
+        <HangulInput
+          value={text}
+          onChange={setText}
+          highlight={highlight}
+          id="split-input"
+          label={t('Korean to split')}
+        />
         {text.trim() && (
           <div className="split" aria-live="polite">
-            {[...text].filter((c) => c.trim()).map((c, i) => {
-              const p = decompose(c);
-              return (
-                <div key={i} className="split__block">
-                  <Say text={c} className="split__char" />
-                  {p ? (
-                    <span className="split__parts" lang="ko">
-                      <span className={p.cho === 'ㅇ' ? 'split__silent' : ''}>{p.cho}</span> + {p.jung}
-                      {p.jong && <> + {p.jong}</>}
-                    </span>
-                  ) : (
-                    <span className="split__parts">{isJamo(c) ? 'a single letter' : 'not Hangul'}</span>
-                  )}
-                  {p && <span className="split__rom">{romanize(c)}</span>}
-                </div>
-              );
-            })}
+            {[...text]
+              .filter((c) => c.trim())
+              .map((c, i) => {
+                const p = decompose(c);
+                return (
+                  <div key={i} className="split__block">
+                    <Say text={c} className="split__char" />
+                    {p ? (
+                      <span className="split__parts" lang="ko">
+                        <span className={p.cho === 'ㅇ' ? 'split__silent' : ''}>{p.cho}</span> + {p.jung}
+                        {p.jong && <> + {p.jong}</>}
+                      </span>
+                    ) : (
+                      <span className="split__parts">{isJamo(c) ? t('a single letter') : t('not Hangul')}</span>
+                    )}
+                    {p && <span className="split__rom">{romanize(c)}</span>}
+                  </div>
+                );
+              })}
           </div>
         )}
       </section>

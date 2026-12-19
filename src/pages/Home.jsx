@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import AppMap from '../components/AppMap.jsx';
+import LetterShape from '../components/LetterShape.jsx';
 import PracticeSquare from '../components/PracticeSquare.jsx';
 import ProgressSquares, { ProgressLegend } from '../components/ProgressSquares.jsx';
-import { SayButton } from '../components/SayButton.jsx';
-import StrokeOrder from '../components/StrokeOrder.jsx';
+import { SayButton, SaySquare, useSayPick } from '../components/SayButton.jsx';
 import { ALL_ITEMS, getLesson, LESSONS, lessonItems, letterNoun } from '../data/lessons.js';
+import { num, t, tn } from '../i18n/index.js';
 import { withIeung } from '../lib/hangul.js';
 import { currentStreak, isDue, stage, todayKey } from '../lib/srs.js';
 import { useProgress } from '../state/ProgressContext.jsx';
@@ -16,24 +18,29 @@ const TRACE = [0.34, 0.16, 0.06, 0, 0];
 export default function Home() {
   const { items, streak, last } = useProgress();
   const [heroVowel] = useState(() => HERO_VOWELS[new Date().getDate() % HERO_VOWELS.length]);
+  const say = useSayPick();
+  const heroSyllable = withIeung(heroVowel);
   const due = ALL_ITEMS.filter((i) => isDue(items[i.id])).length;
   const days = currentStreak(streak);
   const started = Object.keys(items).length > 0;
   // Go back to the page the learner last had open; otherwise begin lesson 1.
   const lastLesson = last && getLesson(last.lessonId);
   const resume = lastLesson
-    ? { to: `/lesson/${lastLesson.id}/${last.section}`, label: `Continue lesson ${lastLesson.number}` }
+    ? {
+        to: `/lesson/${lastLesson.id}/${last.section}`,
+        label: t('Continue lesson {number}', { number: lastLesson.number }),
+      }
     : started
-      ? { to: '/lesson/1/practice', label: 'Continue practising' }
-      : { to: '/lesson/1/learn', label: 'Start lesson 1' };
+      ? { to: '/lesson/1/practice', label: t('Continue practising') }
+      : { to: '/lesson/1/learn', label: t('Start lesson 1') };
 
   return (
     <div className="home">
       <section className="hero" aria-labelledby="hero-title">
         <div className="sheet-line">
-          <PracticeSquare size="hero" className="sheet-line__model">
-            <StrokeOrder letter={heroVowel} withIeung showNumbers={false} />
-          </PracticeSquare>
+          <SaySquare text={heroSyllable} size="hero" className="sheet-line__model">
+            <LetterShape letter={heroVowel} withIeung />
+          </SaySquare>
           {TRACE.map((opacity, i) => (
             <PracticeSquare
               key={i}
@@ -41,24 +48,26 @@ export default function Home() {
               className="sheet-line__copy"
               style={{ '--trace': opacity }}
               aria-hidden="true"
+              onClick={opacity > 0 ? () => say(heroSyllable) : undefined}
             >
-              <StrokeOrder letter={heroVowel} withIeung autoPlay={false} showNumbers={false} replay={false} />
+              <LetterShape letter={heroVowel} withIeung />
             </PracticeSquare>
           ))}
         </div>
         <HeroSyllable vowel={heroVowel} />
         <div className="hero__text">
-          <h1 id="hero-title">Read, hear, type and say your first Korean letters.</h1>
+          <h1 id="hero-title">{t('Read, hear, type and say your first Korean letters.')}</h1>
           <div className="hero__side">
             <p className="lead">
-              Start with the ten basic vowels. Every letter can be heard, traced, typed and spoken, and
-              the app checks you as you go.
+              {t(
+                'Start with the ten basic vowels. Every letter can be heard, traced, typed and spoken, and the app checks you as you go.',
+              )}
             </p>
             <div className="hero__actions">
               {/* Items due for review come first: that's what keeps them remembered. */}
               {due > 0 && (
                 <Link to="/review" className="btn btn--primary btn--large">
-                  Review {due} due
+                  {t('Review {n} due', { n: due })}
                 </Link>
               )}
               <Link to={resume.to} className={`btn btn--large ${due > 0 ? 'btn--quiet' : 'btn--primary'}`}>
@@ -67,16 +76,18 @@ export default function Home() {
             </div>
             {days > 0 && (
               <p className="hero__streak">
-                {days} day{days > 1 ? 's' : ''} in a row.{' '}
-                {streak.last === todayKey() ? 'You’ve practised today.' : 'Practise today to keep it going.'}
+                {tn(days, '{n} day in a row.', '{n} days in a row.')}{' '}
+                {streak.last === todayKey() ? t('You’ve practised today.') : t('Practise today to keep it going.')}
               </p>
             )}
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="lessons-title" className="lessons">
-        <h2 id="lessons-title">Lessons</h2>
+      <AppMap due={due} />
+
+      <section id="lessons" aria-labelledby="lessons-title" className="lessons">
+        <h2 id="lessons-title">{t('Lessons')}</h2>
         {started && <ProgressLegend />}
         <ol className="lesson-list">
           {LESSONS.map((lesson) => {
@@ -87,11 +98,11 @@ export default function Home() {
             return (
               <li key={lesson.id} className="lesson-row">
                 <PracticeSquare size="num" className="num-square" aria-hidden="true">
-                  <span>{lesson.number}</span>
+                  <span>{num(lesson.number)}</span>
                 </PracticeSquare>
                 <div className="lesson-row__head">
                   <h3>
-                    <span className="sr-only">Lesson {lesson.number}: </span>
+                    <span className="sr-only">{t('Lesson {number}:', { number: lesson.number })} </span>
                     <Link to={`/lesson/${lesson.id}/learn`}>{lesson.title}</Link>
                   </h3>
                   <p className="lesson-row__ko" lang="ko">
@@ -101,14 +112,20 @@ export default function Home() {
                 <p className="lesson-row__summary">{lesson.summary}</p>
                 <ProgressSquares items={letters} records={items} />
                 <p className="lesson-row__meta">
-                  {knownOf(letters)} of {letters.length} {letterNoun(lesson, true)} and {knownOf(words)} of {words.length} words known.
+                  {t('{known} of {total} {letters} and {knownWords} of {totalWords} words known.', {
+                    known: knownOf(letters),
+                    total: letters.length,
+                    letters: letterNoun(lesson, true),
+                    knownWords: knownOf(words),
+                    totalWords: words.length,
+                  })}
                 </p>
                 <div className="lesson-row__links">
                   <Link to={`/lesson/${lesson.id}/learn`} className="btn btn--quiet btn--small">
-                    Learn
+                    {t('Learn')}
                   </Link>
                   <Link to={`/lesson/${lesson.id}/practice`} className="btn btn--primary btn--small">
-                    Practise
+                    {t('Practise')}
                   </Link>
                 </div>
               </li>

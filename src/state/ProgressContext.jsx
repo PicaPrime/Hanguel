@@ -8,8 +8,10 @@ const initialState = {
   streak: null, // { count, last }
   visited: {}, // `${lessonId}:${section}` → true
   last: null, // { lessonId, section }: the lesson page seen most recently
-  writing: {}, // `${lessonId}:${char}` → times written on the pad
+  writing: {}, // `${lessonId}:${char}` → times written on the pad (`write:${char}` for letters no lesson teaches)
+  saying: {}, // `${lessonId}:${char}` → times said for the homework
   readAloud: {}, // `${lessonId}:${syllable}` → true
+  reading: {}, // reading round id → { best, total }: words read first time
   settings: {
     voiceURI: '',
     rate: 0.85,
@@ -18,6 +20,7 @@ const initialState = {
     qwertyMap: true,
     noMic: false,
     noAudio: false,
+    hideMap: false, // the app map on the home page
     practice: null, // the last practice choices: { mode, set, size }
   },
 };
@@ -68,9 +71,26 @@ export function ProgressProvider({ children }) {
     setState((s) => ({ ...s, writing: { ...s.writing, [k]: (s.writing[k] ?? 0) + 1 } }));
   }, []);
 
+  const addSaying = useCallback((lessonId, char) => {
+    const k = `${lessonId}:${char}`;
+    setState((s) => ({
+      ...s,
+      saying: { ...s.saying, [k]: (s.saying[k] ?? 0) + 1 },
+      streak: bumpStreak(s.streak),
+    }));
+  }, []);
+
   const markReadAloud = useCallback((lessonId, syllable) => {
     const k = `${lessonId}:${syllable}`;
     setState((s) => ({ ...s, readAloud: { ...s.readAloud, [k]: true }, streak: bumpStreak(s.streak) }));
+  }, []);
+
+  const finishRound = useCallback((roundId, right, total) => {
+    setState((s) => ({
+      ...s,
+      reading: { ...s.reading, [roundId]: { best: Math.max(right, s.reading[roundId]?.best ?? 0), total } },
+      streak: bumpStreak(s.streak),
+    }));
   }, []);
 
   const updateSettings = useCallback((patch) => {
@@ -82,8 +102,8 @@ export function ProgressProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ ...state, record, markVisited, addWriting, markReadAloud, updateSettings, resetProgress }),
-    [state, record, markVisited, addWriting, markReadAloud, updateSettings, resetProgress],
+    () => ({ ...state, record, markVisited, addWriting, addSaying, markReadAloud, finishRound, updateSettings, resetProgress }),
+    [state, record, markVisited, addWriting, addSaying, markReadAloud, finishRound, updateSettings, resetProgress],
   );
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }

@@ -19,7 +19,6 @@ export const SpeakerIcon = (p) => (
   </svg>
 );
 
-
 export const MicIcon = (p) => (
   <svg {...base} {...p}>
     <rect x="9" y="3" width="6" height="11" rx="3" />

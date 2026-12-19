@@ -2,11 +2,13 @@
 // missed items come back at the end, and every answer updates spaced review.
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
+import Choices from '../components/Choices.jsx';
 import HangulInput from '../components/HangulInput.jsx';
 import { CheckIcon, CloseIcon, SpeakerIcon } from '../components/Icons.jsx';
 import { SayButton, SayPair } from '../components/SayButton.jsx';
 import SpeakCheck from '../components/SpeakCheck.jsx';
 import { ALL_ITEMS, getLesson, lessonItems } from '../data/lessons.js';
+import { num, t, tn, tx } from '../i18n/index.js';
 import { checkHangul, checkRoman } from '../lib/match.js';
 import { makeQuestion, PRACTICE_MODES, QUESTION_TYPES } from '../lib/questions.js';
 import { isDue, pickSession, stage } from '../lib/srs.js';
@@ -16,8 +18,15 @@ import { recordingSupported } from '../speech/useRecorder.js';
 import { useProgress } from '../state/ProgressContext.jsx';
 import NotFound from './NotFound.jsx';
 
-const PRAISE = ['Correct!', 'That’s right.', '맞아요! Spot on.', 'Nice reading.', '잘했어요! Well done.', 'Exactly.'];
-const NUDGE = ['Not quite.', 'Not this time.', 'Have another look.', 'Let’s look at it again.'];
+const PRAISE = [
+  t('Correct!'),
+  t('That’s right.'),
+  t('맞아요! Spot on.'),
+  t('Nice reading.'),
+  t('잘했어요! Well done.'),
+  t('Exactly.'),
+];
+const NUDGE = [t('Not quite.'), t('Not this time.'), t('Have another look.'), t('Let’s look at it again.')];
 /** A random line from the list, never the same as the previous one. */
 const pick = (list, previous) => {
   const choices = list.filter((line) => line !== previous);
@@ -170,9 +179,9 @@ function PracticeSession({ sessionKey }) {
   if (!pool.length) {
     return (
       <div className="session session--empty">
-        <p>Nothing to review yet. Practise a lesson first and missed items will show up here.</p>
+        <p>{t('Nothing to review yet. Practise a lesson first and missed items will show up here.')}</p>
         <Link className="btn btn--primary" to="/">
-          Go to lessons
+          {t('Go to lessons')}
         </Link>
       </div>
     );
@@ -231,7 +240,7 @@ function PracticeSession({ sessionKey }) {
   return (
     <div className="session">
       <header className="session__bar">
-        <Link to={backTo} className="icon-btn" aria-label="End session">
+        <Link to={backTo} className="icon-btn" aria-label={t('End session')}>
           <CloseIcon />
         </Link>
         <div
@@ -241,9 +250,11 @@ function PracticeSession({ sessionKey }) {
           aria-valuemax={queue.length}
           aria-valuenow={log.length}
           aria-valuetext={
-            retrying ? `Second tries: ${pos - base + 1} of ${queue.length - base}` : `Question ${pos + 1} of ${base}`
+            retrying
+              ? t('Second tries: {n} of {total}', { n: pos - base + 1, total: queue.length - base })
+              : t('Question {n} of {total}', { n: pos + 1, total: base })
           }
-          aria-label="Session progress"
+          aria-label={t('Session progress')}
         >
           {queue.map((q, i) => (
             <Fragment key={i}>
@@ -255,7 +266,9 @@ function PracticeSession({ sessionKey }) {
           ))}
         </div>
         <span className="session__count">
-          {retrying ? `Second try ${pos - base + 1}/${queue.length - base}` : `${pos + 1} / ${base}`}
+          {retrying
+            ? t('Second try {n}/{total}', { n: pos - base + 1, total: queue.length - base })
+            : `${num(pos + 1)} / ${num(base)}`}
         </span>
       </header>
 
@@ -289,16 +302,14 @@ function PracticeSession({ sessionKey }) {
                   </span>
                 )}
                 <span>[{question.item.roman}]</span>
-                <span>
-                  {question.item.kind === 'word' ? question.item.meaning : question.item.hint}
-                </span>
+                <span>{question.item.kind === 'word' ? question.item.meaning : question.item.hint}</span>
                 <SayButton text={question.item.syllable} size="sm" />
               </p>
               {result.detail && <p className="feedback__detail">{result.detail}</p>}
-              {result.again && <p className="feedback__detail">You’ll see this one again before the end.</p>}
+              {result.again && <p className="feedback__detail">{t('You’ll see this one again before the end.')}</p>}
             </div>
             <button ref={continueRef} type="button" className="btn btn--large feedback__btn" onClick={next}>
-              Continue
+              {t('Continue')}
             </button>
           </div>
         </footer>
@@ -329,57 +340,6 @@ function Question({ q, result, onAnswer, lesson, onMicBlocked }) {
   }
 }
 
-function useNumberKeys(count, onPick, active) {
-  useEffect(() => {
-    if (!active) return undefined;
-    const onKey = (e) => {
-      const n = Number(e.key);
-      if (n >= 1 && n <= count) onPick(n - 1);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [count, onPick, active]);
-}
-
-/** `explain(option)` says what a wrong pick actually is, so a miss teaches something. */
-function Choices({ q, result, onAnswer, render, glyph, explain }) {
-  const choose = (i) => {
-    const o = q.options[i];
-    const correct = o.id === q.item.id;
-    onAnswer({ correct, picked: o.id, detail: correct ? '' : explain(o) });
-  };
-  useNumberKeys(q.options.length, choose, !result);
-  return (
-    <div className={`choices${glyph ? ' choices--glyph' : ''}`}>
-      {q.options.map((o, i) => {
-        const state = result
-          ? o.id === q.item.id
-            ? ' is-right'
-            : o.id === result.picked
-              ? ' is-wrong'
-              : ' is-dim'
-          : '';
-        return (
-          <button key={o.id} type="button" className={`choice${state}`} onClick={() => choose(i)} disabled={!!result}>
-            {/* After answering, the key square carries a tick or a cross, so right and wrong don't rest on colour. */}
-            {state === ' is-right' || state === ' is-wrong' ? (
-              <span className="choice__key choice__key--mark">
-                {state === ' is-right' ? <CheckIcon width={16} height={16} /> : <CloseIcon width={16} height={16} />}
-                <span className="sr-only">{state === ' is-right' ? 'Right answer: ' : 'Your answer: '}</span>
-              </span>
-            ) : (
-              <span className="choice__key" aria-hidden="true">
-                {i + 1}
-              </span>
-            )}
-            {render(o)}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 function ListenPick({ q, result, onAnswer }) {
   const { speak } = useSpeech();
   const text = q.item.syllable;
@@ -390,12 +350,12 @@ function ListenPick({ q, result, onAnswer }) {
     <>
       <div className="prompt">
         <div className="prompt__listen">
-          <button type="button" className="big-play" onClick={() => speak(text)} aria-label="Play the sound again">
+          <button type="button" className="big-play" onClick={() => speak(text)} aria-label={t('Play the sound again')}>
             <SpeakerIcon width={40} height={40} />
           </button>
-          <SayButton text={text} slow size="lg" label="Play slowly" />
+          <SayButton text={text} slow size="lg" label={t('Play slowly')} />
         </div>
-        <p className="prompt__ask">Which one did you hear?</p>
+        <p className="prompt__ask">{t('Which one did you hear?')}</p>
       </div>
       <Choices
         q={q}
@@ -404,7 +364,9 @@ function ListenPick({ q, result, onAnswer }) {
         glyph
         render={(o) => <span lang="ko">{o.syllable}</span>}
         explain={(o) =>
-          `You picked ${o.syllable}, which sounds like [${o.roman}]${o.kind === 'word' ? ` and means “${o.meaning}”` : ''}.`
+          o.kind === 'word'
+            ? t('You picked {syllable}, which sounds like [{roman}] and means “{meaning}”.', o)
+            : t('You picked {syllable}, which sounds like [{roman}].', o)
         }
       />
     </>
@@ -419,7 +381,7 @@ function ReadChoose({ q, result, onAnswer }) {
         <p className="prompt__glyph" lang="ko">
           {q.item.syllable}
         </p>
-        <p className="prompt__ask">{isLetter ? 'How does it sound?' : 'What does it mean?'}</p>
+        <p className="prompt__ask">{isLetter ? t('How does it sound?') : t('What does it mean?')}</p>
       </div>
       <Choices
         q={q}
@@ -435,9 +397,7 @@ function ReadChoose({ q, result, onAnswer }) {
           )
         }
         explain={(o) =>
-          isLetter
-            ? `[${o.roman}] is the sound of ${o.syllable ?? o.hangul}.`
-            : `“${o.meaning}” is ${o.hangul} [${o.roman}].`
+          isLetter ? t('[{roman}] is the sound of {syllable}.', o) : t('“{meaning}” is {hangul} [{roman}].', o)
         }
       />
     </>
@@ -456,7 +416,10 @@ function TypeHangul({ q, result, onAnswer, lesson, prompt }) {
     () => [
       'ㅇ',
       ...(lesson
-        ? [...lesson.letters.flatMap((v) => [v.char, ...(v.parts ?? [])]), ...(lesson.letterKind === 'consonant' ? ['ㅏ'] : [])]
+        ? [
+            ...lesson.letters.flatMap((v) => [v.char, ...(v.parts ?? [])]),
+            ...(lesson.letterKind === 'consonant' ? ['ㅏ'] : []),
+          ]
         : 'ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅔ'.split('')),
     ],
     [lesson],
@@ -471,14 +434,14 @@ function TypeHangul({ q, result, onAnswer, lesson, prompt }) {
     if (result) return;
     const r = checkHangul(value, item);
     if (r.status === 'empty') {
-      setMsg('Type your answer first.');
+      setMsg(t('Type your answer first.'));
       return;
     }
     onAnswer({
       correct: r.status === 'correct',
       soft: hint && r.status === 'correct',
       detail: r.detail,
-      headline: hint ? 'Right, with a hint.' : undefined,
+      headline: hint ? t('Right, with a hint.') : undefined,
     });
   };
 
@@ -491,22 +454,29 @@ function TypeHangul({ q, result, onAnswer, lesson, prompt }) {
               type="button"
               className="big-play"
               onClick={() => speak(item.syllable)}
-              aria-label="Play the sound again"
+              aria-label={t('Play the sound again')}
             >
               <SpeakerIcon width={40} height={40} />
             </button>
-            <SayButton text={item.syllable} slow size="lg" label="Play slowly" />
+            <SayButton text={item.syllable} slow size="lg" label={t('Play slowly')} />
           </div>
         ) : (
           <p className="prompt__text">
             {item.kind === 'consonant' ? (
               <>
-                The consonant <strong>{item.letter.nameRoman}</strong> (<span lang="ko">{item.letter.name}</span>),{' '}
-                <strong>[{item.letter.sound}]</strong>: {item.letter.guide}
+                {tx('The consonant {name} ({korean}), {sound}: {guide}', {
+                  name: <strong>{item.letter.nameRoman}</strong>,
+                  korean: <span lang="ko">{item.letter.name}</span>,
+                  sound: <strong>[{item.letter.sound}]</strong>,
+                  guide: item.letter.guide,
+                })}
               </>
             ) : isLetter ? (
               <>
-                The vowel that sounds like <strong>[{item.roman}]</strong>, as in {item.letter.guide}
+                {tx('The vowel that sounds like {sound}, as in {guide}', {
+                  sound: <strong>[{item.roman}]</strong>,
+                  guide: item.letter.guide,
+                })}
               </>
             ) : (
               <>“{item.meaning}”</>
@@ -515,17 +485,23 @@ function TypeHangul({ q, result, onAnswer, lesson, prompt }) {
         )}
         <p className="prompt__ask">
           {prompt === 'audio'
-            ? 'Type what you hear.'
+            ? t('Type what you hear.')
             : item.kind === 'consonant'
-              ? 'Type the consonant on its own or with ㅏ after it. Both count.'
+              ? t('Type the consonant on its own or with ㅏ after it. Both count.')
               : isLetter
-                ? 'Type the vowel on its own or with ㅇ in front. Both count.'
-              : 'Write the Korean word.'}
+                ? t('Type the vowel on its own or with ㅇ in front. Both count.')
+                : t('Write the Korean word.')}
         </p>
         {hint && !result && (
           <p className="prompt__hint">
-            Sounds like “{item.roman}”
-            {isLetter ? '' : `: ${[...item.hangul].length} block${[...item.hangul].length > 1 ? 's' : ''}`}.
+            {isLetter
+              ? t('Sounds like “{roman}”.', item)
+              : tn(
+                  [...item.hangul].length,
+                  'Sounds like “{roman}”: {n} block.',
+                  'Sounds like “{roman}”: {n} blocks.',
+                  item,
+                )}
           </p>
         )}
       </div>
@@ -546,11 +522,11 @@ function TypeHangul({ q, result, onAnswer, lesson, prompt }) {
           <div className="answer__actions">
             {!hint && prompt !== 'audio' && (
               <button type="button" className="btn btn--quiet" onClick={() => setHint(true)}>
-                Show a hint
+                {t('Show a hint')}
               </button>
             )}
             <button type="button" className="btn btn--primary btn--large" onClick={check}>
-              Check
+              {t('Check')}
             </button>
           </div>
         )}
@@ -568,7 +544,7 @@ function TypeRoman({ q, result, onAnswer }) {
     if (result) return;
     const r = checkRoman(value, item);
     if (r.status === 'empty') {
-      setMsg(value.trim() ? 'Use English letters, for example a or o.' : 'Type your answer first.');
+      setMsg(value.trim() ? t('Use English letters, for example a or o.') : t('Type your answer first.'));
       return;
     }
     onAnswer({ correct: r.status === 'correct', soft: !!r.soft, detail: r.detail });
@@ -580,12 +556,14 @@ function TypeRoman({ q, result, onAnswer }) {
           {item.syllable}
         </p>
         <p className="prompt__ask">
-          Type how it sounds in English letters{item.kind === 'word' ? '. Spaces and hyphens don’t matter' : ''}.
+          {item.kind === 'word'
+            ? t('Type how it sounds in English letters. Spaces and hyphens don’t matter.')
+            : t('Type how it sounds in English letters.')}
         </p>
       </div>
       <form className="answer" onSubmit={check}>
         <label htmlFor="roman-answer" className="sr-only">
-          Sound in English letters
+          {t('Sound in English letters')}
         </label>
         <input
           id="roman-answer"
@@ -601,13 +579,13 @@ function TypeRoman({ q, result, onAnswer }) {
           autoCorrect="off"
           spellCheck={false}
           autoFocus
-          placeholder="Sound in English letters"
+          placeholder={t('Sound in English letters')}
         />
         {msg && <p className="note note--error">{msg}</p>}
         {!result && (
           <div className="answer__actions">
             <button type="submit" className="btn btn--primary btn--large">
-              Check
+              {t('Check')}
             </button>
           </div>
         )}
@@ -631,14 +609,14 @@ function Speak({ q, result, onAnswer, onMicBlocked }) {
         <p className="prompt__glyph" lang="ko">
           {item.syllable}
         </p>
-        <p className="prompt__ask">Read it out loud.</p>
+        <p className="prompt__ask">{t('Read it out loud.')}</p>
         {showSound ? (
           <p className="prompt__hint">
             [{item.roman}] <SayPair text={item.syllable} size="sm" />
           </p>
         ) : (
           <button type="button" className="link-btn" onClick={() => setShowSound(true)}>
-            {audible ? 'Not sure? Hear it first' : 'Not sure? See how it sounds'}
+            {audible ? t('Not sure? Hear it first') : t('Not sure? See how it sounds')}
           </button>
         )}
       </div>
@@ -649,8 +627,8 @@ function Speak({ q, result, onAnswer, onMicBlocked }) {
             onAnswer({
               correct: r.correct,
               soft: r.soft || showSound,
-              detail: r.heard ? `Heard “${r.heard}”.` : '',
-              headline: r.soft ? 'Marked right.' : showSound ? 'Right, after hearing it.' : undefined,
+              detail: r.heard ? t('Heard “{heard}”.', { heard: r.heard }) : '',
+              headline: r.soft ? t('Marked right.') : showSound ? t('Right, after hearing it.') : undefined,
             })
           }
           onBlocked={onBlocked}
@@ -658,8 +636,10 @@ function Speak({ q, result, onAnswer, onMicBlocked }) {
       )}
       {blocked && (
         <p className="hint">
-          No more speaking questions this session. To leave them out every time, turn them off in{' '}
-          <Link to="/settings#practice">Settings</Link>.
+          {tx(
+            'No more speaking questions this session. To leave them out every time, turn them off in <link>Settings</link>.',
+            { link: <Link to="/settings#practice" /> },
+          )}
         </p>
       )}
     </>
@@ -675,26 +655,29 @@ function Summary({ log, base, backTo, onAgain, onMissed }) {
   const cell = (l, i) => (
     <li key={i} className={`graded__cell ${l.correct ? 'is-right' : 'is-wrong'}`}>
       <span lang="ko">{l.item.hangul}</span>
-      <span className="sr-only">{l.correct ? 'right' : 'missed'}</span>
+      <span className="sr-only">{l.correct ? t('right') : t('missed')}</span>
     </li>
   );
   return (
     <div className="session session--done">
       <main className="summary" id="main">
-        <h1>
-          {right} of {base} right first time
-        </h1>
+        <h1>{t('{right} of {total} right first time', { right, total: base })}</h1>
         {retries.length > 0 && (
           <p className="summary__fixed">
             {fixed === retries.length
-              ? `You fixed ${fixed === 1 ? 'the one you missed' : `all ${fixed} you missed`} on the second try.`
+              ? tn(
+                  fixed,
+                  'You fixed the one you missed on the second try.',
+                  'You fixed all {n} you missed on the second try.',
+                )
               : fixed === 0
-                ? 'The second tries didn’t stick yet. They come back first next time.'
-                : `You fixed ${fixed} of ${retries.length} on the second try.`}
+                ? t('The second tries didn’t stick yet. They come back first next time.')
+                : t('You fixed {fixed} of {total} on the second try.', { fixed, total: retries.length })}
           </p>
         )}
         <p className="hint">
-          Each square is one answer, in order.{retries.length > 0 ? ' Squares after the line are second tries.' : ''}
+          {t('Each square is one answer, in order.')}
+          {retries.length > 0 && ` ${t('Squares after the line are second tries.')}`}
         </p>
         <ol className="graded">
           {first.map(cell)}
@@ -703,7 +686,7 @@ function Summary({ log, base, backTo, onAgain, onMissed }) {
         </ol>
         {missed.length > 0 ? (
           <>
-            <h2>Worth another look</h2>
+            <h2>{t('Worth another look')}</h2>
             <ul className="summary__missed">
               {missed.map((it) => (
                 <li key={it.id}>
@@ -716,15 +699,15 @@ function Summary({ log, base, backTo, onAgain, onMissed }) {
                 </li>
               ))}
             </ul>
-            <p className="hint">These come back in Review in about 10 minutes.</p>
+            <p className="hint">{t('These come back in Review in about 10 minutes.')}</p>
           </>
         ) : (
-          <p>No misses. These items will come back for review in a few days.</p>
+          <p>{t('No misses. These items will come back for review in a few days.')}</p>
         )}
         <div className="row">
           {onMissed && (
             <button type="button" className="btn btn--primary btn--large" onClick={onMissed}>
-              Practise the {missed.length} missed
+              {t('Practise the {n} missed', { n: missed.length })}
             </button>
           )}
           <button
@@ -732,10 +715,10 @@ function Summary({ log, base, backTo, onAgain, onMissed }) {
             className={`btn btn--large ${onMissed ? 'btn--quiet' : 'btn--primary'}`}
             onClick={onAgain}
           >
-            Practise again
+            {t('Practise again')}
           </button>
           <Link to={backTo} className="btn btn--quiet btn--large">
-            Done
+            {t('Done')}
           </Link>
         </div>
       </main>

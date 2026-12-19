@@ -82,29 +82,6 @@
   font: 600 7px var(--ui);
   fill: var(--mute);
 }
-.strokes__replay {
-  position: absolute;
-  right: 6px;
-  top: 6px;
-  opacity: 0.85;
-}
-/* Small squares have no room for the icon: the whole square replays. */
-.square--sm .strokes__replay {
-  inset: 0;
-  width: auto;
-  height: auto;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  opacity: 1;
-  cursor: pointer;
-}
-.square--sm .strokes__replay svg {
-  display: none;
-}
-.square--sm .strokes__replay:hover {
-  background: color-mix(in srgb, var(--blue) 6%, transparent);
-}
 @keyframes draw {
   to {
     stroke-dashoffset: 0;
@@ -153,6 +130,28 @@
 }
 .say-off a {
   color: inherit;
+}
+/* A block of Hangul, usually a practice square, that you can tap to hear. */
+.say-block {
+  position: relative;
+  display: block;
+}
+.say-block > button {
+  color: inherit;
+  cursor: pointer;
+}
+.say-block > .square {
+  padding: 0;
+}
+.say-block > .square:hover,
+.say-block > .square.is-playing {
+  background: var(--blue-wash);
+}
+.say-block > .square.is-playing {
+  border-color: var(--blue);
+}
+.say-block__glyph {
+  font: 700 2.75rem/1 var(--glyph);
 }
 .say__roman {
   color: var(--mute);
@@ -483,6 +482,7 @@
 /* ---------- Progress squares ---------- */
 
 .psq {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -497,6 +497,12 @@
   font: 700 1.05rem/1 var(--glyph);
   white-space: nowrap;
   color: transparent;
+}
+.psq > .psq__cell {
+  cursor: pointer;
+}
+.psq > .psq__cell:hover {
+  outline: 2px solid var(--blue);
 }
 .psq__cell--learning {
   border: 2px solid var(--blue);

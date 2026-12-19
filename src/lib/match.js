@@ -1,4 +1,5 @@
 // Checking typed and spoken answers, with specific feedback instead of a bare "wrong".
+import { t, tn } from '../i18n/index.js';
 import {
   CHO,
   JUNG,
@@ -33,8 +34,9 @@ export function hangulTargets(item) {
   return [...forms].map(normalizeHangul);
 }
 
-const PART_NAMES = { consonant: 'first consonant', vowel: 'vowel', final: 'final consonant' };
-const ordinal = (n) => ['1st', '2nd', '3rd', '4th', '5th'][n] ?? `${n + 1}th`;
+const PART_NAMES = { consonant: t('first consonant'), vowel: t('vowel'), final: t('final consonant') };
+const ORDINALS = [t('1st'), t('2nd'), t('3rd'), t('4th'), t('5th')];
+const ordinal = (n) => ORDINALS[n] ?? t('{n}th', { n: n + 1 });
 
 /** A sentence that says exactly which part of which block differs. */
 export function explainDifference(target, attempt) {
@@ -42,20 +44,37 @@ export function explainDifference(target, attempt) {
   const T = [...target];
   const A = [...attempt];
   if (T.length !== A.length) {
-    return `“${target}” has ${T.length} block${T.length > 1 ? 's' : ''}; your answer has ${A.length}.`;
+    return tn(
+      T.length,
+      '“{target}” has {n} block; your answer has {got}.',
+      '“{target}” has {n} blocks; your answer has {got}.',
+      {
+        target,
+        got: A.length,
+      },
+    );
   }
   const notes = compareBlocks(target, attempt)
     .map((b, i) => {
       if (b.ok || !b.wrong?.length) return null;
-      const where = T.length > 1 ? ` in the ${ordinal(i)} block` : '';
       return b.wrong
-        .map((w) => `the ${PART_NAMES[w.part]}${where} should be ${w.want || 'empty'}, not ${w.got || 'empty'}`)
-        .join(', and ');
+        .map((w) => {
+          const values = {
+            part: PART_NAMES[w.part],
+            nth: ordinal(i),
+            want: w.want || t('empty'),
+            got: w.got || t('empty'),
+          };
+          return T.length > 1
+            ? t('the {part} in the {nth} block should be {want}, not {got}', values)
+            : t('the {part} should be {want}, not {got}', values);
+        })
+        .join(t(', and '));
     })
     .filter(Boolean);
   if (!notes.length) return '';
   const text = notes.join('; ');
-  return text.charAt(0).toUpperCase() + text.slice(1) + '.';
+  return t('{text}.', { text: text.charAt(0).toUpperCase() + text.slice(1) });
 }
 
 /** Typed Hangul answer. */
@@ -76,10 +95,15 @@ export function checkHangul(input, item) {
   }
   // Consonant items: a different bare consonant gets named with its sound.
   if (item.kind === 'consonant' && answer.length === 1 && isConsonant(answer)) {
-    const sound = (c) => ROM_CHO[c] || 'silent';
+    const sound = (c) => ROM_CHO[c] || t('silent');
     return {
       status: 'wrong',
-      detail: `You typed ${answer} [${sound(answer)}]; this one is ${item.hangul} [${sound(item.hangul)}].`,
+      detail: t('You typed {typed} [{typedSound}]; this one is {wanted} [{wantedSound}].', {
+        typed: answer,
+        typedSound: sound(answer),
+        wanted: item.hangul,
+        wantedSound: sound(item.hangul),
+      }),
     };
   }
   // A bare vowel (ㅓ) is read as its syllable (어) so the difference can be named.
@@ -89,13 +113,21 @@ export function checkHangul(input, item) {
     if (got && got !== item.hangul) {
       return {
         status: 'wrong',
-        detail: `You typed ${got} [${ROM_JUNG[got]}]; this one is ${item.hangul} [${ROM_JUNG[item.hangul]}].`,
+        detail: t('You typed {typed} [{typedSound}]; this one is {wanted} [{wantedSound}].', {
+          typed: got,
+          typedSound: ROM_JUNG[got],
+          wanted: item.hangul,
+          wantedSound: ROM_JUNG[item.hangul],
+        }),
       };
     }
   }
   if (asSyllables === target) {
     const bare = [...answer].find(isVowel);
-    return { status: 'wrong', detail: `A vowel never stands alone in a word: write ${withIeung(bare)}, not ${bare}.` };
+    return {
+      status: 'wrong',
+      detail: t('A vowel never stands alone in a word: write {block}, not {bare}.', { block: withIeung(bare), bare }),
+    };
   }
   const detail = explainDifference(target, asSyllables);
   if (detail) return { status: 'wrong', detail };
@@ -104,39 +136,48 @@ export function checkHangul(input, item) {
     status: 'wrong',
     detail:
       T.length > 1
-        ? `Write it as ${T.length} blocks, each a consonant with its vowel: ${T.join(' + ')}.`
+        ? t('Write it as {n} blocks, each a consonant with its vowel: {blocks}.', {
+            n: T.length,
+            blocks: T.join(' + '),
+          })
         : item.kind === 'consonant'
-          ? `Type ${item.hangul} on its own, or with ㅏ as one block: ${target}.`
-          : `Write ㅇ and the vowel together in one block: ${target}.`,
+          ? t('Type {letter} on its own, or with ㅏ as one block: {target}.', { letter: item.hangul, target })
+          : t('Write ㅇ and the vowel together in one block: {target}.', { target }),
   };
 }
 
-/** Every open syllable (no final consonant) by its romanization: “yo” → 요. */
-const SYLLABLE_BY_ROMAN = (() => {
+/** Syllables by their romanization, for a set of final consonants: “yo” → 요. */
+const syllablesByRoman = (finals) => {
   const map = new Map();
-  for (const cho of CHO) {
-    for (const jung of JUNG) {
-      const s = compose(cho, jung);
-      const r = romanize(s);
-      if (!map.has(r)) map.set(r, s);
+  for (const jong of finals) {
+    for (const cho of CHO) {
+      for (const jung of JUNG) {
+        const s = compose(cho, jung, jong);
+        const r = romanize(s);
+        if (!map.has(r)) map.set(r, s);
+      }
     }
   }
   return map;
-})();
+};
+const OPEN_SYLLABLES = syllablesByRoman(['']);
+// Every final consonant is said like one of these seven.
+const ALL_SYLLABLES = syllablesByRoman(['', 'ㄱ', 'ㄴ', 'ㄷ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅇ']);
+const LONGEST_ROMAN = Math.max(...[...ALL_SYLLABLES.keys()].map((r) => r.length));
 
 /**
  * Read a romanized answer as syllables, using the learner's own hyphens or
  * spaces when given, otherwise the split that best matches the target.
  * Returns one { roman, hangul } per block, or null if it can't be read.
  */
-function readSyllables(raw, wantRomans) {
+function readSyllables(raw, wantRomans, syllables) {
   const n = wantRomans.length;
   const pieces = (raw ?? '')
     .toLowerCase()
     .split(/[^a-z]+/)
     .filter(Boolean);
-  const asBlocks = (parts) => parts.map((r) => ({ roman: r, hangul: SYLLABLE_BY_ROMAN.get(r) }));
-  if (pieces.length === n && pieces.every((p) => SYLLABLE_BY_ROMAN.has(p))) return asBlocks(pieces);
+  const asBlocks = (parts) => parts.map((r) => ({ roman: r, hangul: syllables.get(r) }));
+  if (pieces.length === n && pieces.every((p) => syllables.has(p))) return asBlocks(pieces);
   const text = pieces.join('');
   let best = null;
   const walk = (rest, parts) => {
@@ -146,9 +187,9 @@ function readSyllables(raw, wantRomans) {
       if (!best || misses < best.misses) best = { parts: [...parts], misses };
       return;
     }
-    for (let len = 1; len <= Math.min(4, rest.length); len++) {
+    for (let len = 1; len <= Math.min(LONGEST_ROMAN, rest.length); len++) {
       const head = rest.slice(0, len);
-      if (SYLLABLE_BY_ROMAN.has(head)) walk(rest.slice(len), [...parts, head]);
+      if (syllables.has(head)) walk(rest.slice(len), [...parts, head]);
     }
   };
   walk(text, []);
@@ -169,26 +210,32 @@ export function checkRoman(input, item) {
   const word = item.kind === 'word' ? item.hangul : item.syllable;
   const blocks = [...word];
   const wantRomans = blocks.map((b) => romanize(b));
-  const read = readSyllables(input, wantRomans);
+  // Syllables with a final consonant (김) only come into it when the word has one.
+  const closed = blocks.some((b) => decompose(b)?.jong);
+  const read = readSyllables(input, wantRomans, closed ? ALL_SYLLABLES : OPEN_SYLLABLES);
   if (read) {
     const notes = read
       .map((got, i) => {
         if (got.roman === wantRomans[i]) return null;
-        const where = blocks.length > 1 ? `The ${ordinal(i)} block is` : 'It’s';
-        return `${where} “${wantRomans[i]}” (${blocks[i]}), not “${got.roman}” (${got.hangul})`;
+        const values = { nth: ordinal(i), want: wantRomans[i], block: blocks[i], got: got.roman, gotBlock: got.hangul };
+        return blocks.length > 1
+          ? t('The {nth} block is “{want}” ({block}), not “{got}” ({gotBlock}).', values)
+          : t('It’s “{want}” ({block}), not “{got}” ({gotBlock}).', values);
       })
       .filter(Boolean);
-    if (notes.length) return { status: 'wrong', detail: notes.join('. ') + '.' };
+    if (notes.length) return { status: 'wrong', detail: notes.join(' ') };
   }
 
   const nearest = Math.min(...targets.map((t) => editDistance(t, answer)));
   if (nearest === 1 && answer.length >= 4) {
-    return { status: 'correct', soft: true, detail: `Watch the spelling: it’s “${item.roman}”.` };
+    return { status: 'correct', soft: true, detail: t('Watch the spelling: it’s “{roman}”.', { roman: item.roman }) };
   }
   const detail =
     blocks.length > 1
-      ? `Read it one block at a time: ${blocks.map((b, i) => `${b} “${wantRomans[i]}”`).join(', ')}.`
-      : `${word} is written “${wantRomans[0]}”.`;
+      ? t('Read it one block at a time: {blocks}.', {
+          blocks: blocks.map((b, i) => `${b} “${wantRomans[i]}”`).join(', '),
+        })
+      : t('{word} is written “{roman}”.', { word, roman: wantRomans[0] });
   return { status: 'wrong', detail };
 }
 

@@ -15,15 +15,21 @@
 .sheet-line .square {
   margin-left: -2px;
 }
+.sheet-line > .say-block {
+  flex: none;
+}
+/* The line hides what runs past its edges, so this note sits inside the square. */
+.sheet-line .say-off {
+  top: auto;
+  bottom: 8px;
+  left: 8px;
+}
 .square--hero {
   width: clamp(150px, 26vw, 284px);
 }
 .sheet-line__model {
   border-color: var(--blue);
   z-index: 1;
-}
-.sheet-line__copy .strokes__ghost {
-  display: none;
 }
 .sheet-line__copy .strokes__ink {
   opacity: var(--trace);
@@ -86,6 +92,249 @@
   font-size: 2.1rem;
 }
 
+/* The app map: one page drawn as a tree. A trunk runs down from the root, each
+   area branches off it, and the places inside an area hang from a rail. All
+   lines are borders, so they survive wrapped text, zoom and forced colours. */
+.map {
+  --wire: 2px solid color-mix(in srgb, var(--blue) 62%, var(--paper));
+  --trunk: 18px; /* where the trunk runs, from the left edge of the branches */
+  --reach: 46px; /* how far a branch sits from that edge */
+  --mid: 22px; /* the height at which lines meet a label */
+  margin-bottom: clamp(40px, 7vw, 80px);
+  scroll-margin-top: 12px;
+}
+.map__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 20px;
+}
+.map__head h2 {
+  margin: 0;
+}
+.map__toggle {
+  min-height: var(--tap);
+}
+.map__intro {
+  max-width: 62ch;
+  color: var(--mute);
+  margin-bottom: 20px;
+}
+.map__root {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.map__root strong {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.map__here {
+  color: var(--mute);
+  font-size: 0.9375rem;
+  margin-left: 6px;
+}
+.map ul,
+.map ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.map li {
+  position: relative;
+  min-width: 0;
+}
+.map li::before,
+.map li::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.map__area {
+  --top: 16px;
+  padding: var(--top) 0 0 var(--reach);
+}
+/* Trunk, then the arm to the branch. The last branch ends the trunk. */
+.map__area::before {
+  left: var(--trunk);
+  top: 0;
+  bottom: 0;
+  border-left: var(--wire);
+}
+.map__area:last-child::before {
+  bottom: auto;
+  height: calc(var(--top) + var(--mid));
+}
+.map__area::after {
+  left: var(--trunk);
+  top: calc(var(--top) + var(--mid) - 1px);
+  width: calc(var(--reach) - var(--trunk) - 8px);
+  border-top: var(--wire);
+}
+.map a {
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.map a:hover .map__label {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.map__branch {
+  display: block;
+  min-height: var(--tap);
+  padding: 7px 0;
+}
+.map__name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 30px;
+}
+.map__task {
+  display: block;
+  max-width: 44ch;
+  color: var(--mute);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.map__flag {
+  padding: 0 8px;
+  background: var(--blue);
+  color: var(--on-blue);
+  font-size: 0.8125rem;
+  line-height: 24px;
+}
+.map__leaf a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  padding: 4px 0;
+}
+.map__mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--blue);
+  background: var(--paper);
+  font: 600 0.875rem/1 var(--ui);
+}
+.map__mark--ko {
+  font: 700 1.05rem/1 var(--glyph);
+}
+.map__mark:empty {
+  width: 12px;
+  height: 12px;
+  margin: 0 9px;
+}
+.map__leaf-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.35;
+}
+.map__leaf-text .map__label {
+  font-weight: 500;
+}
+.map__does,
+.map__at {
+  font-size: 0.875rem;
+}
+.map__does {
+  color: var(--mute);
+}
+.map__at {
+  color: var(--blue);
+  font-weight: 600;
+}
+.map__leaf.is-last .map__mark {
+  background: var(--blue);
+  color: var(--on-blue);
+}
+
+/* Narrow screens: leaves stack under their branch on a trunk of their own. */
+@media (max-width: 1019px) {
+  .map__leaf {
+    padding-left: 24px;
+  }
+  .map__leaf::before {
+    left: 4px;
+    top: 0;
+    bottom: 0;
+    border-left: var(--wire);
+  }
+  .map__leaf:last-child::before {
+    bottom: 50%;
+  }
+  .map__leaf::after {
+    left: 4px;
+    top: calc(50% - 1px);
+    width: 20px;
+    border-top: var(--wire);
+  }
+}
+
+/* Wide screens: the branch's name runs out along a rail, and leaves hang from it. */
+@media (min-width: 1020px) {
+  .map__area {
+    --top: 22px;
+  }
+  .map__area.has-leaves {
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+  }
+  .has-leaves .map__task {
+    padding-right: 24px;
+  }
+  .has-leaves .map__name {
+    flex-wrap: nowrap;
+  }
+  .has-leaves .map__name::after {
+    content: '';
+    flex: 1;
+    border-top: var(--wire);
+  }
+  .map__leaves {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .map__leaf {
+    padding-top: 38px;
+  }
+  .map__leaf::before {
+    left: 0;
+    right: 0;
+    top: calc(var(--mid) - 1px);
+    border-top: var(--wire);
+  }
+  .map__leaf:last-child::before {
+    right: auto;
+    width: 16px;
+  }
+  .map__leaf::after {
+    left: 14px;
+    top: var(--mid);
+    height: 20px;
+    border-left: var(--wire);
+  }
+  .map__leaf a {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding-right: 12px;
+  }
+}
+
+.lessons {
+  scroll-margin-top: 12px;
+}
 .lessons h2 {
   margin-bottom: 8px;
 }
@@ -238,6 +487,9 @@
   border: 1.5px solid var(--grid);
   font: 600 0.875rem/1 var(--ui);
   font-variant-numeric: tabular-nums;
+}
+:root[lang='bn'] .steps__dot::before {
+  content: counter(step, bengali);
 }
 .steps__dot:hover,
 .steps__dot.is-done {
@@ -534,11 +786,6 @@
   display: flex;
   gap: 10px;
   margin-top: 8px;
-}
-.letter__practice {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
 }
 
 /* ---------- Words ---------- */
@@ -851,7 +1098,12 @@
 }
 .drill__item {
   display: inline-flex;
-  padding-left: 1.5px;
+  padding: 0 0 0 1.5px;
+  border: 0;
+  background: none;
+}
+.drill__item:hover .drill__cell {
+  border-color: var(--blue);
 }
 .drill__cell {
   display: grid;
@@ -900,7 +1152,7 @@
 .homework h2 {
   margin: 0;
 }
-.hw-write {
+.hw-letters {
   list-style: none;
   padding: 0;
   margin: 0;
@@ -909,20 +1161,22 @@
   gap: 8px;
 }
 @media (max-width: 420px) {
-  .hw-write {
+  .hw-letters {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
-.hw-write__cell {
+.hw-letters__cell {
   display: grid;
   justify-items: center;
   gap: 6px;
+  width: 100%;
   padding: 8px 0;
   border: 1.5px solid var(--grid);
-  text-decoration: none;
+  background: var(--paper);
   color: var(--ink);
+  cursor: pointer;
 }
-.hw-write__cell:hover {
+.hw-letters__cell:hover {
   border-color: var(--blue);
 }
 .hw-write--words {
@@ -937,25 +1191,39 @@ button.hw-write__cell:disabled {
   border-color: var(--green);
   cursor: default;
 }
-.hw-write__char {
+.hw-write__char,
+.hw-letters__char {
   font: 900 1.6rem/1 var(--glyph);
 }
-/* One small square per time written, filled in as the learner writes. */
-.hw-write__ticks {
+.hw-letters__cell.is-on {
+  border-color: var(--blue);
+  background: var(--blue-wash);
+  box-shadow: inset 0 0 0 1.5px var(--blue);
+}
+/* One small square per time said, filled in as the learner speaks. */
+.hw-letters__ticks {
   display: flex;
   gap: 2px;
 }
-.hw-write__ticks span {
+.hw-letters__ticks span {
   width: 8px;
   height: 8px;
   border: 1.5px solid var(--grid);
 }
-.hw-write__ticks span.is-done {
+.hw-letters__ticks span.is-done {
   background: var(--ink);
   border-color: var(--ink);
 }
+.hw-letters + .hw-say {
+  margin-top: 18px;
+}
 .hw-say p {
   font-size: 1.25rem;
+}
+.hw-say .hw-say__count {
+  margin: 12px 0;
+  color: var(--mute);
+  font-size: 0.9375rem;
 }
 
 /* ---------- Practice setup ---------- */
@@ -1097,8 +1365,10 @@ button.hw-write__cell:disabled {
 }
 .session__track {
   flex: 1;
+  min-width: 0;
   display: flex;
-  gap: 3px;
+  /* Missed letters come back, so a round can grow: more cells, thinner gaps. */
+  gap: clamp(1px, 90px / var(--n, 1), 3px);
 }
 .session__cell {
   flex: 1;
@@ -1129,6 +1399,7 @@ button.hw-write__cell:disabled {
   flex: 0.6;
 }
 .session__count {
+  white-space: nowrap;
   color: var(--mute);
   font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
@@ -1601,7 +1872,6 @@ button.hw-write__cell:disabled {
   }
   .letter,
   .build__grid,
-  .letter__practice,
   .placement {
     grid-template-columns: 1fr;
   }
@@ -1665,7 +1935,10 @@ button.hw-write__cell:disabled {
   height: 64px;
   padding: 0 8px;
   border: 1.5px solid var(--grid);
+  background: none;
   font: 900 2rem/1 var(--glyph);
+}
+.apart__glyph del {
   text-decoration: none;
 }
 /* The one place on a lesson page for the teacher's red pen. */
@@ -1839,4 +2112,457 @@ button.hw-write__cell:disabled {
 /* The legend for the letter picker sits right under it. */
 .letter-picker + .psq__legend {
   margin: -14px 0 24px;
+}
+
+/* ---------- Learn to read ---------- */
+
+/* A word, one block per practice square, joined like a line of the sheet. */
+.blocks {
+  display: flex;
+  padding-left: 2px;
+}
+.blocks__item {
+  width: min(var(--block, 150px), calc((100vw - 40px) / var(--n)));
+  margin-left: -2px;
+}
+.square--block {
+  width: 100%;
+}
+.blocks__svg {
+  width: 100%;
+  height: 100%;
+}
+.blocks__svg path {
+  stroke-width: 7;
+}
+.blocks__caption {
+  display: block;
+  margin-top: 6px;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.blocks__key {
+  margin: 10px 0 0;
+  color: var(--mute);
+  font-size: 0.9375rem;
+}
+
+.read__now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin: 24px 0 48px;
+}
+.read__count {
+  margin: 0;
+  color: var(--mute);
+}
+.read__level {
+  margin-bottom: 44px;
+}
+.read__level h2 {
+  margin-bottom: 4px;
+}
+.read__summary {
+  max-width: 60ch;
+  color: var(--mute);
+}
+.round-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+}
+.round-row {
+  display: grid;
+  grid-template-columns: 262px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px clamp(16px, 3vw, 28px);
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.round-row__word {
+  --block: 66px;
+}
+.round-row h3,
+.round-row p {
+  margin: 0;
+}
+.round-row__letters [lang='ko'] {
+  font: 700 1.15rem/1 var(--glyph);
+}
+.round-row__result {
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+/* One screen of a round. */
+.round {
+  padding-top: clamp(16px, 4vw, 40px);
+}
+.round__prose {
+  font-size: 1.125rem;
+  max-width: 58ch;
+}
+.round__sub {
+  font-size: 1.125rem;
+  margin-top: 28px;
+}
+.round__letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.round__letters li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+.round__letters .square--sm {
+  width: 84px;
+}
+.round__hint {
+  margin: 14px 0 0;
+  color: var(--mute);
+}
+.round__nav {
+  display: flex;
+  gap: 10px;
+  margin-top: 32px;
+}
+.round__ask {
+  font-size: clamp(1.5rem, 4.2vw, 2rem);
+}
+.round__answer {
+  margin-top: 28px;
+}
+.round__answer label {
+  font-weight: 600;
+}
+
+.new-letter {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 40px);
+  align-items: start;
+}
+.new-letter__sound {
+  font-size: 2.75rem;
+  margin: 0;
+}
+.new-letter__guide {
+  color: var(--mute);
+  font-size: 1.125rem;
+}
+.new-letter__hear {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.new-letter__hear strong {
+  font: 700 1.5rem/1 var(--glyph);
+}
+.new-letter__fonts {
+  margin: 0;
+  color: var(--mute);
+}
+.new-letter__fonts [lang='ko'] {
+  margin-left: 10px;
+  color: var(--ink);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.new-letter__serif {
+  font-family: var(--glyph);
+  font-weight: 700;
+}
+.new-letter__sans {
+  font-family: var(--ui);
+}
+
+/* How each block of the keyword is put together. */
+.build-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+  list-style: none;
+  margin: 20px 0 24px;
+  padding: 0;
+  font-size: 1.25rem;
+}
+.build-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.build-steps [lang='ko'] {
+  font-family: var(--glyph);
+  font-weight: 700;
+}
+.build-steps strong {
+  font-size: 1.6rem;
+}
+.build-steps .is-consonant {
+  color: var(--blue);
+}
+
+/* A hint: the sound of each letter, grouped by block. */
+.letter-hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin: 16px 0 0;
+}
+.letter-hint > span {
+  display: inline-flex;
+  gap: 12px;
+}
+.letter-hint [lang='ko'] {
+  font: 700 1.25rem/1 var(--glyph);
+}
+
+.session__cell.is-done {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.read-mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid;
+}
+.read-mark.is-right {
+  color: var(--green);
+}
+.read-mark.is-wrong {
+  color: var(--red);
+  border-style: dashed;
+}
+
+@media (max-width: 600px) {
+  .round-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .round-row__word {
+    --block: 56px;
+    grid-column: 1 / -1;
+  }
+  .new-letter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .new-letter .square--lg {
+    width: min(200px, 56vw);
+  }
+  .round__nav .btn--primary {
+    flex: 1;
+  }
+}
+
+/* ---------- Learn writing ---------- */
+
+.write__groups {
+  margin: 8px 0 14px;
+}
+.write__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px clamp(24px, 5vw, 64px);
+}
+.write__part {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  justify-items: start;
+}
+.write__part h2,
+.write__part p {
+  margin: 0;
+}
+.write__square {
+  width: 100%;
+  scroll-margin: 16px;
+}
+.write__part .write__note {
+  color: var(--mute);
+}
+.write__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.write__more {
+  margin: 28px 0 0;
+}
+@media (max-width: 760px) {
+  .write__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Roadmap ---------- */
+
+.roadmap__count {
+  margin-bottom: 0;
+  font-weight: 600;
+}
+.roadmap__known {
+  margin: 6px 0 32px;
+}
+.road {
+  list-style: none;
+  margin: 0 0 56px;
+  padding: 0;
+}
+.road__stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 0 clamp(16px, 3vw, 28px);
+  padding-bottom: 48px;
+}
+/* The road between two stages: solid where there are lessons, dotted where there aren't yet. */
+.road__stage:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 27px;
+  top: 56px;
+  bottom: 0;
+  border-left: 2px solid color-mix(in srgb, var(--blue) 62%, var(--paper));
+}
+.road__stage:nth-child(n + 4):not(:last-child)::before {
+  border-left-style: dotted;
+}
+.road__num {
+  align-self: start;
+}
+.road__stage--done .road__num {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.road__stage--done .road__num span {
+  background: var(--ink);
+  color: var(--paper);
+}
+.road__stage--done .square__guides {
+  display: none;
+}
+.road__stage--current .road__num {
+  border: 3px solid var(--blue);
+}
+.road__body {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  max-width: 68ch;
+}
+.road__body p,
+.road__body h2 {
+  margin: 0;
+}
+.road__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 56px;
+}
+.road__ko {
+  font-family: var(--glyph);
+  font-size: 1.125rem;
+  font-weight: 400;
+  color: var(--mute);
+}
+.road__status {
+  color: var(--mute);
+  font-size: 0.9375rem;
+}
+.road__status--done {
+  color: var(--ink);
+  font-weight: 600;
+}
+.road__status--current {
+  padding: 0 8px;
+  background: var(--blue);
+  color: var(--on-blue);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 24px;
+}
+.road__why,
+.road__count,
+.road__try {
+  color: var(--mute);
+}
+.road__count {
+  font-size: 0.875rem;
+}
+.road__blocks {
+  --block: min(56px, (100vw - 100px) / 5);
+}
+.road__said {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.road__said li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.road__said strong {
+  font: 700 1.2rem/1.2 var(--glyph);
+}
+.road__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.roadmap__always {
+  padding-top: 24px;
+  border-top: 2px solid var(--ink);
+  max-width: 72ch;
+}
+.roadmap__always ul {
+  margin: 0 0 1em;
+  padding-left: 1.2em;
+}
+.roadmap__always li {
+  margin-bottom: 8px;
+}
+@media (max-width: 600px) {
+  .road__stage {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 0 14px;
+    padding-bottom: 40px;
+  }
+  .road__num {
+    width: 44px;
+  }
+  .road__num span {
+    font-size: 1.25rem;
+  }
+  .road__stage:not(:last-child)::before {
+    left: 21px;
+    top: 44px;
+  }
+  .road__head {
+    min-height: 44px;
+  }
+  .road__links .btn {
+    min-height: var(--tap);
+  }
 }

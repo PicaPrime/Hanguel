@@ -4,15 +4,16 @@ import { useOutletContext, useSearchParams } from 'react-router';
 import { ChevronLeft, ChevronRight, ShuffleIcon } from '../components/Icons.jsx';
 import { SayPair } from '../components/SayButton.jsx';
 import SpeakCheck from '../components/SpeakCheck.jsx';
+import { num, t } from '../i18n/index.js';
 import { decompose, ROM_JUNG } from '../lib/hangul.js';
 import { useSpeech } from '../speech/SpeechContext.jsx';
 import { useProgress } from '../state/ProgressContext.jsx';
 
 const FILTERS = [
-  { id: 'all', label: 'All' },
-  { id: 'core', label: 'Core' },
-  { id: 'extra', label: 'Extra' },
-  { id: 'review', label: 'From earlier lessons' },
+  { id: 'all', label: t('All') },
+  { id: 'core', label: t('Core') },
+  { id: 'extra', label: t('Extra') },
+  { id: 'review', label: t('From earlier lessons') },
 ];
 
 export default function LessonWords() {
@@ -66,7 +67,7 @@ export default function LessonWords() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  if (!word) return <p>No words in this lesson yet.</p>;
+  if (!word) return <p>{t('No words in this lesson yet.')}</p>;
 
   const grade = (knew) => {
     if (!graded.has(word.id)) record(word.id, knew, { soft: true });
@@ -77,7 +78,7 @@ export default function LessonWords() {
   return (
     <div className="words">
       {hasCore && (
-        <div className="segmented" role="group" aria-label="Which words to show">
+        <div className="segmented" role="group" aria-label={t('Which words to show')}>
           {filters.map((f) => (
             <button
               key={f.id}
@@ -99,16 +100,18 @@ export default function LessonWords() {
           onClick={flip}
           aria-expanded={open}
           aria-label={
-            open ? `${word.hangul}, card open. Tap to close.` : `${word.hangul}. Try to read it, then tap to check.`
+            open
+              ? t('{hangul}, card open. Tap to close.', { hangul: word.hangul })
+              : t('{hangul}. Try to read it, then tap to check.', { hangul: word.hangul })
           }
         >
           <span className="flash__count">
-            {pos + 1} / {order.length}
+            {num(pos + 1)} / {num(order.length)}
           </span>
           <span className="flash__word" lang="ko">
             {word.hangul}
           </span>
-          {!open && <span className="flash__hint">Read it, then tap to check</span>}
+          {!open && <span className="flash__hint">{t('Read it, then tap to check')}</span>}
           {open && (
             <span className="flash__back">
               <span className="flash__rom">{word.roman}</span>
@@ -130,17 +133,17 @@ export default function LessonWords() {
         </button>
         <div className="flash__tools">
           <SayPair text={word.hangul} />
-          {word.source === 'extra' && hasCore && <span className="tag">Extra word</span>}
-          {word.source === 'review' && <span className="tag">From Lesson {word.lessonId}</span>}
+          {word.source === 'extra' && hasCore && <span className="tag">{t('Extra word')}</span>}
+          {word.source === 'review' && <span className="tag">{t('From Lesson {id}', { id: word.lessonId })}</span>}
         </div>
         {open && (
-          <div className="flash__grade" role="group" aria-label="Did you read it right?">
-            <p className="flash__grade-q">Did you read it right?</p>
+          <div className="flash__grade" role="group" aria-label={t('Did you read it right?')}>
+            <p className="flash__grade-q">{t('Did you read it right?')}</p>
             <button type="button" className="btn btn--quiet" onClick={() => grade(false)}>
-              Not yet
+              {t('Not yet')}
             </button>
             <button type="button" className="btn btn--primary" onClick={() => grade(true)}>
-              I knew it
+              {t('I knew it')}
             </button>
           </div>
         )}
@@ -148,13 +151,13 @@ export default function LessonWords() {
 
       <div className="words__nav">
         <button type="button" className="btn btn--quiet" onClick={() => go(-1)}>
-          <ChevronLeft /> Previous
+          <ChevronLeft /> {t('Previous')}
         </button>
         <button
           type="button"
           className="icon-btn"
-          aria-label="Shuffle the cards"
-          title="Shuffle"
+          aria-label={t('Shuffle the cards')}
+          title={t('Shuffle')}
           onClick={() => {
             setOrder((o) => [...o].sort(() => Math.random() - 0.5));
             setPos(0);
@@ -165,12 +168,12 @@ export default function LessonWords() {
         </button>
         {/* While the card asks for a grade, that is the main action; Next steps back. */}
         <button type="button" className={`btn ${open ? 'btn--quiet' : 'btn--primary'}`} onClick={() => go(1)}>
-          Next <ChevronRight />
+          {t('Next')} <ChevronRight />
         </button>
       </div>
 
       <section className="panel" aria-labelledby="word-say">
-        <h2 id="word-say">Say it</h2>
+        <h2 id="word-say">{t('Say it')}</h2>
         <SpeakCheck
           key={word.id}
           item={word}
@@ -180,8 +183,8 @@ export default function LessonWords() {
       </section>
 
       <section aria-labelledby="all-words" className="word-grid-wrap">
-        <h2 id="all-words">All words</h2>
-        <p className="hint">A meaning shows here once you’ve opened that card.</p>
+        <h2 id="all-words">{t('All words')}</h2>
+        <p className="hint">{t('A meaning shows here once you’ve opened that card.')}</p>
         <div className="word-grid">
           {order.map((wi, i) => {
             const w = words[wi];

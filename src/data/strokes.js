@@ -1,7 +1,9 @@
 // Stroke paths in a 100×100 box, listed in writing order
 // (top to bottom, left to right, the standard order).
 
-const SINGLE = {
+import { fit } from '../lib/paths.js';
+
+export const STROKES = {
   ㅇ: ['M50 22 A28 28 0 1 0 50.01 22'], // one stroke, anticlockwise from the top
   ㅏ: ['M48 10 V90', 'M48 48 H74'],
   ㅑ: ['M48 10 V90', 'M48 36 H74', 'M48 62 H74'],
@@ -42,29 +44,10 @@ const SINGLE = {
   ㅎ: ['M40 10 H60', 'M22 28 H78', 'M50 42 A21 21 0 1 0 50.01 42'],
 };
 
-/** Squeeze a straight-line path (M, H, V, L) sideways: x becomes x·scale + shift. */
-function squeeze(d, scale, shift) {
-  const fit = (x) => Number((Number(x) * scale + shift).toFixed(2));
-  return d
-    .replace(/([ML])\s*([\d.]+)\s+([\d.]+)/g, (_, cmd, x, y) => `${cmd}${fit(x)} ${y}`)
-    .replace(/H\s*([\d.]+)/g, (_, x) => `H${fit(x)}`);
+// Double consonants are the same letter written twice, side by side.
+for (const [double, single] of Object.entries({ ㄲ: 'ㄱ', ㄸ: 'ㄷ', ㅃ: 'ㅂ', ㅆ: 'ㅅ', ㅉ: 'ㅈ' })) {
+  STROKES[double] = [8, 60].flatMap((x) => fit(STROKES[single], { x, y: 22, w: 32, h: 58 }));
 }
-
-/** Double consonants (Lesson 4): the basic letter twice, narrower, left one first. */
-const twin = (char) => [
-  ...SINGLE[char].map((d) => squeeze(d, 0.64, -6)),
-  ...SINGLE[char].map((d) => squeeze(d, 0.64, 42)),
-];
-
-export const STROKES = {
-  ...SINGLE,
-  ㄲ: twin('ㄱ'),
-  ㄸ: twin('ㄷ'),
-  ㅃ: twin('ㅂ'),
-  ㅆ: twin('ㅅ'),
-  ㅉ: twin('ㅈ'),
-};
-
 /** Where each stroke starts, for the small order numbers. */
 export function strokeStart(d) {
   const m = d.match(/M\s*([\d.]+)\s+([\d.]+)/);

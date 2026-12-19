@@ -1,11 +1,12 @@
 // Short, one-idea-per-page walk through each lesson's ideas.
 import { useState } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router';
-import PracticeSquare from '../components/PracticeSquare.jsx';
-import { Say, SayButton, useSilent } from '../components/SayButton.jsx';
-import StrokeOrder, { strokeCount } from '../components/StrokeOrder.jsx';
+import LetterShape from '../components/LetterShape.jsx';
+import { Say, SayBlock, SayButton, SaySquare, useSayPick, useSilent } from '../components/SayButton.jsx';
 import { BASIC_CONSONANTS, BASIC_VOWELS, CHART_VOWELS, DOUBLE_CONSONANTS } from '../data/lessons.js';
+import { num, t, tx } from '../i18n/index.js';
 import { CHO, compose, decompose, romanize, withIeung } from '../lib/hangul.js';
+import { strokeCount } from '../lib/shape.js';
 
 export default function LessonLearn() {
   const { lesson } = useOutletContext();
@@ -17,7 +18,7 @@ export default function LessonLearn() {
 
   return (
     <div className="learn">
-      <ol className="steps" aria-label="Steps">
+      <ol className="steps" aria-label={t('Steps')}>
         {steps.map((s, i) => (
           <li key={s.title}>
             <button
@@ -26,7 +27,7 @@ export default function LessonLearn() {
               onClick={() => go(i)}
               aria-current={i === index ? 'step' : undefined}
             >
-              <span className="sr-only">Step {i + 1}: </span>
+              <span className="sr-only">{t('Step {n}:', { n: i + 1 })} </span>
               <span className="steps__label">{s.short}</span>
             </button>
           </li>
@@ -40,18 +41,16 @@ export default function LessonLearn() {
 
       <div className="learn__nav">
         <button type="button" className="btn btn--quiet" onClick={() => go(index - 1)} disabled={index === 0}>
-          Back
+          {t('Back')}
         </button>
-        <span className="learn__count">
-          {index + 1} of {steps.length}
-        </span>
+        <span className="learn__count">{t('{n} of {total}', { n: index + 1, total: steps.length })}</span>
         {index < steps.length - 1 ? (
           <button type="button" className="btn btn--primary" onClick={() => go(index + 1)}>
-            Next
+            {t('Next')}
           </button>
         ) : (
           <Link to="../letters" className="btn btn--primary">
-            Go to the letters
+            {t('Go to the letters')}
           </Link>
         )}
       </div>
@@ -67,21 +66,25 @@ function Intro() {
     <div className="prose">
       <p className="hint">
         {silent
-          ? 'Tap any blue Korean word on these pages to see how it sounds in English letters.'
-          : 'Tap any blue Korean word on these pages to hear it.'}
+          ? t('Tap any blue Korean word on these pages to see how it sounds in English letters.')
+          : t('Tap any blue Korean word on these pages to hear it.')}
       </p>
       <p>
-        The Korean alphabet is called <Say text="한글">한글</Say> (Hangeul). King Sejong the Great (
-        <Say text="세종대왕">세종대왕</Say>) and a group of scholars created it in 1443–1444, during the Joseon Dynasty,
-        so that ordinary people could learn to read and write.
+        {tx(
+          'The Korean alphabet is called {say} (Hangeul). King Sejong the Great ({king}) and a group of scholars created it in 1443–1444, during the Joseon Dynasty, so that ordinary people could learn to read and write.',
+          { say: <Say text="한글">한글</Say>, king: <Say text="세종대왕">세종대왕</Say> },
+        )}
       </p>
       <p>
-        Its first name was <Say text="훈민정음">훈민정음</Say> (Hunminjeongeum): “the proper sounds for the instruction
-        of the people”.
+        {tx('Its first name was {say} (Hunminjeongeum): “the proper sounds for the instruction of the people”.', {
+          say: <Say text="훈민정음">훈민정음</Say>,
+        })}
       </p>
       <p>
-        Hangeul is phonetic: words are written the way they sound. It is also nicknamed <Say text="아침글">아침글</Say>{' '}
-        (Achimgeul), “morning letters”, because a keen learner can pick up the basics in a single morning.
+        {tx(
+          'Hangeul is phonetic: words are written the way they sound. It is also nicknamed {say} (Achimgeul), “morning letters”, because a keen learner can pick up the basics in a single morning.',
+          { say: <Say text="아침글">아침글</Say> },
+        )}
       </p>
     </div>
   );
@@ -91,37 +94,40 @@ const CJI = [
   {
     sign: '·',
     ko: '천',
-    name: 'Cheon',
-    meaning: 'sky, heaven',
-    role: 'Written today as a short stroke, as in ㅏ and ㅗ',
+    name: t('Cheon'),
+    meaning: t('sky, heaven'),
+    role: t('Written today as a short stroke, as in ㅏ and ㅗ'),
   },
-  { sign: 'ㅡ', ko: '지', name: 'Ji', meaning: 'land, earth', role: 'The base of the horizontal vowels' },
-  { sign: 'ㅣ', ko: '인', name: 'In', meaning: 'human being', role: 'The base of the vertical vowels' },
+  { sign: 'ㅡ', ko: '지', name: t('Ji'), meaning: t('land, earth'), role: t('The base of the horizontal vowels') },
+  { sign: 'ㅣ', ko: '인', name: t('In'), meaning: t('human being'), role: t('The base of the vertical vowels') },
 ];
 
 const BUILDS = [
-  { vowel: 'ㅏ', parts: 'ㅣ + ·', how: 'a person with the sky on the right' },
-  { vowel: 'ㅓ', parts: '· + ㅣ', how: 'the sky on the left' },
-  { vowel: 'ㅗ', parts: '· + ㅡ', how: 'the sky above the earth' },
-  { vowel: 'ㅜ', parts: 'ㅡ + ·', how: 'the sky below the earth' },
+  { vowel: 'ㅏ', parts: 'ㅣ + ·', how: t('a person with the sky on the right') },
+  { vowel: 'ㅓ', parts: '· + ㅣ', how: t('the sky on the left') },
+  { vowel: 'ㅗ', parts: '· + ㅡ', how: t('the sky above the earth') },
+  { vowel: 'ㅜ', parts: 'ㅡ + ·', how: t('the sky below the earth') },
 ];
 
 function CheonJiIn() {
   const [pick, setPick] = useState(0);
+  const say = useSayPick();
   const b = BUILDS[pick];
   return (
     <div className="prose">
       <p>
-        Every vowel is built from three strokes that stand for the three elements of the universe in traditional Korean
-        philosophy, <Say text="천지인">천지인</Say> (Cheon-Ji-In).
+        {tx(
+          'Every vowel is built from three strokes that stand for the three elements of the universe in traditional Korean philosophy, {say} (Cheon-Ji-In).',
+          { say: <Say text="천지인">천지인</Say> },
+        )}
       </p>
       <table className="table table--stack">
         <thead>
           <tr>
-            <th scope="col">Stroke</th>
-            <th scope="col">Name</th>
-            <th scope="col">Stands for</th>
-            <th scope="col">Role in vowels</th>
+            <th scope="col">{t('Stroke')}</th>
+            <th scope="col">{t('Name')}</th>
+            <th scope="col">{t('Stands for')}</th>
+            <th scope="col">{t('Role in vowels')}</th>
           </tr>
         </thead>
         <tbody>
@@ -130,23 +136,26 @@ function CheonJiIn() {
               <td className="table__glyph" lang="ko">
                 {r.sign}
               </td>
-              <td data-label="Name">
+              <td data-label={t('Name')}>
                 <span lang="ko">{r.ko}</span> ({r.name})
               </td>
-              <td data-label="Stands for">{r.meaning}</td>
-              <td data-label="Role in vowels">{r.role}</td>
+              <td data-label={t('Stands for')}>{r.meaning}</td>
+              <td data-label={t('Role in vowels')}>{r.role}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p>Pick a vowel to see how it is put together:</p>
-      <div className="chips" role="group" aria-label="Vowels">
+      <p>{t('Pick a vowel to see how it is put together:')}</p>
+      <div className="chips" role="group" aria-label={t('Vowels')}>
         {BUILDS.map((x, i) => (
           <button
             key={x.vowel}
             type="button"
             className={`chip chip--glyph${i === pick ? ' is-on' : ''}`}
-            onClick={() => setPick(i)}
+            onClick={() => {
+              setPick(i);
+              say(withIeung(x.vowel));
+            }}
             aria-pressed={i === pick}
             lang="ko"
           >
@@ -155,12 +164,12 @@ function CheonJiIn() {
         ))}
       </div>
       <div className="build-explain">
-        <PracticeSquare size="md">
-          <StrokeOrder letter={b.vowel} />
-        </PracticeSquare>
+        <SaySquare text={withIeung(b.vowel)} size="md">
+          <LetterShape letter={b.vowel} />
+        </SaySquare>
         <p>
           <span>
-            <strong lang="ko">{b.vowel}</strong> = <span lang="ko">{b.parts}</span>: {b.how}.
+            <strong lang="ko">{b.vowel}</strong> = <span lang="ko">{b.parts}</span>: {t('{text}.', { text: b.how })}
           </span>
           <SayButton text={withIeung(b.vowel)} size="sm" />
         </p>
@@ -171,16 +180,18 @@ function CheonJiIn() {
 
 function FortyLetters() {
   const groups = [
-    { label: 'Basic vowels', count: 10, tone: 'ink', lesson: 'Lesson 1' },
-    { label: 'Compound vowels', count: 11, tone: 'blue', lesson: 'Lesson 2' },
-    { label: 'Basic consonants', count: 14, tone: 'grid', lesson: 'Lesson 3' },
-    { label: 'Double consonants', count: 5, tone: 'grid', lesson: 'Lesson 4' },
+    { label: t('Basic vowels'), count: 10, tone: 'ink', lesson: t('Lesson 1') },
+    { label: t('Compound vowels'), count: 11, tone: 'blue', lesson: t('Lesson 2') },
+    { label: t('Basic consonants'), count: 14, tone: 'grid', lesson: t('Lesson 3') },
+    { label: t('Double consonants'), count: 5, tone: 'grid', lesson: t('Lesson 4') },
   ];
   return (
     <div className="prose">
       <p>
-        Hangeul has <strong>40 letters</strong>: 21 vowels and 19 consonants. Every letter is written from left to right
-        and from top to bottom, and a complete syllable block always has a consonant and a vowel together.
+        {tx(
+          'Hangeul has <strong>40 letters</strong>: 21 vowels and 19 consonants. Every letter is written from left to right and from top to bottom, and a complete syllable block always has a consonant and a vowel together.',
+          { strong: <strong /> },
+        )}
       </p>
       <div className="forty" role="list">
         {groups.map((g) => (
@@ -191,7 +202,7 @@ function FortyLetters() {
               ))}
             </div>
             <p>
-              <strong>{g.count}</strong> {g.label.toLowerCase()}
+              <strong>{num(g.count)}</strong> {g.label.toLowerCase()}
               {g.lesson && <span className="forty__tag"> ({g.lesson})</span>}
             </p>
           </div>
@@ -208,20 +219,24 @@ function Rules() {
     <div className="prose">
       <ol className="rules">
         <li>
-          <strong>Stroke order.</strong> Write every stroke from top to bottom and from left to right.
+          {tx(
+            '<strong>Stroke order.</strong> Write every stroke from top to bottom and from left to right. You can watch each letter being written in <link>Learn writing</link>.',
+            { strong: <strong />, link: <Link to="/write" /> },
+          )}
         </li>
         <li>
-          <strong>The silent ㅇ.</strong> A vowel can’t stand alone as a syllable. When a syllable starts with a vowel
-          sound, write the consonant <span lang="ko">ㅇ</span> (ieung) first. At the start of a syllable, ㅇ makes no
-          sound.
+          {tx(
+            '<strong>The silent ㅇ.</strong> A vowel can’t stand alone as a syllable. When a syllable starts with a vowel sound, write the consonant {ieung} (ieung) first. At the start of a syllable, ㅇ makes no sound.',
+            { strong: <strong />, ieung: <span lang="ko">ㅇ</span> },
+          )}
         </li>
       </ol>
       <div className="placement">
         <div>
-          <h3>Vertical vowels: ㅇ on the left</h3>
-          <PracticeSquare size="md">
-            <StrokeOrder letter="ㅏ" withIeung />
-          </PracticeSquare>
+          <h3>{t('Vertical vowels: ㅇ on the left')}</h3>
+          <SaySquare text={withIeung('ㅏ')} size="md">
+            <LetterShape letter="ㅏ" withIeung />
+          </SaySquare>
           <p className="syllables" lang="ko">
             {vertical.map((v) => (
               <Say key={v} text={withIeung(v)} />
@@ -229,10 +244,10 @@ function Rules() {
           </p>
         </div>
         <div>
-          <h3>Horizontal vowels: ㅇ on top</h3>
-          <PracticeSquare size="md">
-            <StrokeOrder letter="ㅗ" withIeung />
-          </PracticeSquare>
+          <h3>{t('Horizontal vowels: ㅇ on top')}</h3>
+          <SaySquare text={withIeung('ㅗ')} size="md">
+            <LetterShape letter="ㅗ" withIeung />
+          </SaySquare>
           <p className="syllables" lang="ko">
             {horizontal.map((v) => (
               <Say key={v} text={withIeung(v)} />
@@ -248,34 +263,36 @@ function Goals({ lesson }) {
   const isCons = lesson.letterKind === 'consonant';
   return (
     <div className="prose">
-      <p>By the end of this lesson you should be able to:</p>
+      <p>{t('By the end of this lesson you should be able to:')}</p>
       <ul className="goals">
         {lesson.goals.map((g) => (
           <li key={g}>{g}</li>
         ))}
       </ul>
-      <p>The sections follow the tabs above, left to right:</p>
+      <p>{t('The sections follow the tabs above, left to right:')}</p>
       <ul className="next-links">
         <li>
-          <Link to="../letters">Letters</Link>:{' '}
+          <Link to="../letters">{t('Letters')}</Link>:{' '}
           {isCons
-            ? 'hear each consonant and its name, see where it’s made, trace it and say it.'
-            : 'hear, see the mouth shape, trace and say each vowel.'}
+            ? t('hear each consonant and its name, see where it’s made and say it.')
+            : t('hear, see the mouth shape and say each vowel.')}
         </li>
+        <li>{tx('<link>Words</link>: flip cards for the reading words.', { link: <Link to="../words" /> })}</li>
         <li>
-          <Link to="../words">Words</Link>: flip cards for the reading words.
-        </li>
-        <li>
-          <Link to="../build">Build a syllable</Link>:{' '}
+          <Link to="../build">{t('Build a syllable')}</Link>:{' '}
           {isCons
-            ? 'put a consonant and a vowel together, and fill in the worksheet. Optional.'
-            : 'put ㅇ and a vowel together. Optional.'}
+            ? t('put a consonant and a vowel together, and fill in the worksheet. Optional.')
+            : t('put ㅇ and a vowel together. Optional.')}
         </li>
         <li>
-          <Link to="../drills">Drills &amp; homework</Link>: reading drills and homework. Optional.
+          {tx('<link>Drills & homework</link>: reading drills and homework. Optional.', {
+            link: <Link to="../drills" />,
+          })}
         </li>
         <li>
-          <Link to="../practice">Practise</Link>: a short checked session with text and voice.
+          {tx('<link>Practise</link>: a short checked session with text and voice.', {
+            link: <Link to="../practice" />,
+          })}
         </li>
       </ul>
     </div>
@@ -283,11 +300,11 @@ function Goals({ lesson }) {
 }
 
 const lessonOneSteps = [
-  { short: 'Hangeul', title: 'What Hangeul is', Body: Intro },
-  { short: '천지인', title: 'Three strokes behind every vowel', Body: CheonJiIn },
-  { short: '40 letters', title: 'Forty letters in all', Body: FortyLetters },
-  { short: 'Rules', title: 'Two rules for writing syllables', Body: Rules },
-  { short: 'Goals', title: 'What you’ll be able to do', Body: Goals },
+  { short: t('Hangeul'), title: t('What Hangeul is'), Body: Intro },
+  { short: '천지인', title: t('Three strokes behind every vowel'), Body: CheonJiIn },
+  { short: t('40 letters'), title: t('Forty letters in all'), Body: FortyLetters },
+  { short: t('Rules'), title: t('Two rules for writing syllables'), Body: Rules },
+  { short: t('Goals'), title: t('What you’ll be able to do'), Body: Goals },
 ];
 
 /* ---------- Lesson 2 ---------- */
@@ -296,16 +313,18 @@ function Combine({ lesson }) {
   return (
     <div className="prose">
       <p>
-        Joining two basic vowels gives the <strong>11 compound vowels</strong> (<Say text="이중모음">이중모음</Say>).
-        Read the formula, then tap the syllable to hear it.
+        {tx(
+          'Joining two basic vowels gives the <strong>11 compound vowels</strong> ({say}). Read the formula, then tap the syllable to hear it.',
+          { strong: <strong />, say: <Say text="이중모음">이중모음</Say> },
+        )}
       </p>
       <table className="table table--stack">
         <thead>
           <tr>
-            <th scope="col">Vowel</th>
-            <th scope="col">Made from</th>
-            <th scope="col">Sound</th>
-            <th scope="col">With ㅇ</th>
+            <th scope="col">{t('Vowel')}</th>
+            <th scope="col">{t('Made from')}</th>
+            <th scope="col">{t('Sound')}</th>
+            <th scope="col">{t('With ㅇ')}</th>
           </tr>
         </thead>
         <tbody>
@@ -314,13 +333,13 @@ function Combine({ lesson }) {
               <td className="table__glyph" lang="ko">
                 {v.char}
               </td>
-              <td lang="ko" data-label="Made from">
+              <td lang="ko" data-label={t('Made from')}>
                 {v.parts.join(' + ')}
               </td>
-              <td data-label="Sound">
+              <td data-label={t('Sound')}>
                 [{v.roman}] {v.guide}
               </td>
-              <td data-label="With ㅇ">
+              <td data-label={t('With ㅇ')}>
                 <Say text={withIeung(v.char)} />
               </td>
             </tr>
@@ -335,15 +354,17 @@ function Placement() {
   return (
     <div className="prose">
       <p>
-        ㅐ ㅔ ㅒ ㅖ are vertical, so ㅇ goes on the left, as before. When a compound vowel has both a horizontal and a
-        vertical stroke, put ㅇ <strong>directly above the horizontal stroke</strong>.
+        {tx(
+          'ㅐ ㅔ ㅒ ㅖ are vertical, so ㅇ goes on the left, as before. When a compound vowel has both a horizontal and a vertical stroke, put ㅇ <strong>directly above the horizontal stroke</strong>.',
+          { strong: <strong /> },
+        )}
       </p>
       <div className="placement">
         <div>
-          <h3>Vertical: ㅇ on the left</h3>
-          <PracticeSquare size="md">
-            <StrokeOrder letter="ㅐ" withIeung />
-          </PracticeSquare>
+          <h3>{t('Vertical: ㅇ on the left')}</h3>
+          <SaySquare text={withIeung('ㅐ')} size="md">
+            <LetterShape letter="ㅐ" withIeung />
+          </SaySquare>
           <p className="syllables" lang="ko">
             {['ㅐ', 'ㅔ', 'ㅒ', 'ㅖ'].map((v) => (
               <Say key={v} text={withIeung(v)} />
@@ -351,10 +372,10 @@ function Placement() {
           </p>
         </div>
         <div>
-          <h3>Mixed: ㅇ above the horizontal stroke</h3>
-          <PracticeSquare size="md">
-            <StrokeOrder letter="ㅘ" withIeung />
-          </PracticeSquare>
+          <h3>{t('Mixed: ㅇ above the horizontal stroke')}</h3>
+          <SaySquare text={withIeung('ㅘ')} size="md">
+            <LetterShape letter="ㅘ" withIeung />
+          </SaySquare>
           <p className="syllables" lang="ko">
             {['ㅘ', 'ㅙ', 'ㅚ', 'ㅝ', 'ㅞ', 'ㅟ', 'ㅢ'].map((v) => (
               <Say key={v} text={withIeung(v)} />
@@ -368,42 +389,44 @@ function Placement() {
 
 function Caution() {
   const pairs = [
-    { right: 'ㅘ', order: 'ㅗ, then ㅏ' },
-    { right: 'ㅝ', order: 'ㅜ, then ㅓ' },
-    { right: 'ㅟ', order: 'ㅜ, then ㅣ' },
-    { right: 'ㅢ', order: 'ㅡ, then ㅣ' },
+    { right: 'ㅘ', order: t('ㅗ, then ㅏ') },
+    { right: 'ㅝ', order: t('ㅜ, then ㅓ') },
+    { right: 'ㅟ', order: t('ㅜ, then ㅣ') },
+    { right: 'ㅢ', order: t('ㅡ, then ㅣ') },
   ];
   return (
     <div className="prose">
       <p>
-        Always write the horizontal part first and the vertical part second, joined into one shape. Writing the parts
-        the other way round, or apart, makes a different (or no) letter. Tap a square to watch it being written.
+        {tx(
+          'Always write the horizontal part first and the vertical part second, joined into one shape. Writing the parts the other way round, or apart, makes a different (or no) letter. You can watch them being written in <link>Learn writing</link>.',
+          { link: <Link to="/write?v=ㅘ" /> },
+        )}
       </p>
       <div className="caution">
         {pairs.map((p) => (
           <figure key={p.right} className="caution__item">
-            <PracticeSquare size="sm">
-              <StrokeOrder letter={p.right} autoPlay={false} />
-            </PracticeSquare>
+            <SaySquare text={withIeung(p.right)} size="sm">
+              <LetterShape letter={p.right} />
+            </SaySquare>
             <figcaption lang="ko">
               <strong>{p.right}</strong> = {p.order}
             </figcaption>
           </figure>
         ))}
       </div>
-      <h3>Joined, or written apart</h3>
+      <h3>{t('Joined, or written apart')}</h3>
       <div className="apart">
         <p className="apart__item">
-          <span className="apart__glyph" lang="ko">
+          <SayBlock text="와" className="apart__glyph" lang="ko">
             와
-          </span>
-          <span>One block, read [wa].</span>
+          </SayBlock>
+          <span>{t('One block, read [wa].')}</span>
         </p>
         <p className="apart__item is-wrong">
-          <del className="apart__glyph" lang="ko">
-            오아
-          </del>
-          <span>Written apart, it becomes two blocks, read [o-a].</span>
+          <SayBlock text="오아" className="apart__glyph" lang="ko">
+            <del>오아</del>
+          </SayBlock>
+          <span>{t('Written apart, it becomes two blocks, read [o-a].')}</span>
         </p>
       </div>
     </div>
@@ -411,10 +434,10 @@ function Caution() {
 }
 
 const lessonTwoSteps = [
-  { short: 'Combine', title: 'Two vowels make one', Body: Combine },
-  { short: 'Where ㅇ goes', title: 'Where the silent ㅇ goes', Body: Placement },
-  { short: 'Order', title: 'Write the parts in order', Body: Caution },
-  { short: 'Goals', title: 'What you’ll be able to do', Body: Goals },
+  { short: t('Combine'), title: t('Two vowels make one'), Body: Combine },
+  { short: t('Where ㅇ goes'), title: t('Where the silent ㅇ goes'), Body: Placement },
+  { short: t('Order'), title: t('Write the parts in order'), Body: Caution },
+  { short: t('Goals'), title: t('What you’ll be able to do'), Body: Goals },
 ];
 
 /* ---------- Lesson 3 ---------- */
@@ -423,8 +446,9 @@ function WarmUp() {
   return (
     <div className="prose">
       <p>
-        Before the consonants, read the ten basic vowels from Lesson 1 aloud with the silent ㅇ. Check how wide your
-        mouth opens and when your lips round.
+        {t(
+          'Before the consonants, read the ten basic vowels from Lesson 1 aloud with the silent ㅇ. Check how wide your mouth opens and when your lips round.',
+        )}
       </p>
       <p className="syllables" lang="ko">
         {BASIC_VOWELS.map((v) => (
@@ -432,8 +456,9 @@ function WarmUp() {
         ))}
       </p>
       <p>
-        Today the silent ㅇ steps aside: a real consonant takes its place at the start of the block, and the vowel
-        stays exactly where it was.
+        {t(
+          'Today the silent ㅇ steps aside: a real consonant takes its place at the start of the block, and the vowel stays exactly where it was.',
+        )}
       </p>
     </div>
   );
@@ -441,29 +466,34 @@ function WarmUp() {
 
 // King Sejong's five root shapes, and the letters made from each by adding strokes.
 const ROOTS = [
-  { root: 'ㄱ', where: 'the back of the tongue touching the soft palate', family: ['ㄱ', 'ㅋ'] },
-  { root: 'ㄴ', where: 'the tongue tip touching the gum ridge', family: ['ㄴ', 'ㄷ', 'ㅌ', 'ㄹ'] },
-  { root: 'ㅁ', where: 'closed lips', family: ['ㅁ', 'ㅂ', 'ㅍ'] },
-  { root: 'ㅅ', where: 'a tooth, with air flowing past it', family: ['ㅅ', 'ㅈ', 'ㅊ'] },
-  { root: 'ㅇ', where: 'an open throat', family: ['ㅇ', 'ㅎ'] },
+  { root: 'ㄱ', where: t('the back of the tongue touching the soft palate'), family: ['ㄱ', 'ㅋ'] },
+  { root: 'ㄴ', where: t('the tongue tip touching the gum ridge'), family: ['ㄴ', 'ㄷ', 'ㅌ', 'ㄹ'] },
+  { root: 'ㅁ', where: t('closed lips'), family: ['ㅁ', 'ㅂ', 'ㅍ'] },
+  { root: 'ㅅ', where: t('a tooth, with air flowing past it'), family: ['ㅅ', 'ㅈ', 'ㅊ'] },
+  { root: 'ㅇ', where: t('an open throat'), family: ['ㅇ', 'ㅎ'] },
 ];
 
 function RootShapes() {
   const [pick, setPick] = useState(0);
+  const say = useSayPick();
   const r = ROOTS[pick];
   return (
     <div className="prose">
       <p>
-        King Sejong designed five root consonants to picture the shape of the tongue, lips, teeth or throat as you say
-        them. Adding strokes to a root gives a stronger or breathier sound made in the same place.
+        {t(
+          'King Sejong designed five root consonants to picture the shape of the tongue, lips, teeth or throat as you say them. Adding strokes to a root gives a stronger or breathier sound made in the same place.',
+        )}
       </p>
-      <div className="chips" role="group" aria-label="Root consonants">
+      <div className="chips" role="group" aria-label={t('Root consonants')}>
         {ROOTS.map((x, i) => (
           <button
             key={x.root}
             type="button"
             className={`chip chip--glyph${i === pick ? ' is-on' : ''}`}
-            onClick={() => setPick(i)}
+            onClick={() => {
+              setPick(i);
+              say(compose(x.root, 'ㅏ'));
+            }}
             aria-pressed={i === pick}
             lang="ko"
           >
@@ -472,21 +502,21 @@ function RootShapes() {
         ))}
       </div>
       <p>
-        <strong lang="ko">{r.root}</strong> pictures {r.where}. Its family:
+        {tx('{letter} pictures {where}. Its family:', { letter: <strong lang="ko">{r.root}</strong>, where: r.where })}
       </p>
       <div className="caution">
         {r.family.map((c) => (
           <figure key={c} className="caution__item">
-            <PracticeSquare size="sm">
-              <StrokeOrder letter={c} />
-            </PracticeSquare>
+            <SaySquare text={compose(c, 'ㅏ')} size="sm">
+              <LetterShape letter={c} />
+            </SaySquare>
             <figcaption lang="ko">
               <Say text={compose(c, 'ㅏ')}>{c}</Say>
             </figcaption>
           </figure>
         ))}
       </div>
-      {r.root === 'ㄴ' && <p className="hint">ㄹ is also a tongue-tip sound, but it has its own shape.</p>}
+      {r.root === 'ㄴ' && <p className="hint">{t('ㄹ is also a tongue-tip sound, but it has its own shape.')}</p>}
     </div>
   );
 }
@@ -502,23 +532,25 @@ function PuffOfAir() {
   return (
     <div className="prose">
       <p>
-        Four consonants have a partner with one more stroke. The tongue and lips do the same thing; the partner adds a
-        strong puff of air (it is <em>aspirated</em>).
+        {tx(
+          'Four consonants have a partner with one more stroke. The tongue and lips do the same thing; the partner adds a strong puff of air (it is <em>aspirated</em>).',
+          { em: <em /> },
+        )}
       </p>
       <table className="table table--stack">
         <thead>
           <tr>
-            <th scope="col">Plain, soft</th>
-            <th scope="col">With a puff of air</th>
+            <th scope="col">{t('Plain, soft')}</th>
+            <th scope="col">{t('With a puff of air')}</th>
           </tr>
         </thead>
         <tbody>
           {PAIRS.map(([plain, puff]) => (
             <tr key={plain}>
-              <td data-label="Plain, soft" lang="ko">
+              <td data-label={t('Plain, soft')} lang="ko">
                 <span className="table__glyph">{plain}</span> <Say text={compose(plain, 'ㅏ')} />
               </td>
-              <td data-label="With a puff of air" lang="ko">
+              <td data-label={t('With a puff of air')} lang="ko">
                 <span className="table__glyph">{puff}</span> <Say text={compose(puff, 'ㅏ')} />
               </td>
             </tr>
@@ -526,8 +558,10 @@ function PuffOfAir() {
         </tbody>
       </table>
       <p>
-        Try it with a tissue or your hand in front of your mouth: it should barely move for <Say text="가" />, and
-        flutter for <Say text="카" />.
+        {tx(
+          'Try it with a tissue or your hand in front of your mouth: it should barely move for {plain}, and flutter for {breathy}.',
+          { plain: <Say text="가" />, breathy: <Say text="카" /> },
+        )}
       </p>
     </div>
   );
@@ -535,15 +569,16 @@ function PuffOfAir() {
 
 function SnapTogether() {
   const examples = [
-    { c: 'ㄱ', v: 'ㅏ', how: 'ㅏ is vertical, so it goes on the right.' },
-    { c: 'ㄴ', v: 'ㅗ', how: 'ㅗ is horizontal, so it goes underneath.' },
-    { c: 'ㅁ', v: 'ㅜ', how: 'ㅜ is horizontal, so it goes underneath.' },
+    { c: 'ㄱ', v: 'ㅏ', how: t('ㅏ is vertical, so it goes on the right.') },
+    { c: 'ㄴ', v: 'ㅗ', how: t('ㅗ is horizontal, so it goes underneath.') },
+    { c: 'ㅁ', v: 'ㅜ', how: t('ㅜ is horizontal, so it goes underneath.') },
   ];
   return (
     <div className="prose">
       <p>
-        Every syllable starts with a consonant and has a vowel. Like puzzle pieces, they snap together side by side or
-        top to bottom, depending on the vowel.
+        {t(
+          'Every syllable starts with a consonant and has a vowel. Like puzzle pieces, they snap together side by side or top to bottom, depending on the vowel.',
+        )}
       </p>
       <div className="placement placement--three">
         {examples.map(({ c, v, how }) => {
@@ -553,9 +588,9 @@ function SnapTogether() {
               <h3 lang="ko">
                 {c} + {v} = {syl}
               </h3>
-              <PracticeSquare size="md">
-                <StrokeOrder letter={c} withVowel={v} />
-              </PracticeSquare>
+              <SaySquare text={syl} size="md">
+                <LetterShape letter={c} withVowel={v} />
+              </SaySquare>
               <p>
                 <Say text={syl} /> [{romanize(syl)}]. {how}
               </p>
@@ -570,14 +605,12 @@ function SnapTogether() {
 function SyllableChart({ lesson }) {
   return (
     <div className="prose">
-      <p>
-        Read across each row until you can recognise every syllable without hesitating. Tap one to hear it.
-      </p>
+      <p>{t('Read across each row until you can recognise every syllable without hesitating. Tap one to hear it.')}</p>
       <div className="chart-wrap">
         <table className="table syl-chart">
           <thead>
             <tr>
-              <th scope="col">Consonant</th>
+              <th scope="col">{t('Consonant')}</th>
               {CHART_VOWELS.map((v) => (
                 <th key={v} scope="col" lang="ko">
                   + {v}
@@ -611,12 +644,12 @@ function SyllableChart({ lesson }) {
 }
 
 const lessonThreeSteps = [
-  { short: 'Warm-up', title: 'Warm up with the ten vowels', Body: WarmUp },
-  { short: 'Shapes', title: 'Five shapes that picture the mouth', Body: RootShapes },
-  { short: 'Puff of air', title: 'One more stroke, one more puff of air', Body: PuffOfAir },
-  { short: 'Snap', title: 'Consonant + vowel: one block', Body: SnapTogether },
-  { short: 'Chart', title: 'The syllable chart', Body: SyllableChart },
-  { short: 'Goals', title: 'What you’ll be able to do', Body: Goals },
+  { short: t('Warm-up'), title: t('Warm up with the ten vowels'), Body: WarmUp },
+  { short: t('Shapes'), title: t('Five shapes that picture the mouth'), Body: RootShapes },
+  { short: t('Puff of air'), title: t('One more stroke, one more puff of air'), Body: PuffOfAir },
+  { short: t('Snap'), title: t('Consonant + vowel: one block'), Body: SnapTogether },
+  { short: t('Chart'), title: t('The syllable chart'), Body: SyllableChart },
+  { short: t('Goals'), title: t('What you’ll be able to do'), Body: Goals },
 ];
 
 /* ---------- Lesson 4 ---------- */
@@ -636,36 +669,39 @@ function Twins() {
         <span className="table__glyph">{c}</span> <Say text={compose(c, 'ㅏ')} />
       </td>
     ) : (
-      <td data-label={label}>none</td>
+      <td data-label={label}>{t('none')}</td>
     );
   return (
     <div className="prose">
       <p>
-        Five consonants can be written twice, side by side, to make a <strong>double consonant</strong> (
-        <Say text="쌍자음">쌍자음</Say>). The mouth makes the same shape as for the single letter, but it is held tight
-        and released crisply, with no puff of air.
+        {tx(
+          'Five consonants can be written twice, side by side, to make a <strong>double consonant</strong> ({say}). The mouth makes the same shape as for the single letter, but it is held tight and released crisply, with no puff of air.',
+          { strong: <strong />, say: <Say text="쌍자음">쌍자음</Say> },
+        )}
       </p>
       <table className="table table--stack table--three">
         <thead>
           <tr>
-            <th scope="col">Plain, soft</th>
-            <th scope="col">Double, tight</th>
-            <th scope="col">With a puff of air</th>
+            <th scope="col">{t('Plain, soft')}</th>
+            <th scope="col">{t('Double, tight')}</th>
+            <th scope="col">{t('With a puff of air')}</th>
           </tr>
         </thead>
         <tbody>
           {THREE_WAY.map(([plain, tight, puff]) => (
             <tr key={plain}>
-              {cell(plain, 'Plain, soft')}
-              {cell(tight, 'Double, tight')}
-              {cell(puff, 'With a puff of air')}
+              {cell(plain, t('Plain, soft'))}
+              {cell(tight, t('Double, tight'))}
+              {cell(puff, t('With a puff of air'))}
             </tr>
           ))}
         </tbody>
       </table>
       <p>
-        Hold your hand in front of your mouth: you should feel a puff for <Say text="카" />, and nothing at all for{' '}
-        <Say text="까" />.
+        {tx(
+          'Hold your hand in front of your mouth: you should feel a puff for {breathy}, and nothing at all for {tight}.',
+          { breathy: <Say text="카" />, tight: <Say text="까" /> },
+        )}
       </p>
     </div>
   );
@@ -673,22 +709,33 @@ function Twins() {
 
 function TwoLayouts() {
   const layouts = [
-    { title: 'Side by side', show: ['ㄲ', 'ㅏ'], rule: 'Tall vowels ㅏ ㅑ ㅓ ㅕ ㅣ: consonant on the left, vowel on the right.', eg: ['가', '까', '나', '따', '미', '빠'] },
-    { title: 'Top to bottom', show: ['ㄲ', 'ㅗ'], rule: 'Wide vowels ㅗ ㅛ ㅜ ㅠ ㅡ: consonant on top, vowel underneath.', eg: ['고', '꼬', '구', '뿌', '누', '쓰'] },
+    {
+      title: t('Side by side'),
+      show: ['ㄲ', 'ㅏ'],
+      rule: t('Tall vowels ㅏ ㅑ ㅓ ㅕ ㅣ: consonant on the left, vowel on the right.'),
+      eg: ['가', '까', '나', '따', '미', '빠'],
+    },
+    {
+      title: t('Top to bottom'),
+      show: ['ㄲ', 'ㅗ'],
+      rule: t('Wide vowels ㅗ ㅛ ㅜ ㅠ ㅡ: consonant on top, vowel underneath.'),
+      eg: ['고', '꼬', '구', '뿌', '누', '쓰'],
+    },
   ];
   return (
     <div className="prose">
       <p>
-        Look at the long stroke of the vowel. It decides the shape of the block, whether the consonant is single or
-        double. Either way, write the consonant first and the vowel second.
+        {t(
+          'Look at the long stroke of the vowel. It decides the shape of the block, whether the consonant is single or double. Either way, write the consonant first and the vowel second.',
+        )}
       </p>
       <div className="placement">
         {layouts.map((l) => (
           <div key={l.title}>
             <h3>{l.title}</h3>
-            <PracticeSquare size="md">
-              <StrokeOrder letter={l.show[0]} withVowel={l.show[1]} />
-            </PracticeSquare>
+            <SaySquare text={compose(l.show[0], l.show[1])} size="md">
+              <LetterShape letter={l.show[0]} withVowel={l.show[1]} />
+            </SaySquare>
             <p>{l.rule}</p>
             <p className="syllables" lang="ko">
               {l.eg.map((s) => (
@@ -699,8 +746,10 @@ function TwoLayouts() {
         ))}
       </div>
       <p>
-        A block never starts with a bare vowel. If there is no consonant sound, the silent ㅇ fills the place, as in{' '}
-        <Say text="아" />.
+        {tx(
+          'A block never starts with a bare vowel. If there is no consonant sound, the silent ㅇ fills the place, as in {say}.',
+          { say: <Say text="아" /> },
+        )}
       </p>
     </div>
   );
@@ -716,29 +765,32 @@ function SameSize() {
   return (
     <div className="prose">
       <p>
-        A double consonant counts as <strong>one</strong> consonant. Write the two halves narrower, close together, so
-        the pair fits in the space a single letter would take.
+        {tx(
+          'A double consonant counts as <strong>one</strong> consonant. Write the two halves narrower, close together, so the pair fits in the space a single letter would take.',
+          { strong: <strong /> },
+        )}
       </p>
       <div className="caution">
         {blocks.map(([c, v]) => {
           const syl = compose(c, v);
           return (
             <figure key={syl} className="caution__item">
-              <PracticeSquare size="sm">
-                <StrokeOrder letter={c} withVowel={v} showNumbers={false} />
-              </PracticeSquare>
+              <SaySquare text={syl} size="sm">
+                <LetterShape letter={c} withVowel={v} showNumbers={false} />
+              </SaySquare>
               <figcaption>
-                <Say text={syl} />, {strokeCount(c, { withVowel: v })} strokes
+                <Say text={syl} />, {t('{n} strokes', { n: strokeCount(c, { withVowel: v }) })}
               </figcaption>
             </figure>
           );
         })}
       </div>
       <p>
-        Keep every block the same square size, however many strokes are inside. That is what makes Korean handwriting
-        look even.
+        {t(
+          'Keep every block the same square size, however many strokes are inside. That is what makes Korean handwriting look even.',
+        )}
       </p>
-      <p className="hint">On a Korean keyboard, hold Shift to get a double consonant: Shift + ㄱ gives ㄲ.</p>
+      <p className="hint">{t('On a Korean keyboard, hold Shift to get a double consonant: Shift + ㄱ gives ㄲ.')}</p>
     </div>
   );
 }
@@ -753,10 +805,11 @@ function BlocksToWords() {
   return (
     <div className="prose">
       <p>
-        Reading a word takes two steps: put the letters together into blocks, then read the blocks from left to right.
-        Pick a word to see it built.
+        {t(
+          'Reading a word takes two steps: put the letters together into blocks, then read the blocks from left to right. Pick a word to see it built.',
+        )}
       </p>
-      <div className="chips" role="group" aria-label="Words to build">
+      <div className="chips" role="group" aria-label={t('Words to build')}>
         {FORMULA_WORDS.map((w) => (
           <button
             key={w}
@@ -772,7 +825,7 @@ function BlocksToWords() {
       </div>
       <dl className="formula" aria-live="polite">
         <div>
-          <dt>Letters</dt>
+          <dt>{t('Letters')}</dt>
           <dd lang="ko">
             {blocks.map((b, i) => {
               const p = decompose(b);
@@ -785,7 +838,7 @@ function BlocksToWords() {
           </dd>
         </div>
         <div>
-          <dt>Step 1: blocks</dt>
+          <dt>{t('Step 1: blocks')}</dt>
           <dd lang="ko">
             {blocks.map((b, i) => (
               <span key={i} className="formula__group">
@@ -795,7 +848,7 @@ function BlocksToWords() {
           </dd>
         </div>
         <div>
-          <dt>Step 2: word</dt>
+          <dt>{t('Step 2: word')}</dt>
           <dd>
             <Say text={pick} className="formula__word" />{' '}
             <span className="formula__meaning">
@@ -814,14 +867,15 @@ function FullChart() {
   return (
     <div className="prose">
       <p>
-        All 19 consonants with the ten basic vowels. The shaded rows are the double consonants. Read a row at a time,
-        and tap a block to hear it.
+        {t(
+          'All 19 consonants with the ten basic vowels. The shaded rows are the double consonants. Read a row at a time, and tap a block to hear it.',
+        )}
       </p>
-      <div className="chart-wrap" tabIndex={0} role="region" aria-label="Full syllable chart, scrolls sideways">
+      <div className="chart-wrap" tabIndex={0} role="region" aria-label={t('Full syllable chart, scrolls sideways')}>
         <table className="table syl-chart syl-chart--full">
           <thead>
             <tr>
-              <th scope="col">Consonant</th>
+              <th scope="col">{t('Consonant')}</th>
               {BASIC_VOWELS.map((v) => (
                 <th key={v.char} scope="col">
                   <span lang="ko">{v.char}</span> <span className="syl-chart__rom">{v.roman}</span>
@@ -846,18 +900,19 @@ function FullChart() {
         </table>
       </div>
       <p className="hint">
-        After ㅈ, ㅉ and ㅊ the y sound disappears in speech: 져 sounds the same as 저. Some blocks here, such as 뺘, are
-        hardly ever used in real words.
+        {t(
+          'After ㅈ, ㅉ and ㅊ the y sound disappears in speech: 져 sounds the same as 저. Some blocks here, such as 뺘, are hardly ever used in real words.',
+        )}
       </p>
     </div>
   );
 }
 
 const lessonFourSteps = [
-  { short: 'Doubles', title: 'Five double consonants', Body: Twins },
-  { short: 'Layouts', title: 'Two ways to lay out a block', Body: TwoLayouts },
-  { short: 'Same size', title: 'One space, one size', Body: SameSize },
-  { short: 'Words', title: 'From letters to words', Body: BlocksToWords },
-  { short: 'Chart', title: 'The full syllable chart', Body: FullChart },
-  { short: 'Goals', title: 'What you’ll be able to do', Body: Goals },
+  { short: t('Doubles'), title: t('Five double consonants'), Body: Twins },
+  { short: t('Layouts'), title: t('Two ways to lay out a block'), Body: TwoLayouts },
+  { short: t('Same size'), title: t('One space, one size'), Body: SameSize },
+  { short: t('Words'), title: t('From letters to words'), Body: BlocksToWords },
+  { short: t('Chart'), title: t('The full syllable chart'), Body: FullChart },
+  { short: t('Goals'), title: t('What you’ll be able to do'), Body: Goals },
 ];

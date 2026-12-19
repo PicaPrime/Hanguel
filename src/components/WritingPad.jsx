@@ -1,11 +1,13 @@
 // Trace a letter with a finger, stylus or mouse over a faint model, like the
 // writing grid on paper. No handwriting recognition: the point is the motion.
 import { useEffect, useRef, useState } from 'react';
+import { t, tn } from '../i18n/index.js';
+import { strokeCount } from '../lib/shape.js';
 import { EraseIcon } from './Icons.jsx';
+import LetterShape from './LetterShape.jsx';
 import PracticeSquare from './PracticeSquare.jsx';
-import StrokeOrder, { blockParts, strokeCount } from './StrokeOrder.jsx';
 
-export default function WritingPad({ letter, withIeung, withVowel, count = 0, goal = 5, onWritten }) {
+export default function WritingPad({ letter, count = 0, goal = 5, onWritten }) {
   const canvasRef = useRef(null);
   const drawing = useRef(false);
   const [inked, setInked] = useState(false);
@@ -43,7 +45,7 @@ export default function WritingPad({ letter, withIeung, withVowel, count = 0, go
   };
 
   // New letter, fresh page.
-  useEffect(clear, [letter, withIeung, withVowel]);
+  useEffect(clear, [letter]);
 
   const point = (e) => {
     const r = canvasRef.current.getBoundingClientRect();
@@ -69,23 +71,14 @@ export default function WritingPad({ letter, withIeung, withVowel, count = 0, go
     drawing.current = false;
   };
 
-  const total = strokeCount(letter, { withIeung, withVowel });
-  const parts = blockParts(letter, { withIeung, withVowel });
-  const what = [parts.initial, parts.vowel].filter(Boolean).join(' and ');
+  const total = strokeCount(letter);
 
   return (
     <div className="pad">
       <PracticeSquare size="pad" className="pad__square">
         {showModel && (
           <div className="pad__model" aria-hidden="true">
-            <StrokeOrder
-              letter={letter}
-              withIeung={withIeung}
-              withVowel={withVowel}
-              autoPlay={false}
-              showNumbers
-              replay={false}
-            />
+            <LetterShape letter={letter} showNumbers />
           </div>
         )}
         <canvas
@@ -95,16 +88,22 @@ export default function WritingPad({ letter, withIeung, withVowel, count = 0, go
           onPointerMove={move}
           onPointerUp={up}
           onPointerCancel={up}
-          aria-label={`Writing area. Trace ${what} in ${total} strokes.`}
+          aria-label={tn(
+            total,
+            'Writing area. Trace {letter} in {n} stroke.',
+            'Writing area. Trace {letter} in {n} strokes.',
+            { letter },
+          )}
           role="img"
         />
       </PracticeSquare>
       <div className="pad__bar">
         <button type="button" className="btn btn--quiet btn--small" onClick={clear}>
-          <EraseIcon width={18} height={18} /> Clear
+          <EraseIcon width={18} height={18} /> {t('Clear')}
         </button>
         <label className="toggle">
-          <input type="checkbox" checked={showModel} onChange={(e) => setShowModel(e.target.checked)} /> Show model
+          <input type="checkbox" checked={showModel} onChange={(e) => setShowModel(e.target.checked)} />{' '}
+          {t('Show model')}
         </label>
         <button
           type="button"
@@ -115,17 +114,18 @@ export default function WritingPad({ letter, withIeung, withVowel, count = 0, go
             clear();
           }}
         >
-          Done, next one
+          {t('Done, next one')}
         </button>
       </div>
-      {/* The homework is on paper; this also lets keyboard and switch users count it. */}
+      {/* Paper counts too, and this lets keyboard and switch users count a letter. */}
       {!inked && count < goal && (
         <button type="button" className="link-btn pad__paper" onClick={() => onWritten?.()}>
-          I wrote it on paper
+          {t('I wrote it on paper')}
         </button>
       )}
       <p className="pad__count" aria-live="polite">
-        Written {Math.min(count, goal)} of {goal} times{count >= goal ? '. Homework done for this letter.' : ''}
+        {t('Written {n} of {goal} times.', { n: Math.min(count, goal), goal })}
+        {count >= goal && ` ${t('Done with this letter.')}`}
       </p>
     </div>
   );

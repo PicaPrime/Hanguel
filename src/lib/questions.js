@@ -1,38 +1,39 @@
 // Turns practice items into questions. Each question type practises one
 // direction of input or output: reading, listening, typing or speaking.
+import { t } from '../i18n/index.js';
 
 export const QUESTION_TYPES = {
-  'listen-pick': { label: 'Listen and choose', needs: ['audio'] },
-  'read-meaning': { label: 'Read and choose', needs: [] },
-  'meaning-type': { label: 'Type it in Hangeul', needs: [] },
-  dictation: { label: 'Listen and type', needs: ['audio'] },
-  romanize: { label: 'Type the sound', needs: [] },
-  speak: { label: 'Say it', needs: ['mic'] },
+  'listen-pick': { label: t('Listen and choose'), needs: ['audio'] },
+  'read-meaning': { label: t('Read and choose'), needs: [] },
+  'meaning-type': { label: t('Type it in Hangeul'), needs: [] },
+  dictation: { label: t('Listen and type'), needs: ['audio'] },
+  romanize: { label: t('Type the sound'), needs: [] },
+  speak: { label: t('Say it'), needs: ['mic'] },
 };
 
 export const PRACTICE_MODES = [
   {
     id: 'mixed',
-    title: 'Mixed',
-    description: 'Reading, listening, typing and speaking in one session.',
+    title: t('Mixed'),
+    description: t('Reading, listening, typing and speaking in one session.'),
     types: ['listen-pick', 'read-meaning', 'meaning-type', 'dictation', 'romanize', 'speak'],
   },
   {
     id: 'text',
-    title: 'Read and type',
-    description: 'No sound needed. Good for a quiet bus ride.',
+    title: t('Read and type'),
+    description: t('No sound needed. Good for a quiet bus ride.'),
     types: ['read-meaning', 'meaning-type', 'romanize'],
   },
   {
     id: 'listen',
-    title: 'Listen',
-    description: 'Hear a word, then pick it or type it.',
+    title: t('Listen'),
+    description: t('Hear a word, then pick it or type it.'),
     types: ['listen-pick', 'dictation'],
   },
   {
     id: 'speak',
-    title: 'Speak',
-    description: 'Read the Hangeul out loud and get checked.',
+    title: t('Speak'),
+    description: t('Read the Hangeul out loud and get checked.'),
     types: ['speak'],
   },
 ];

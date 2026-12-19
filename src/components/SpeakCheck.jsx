@@ -2,6 +2,7 @@
 // heard, how it differs, and lets you retry, listen, or record yourself instead.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import { t, tx } from '../i18n/index.js';
 import { checkSpeech } from '../lib/match.js';
 import { useSpeech } from '../speech/SpeechContext.jsx';
 import { RECOGNITION_ERRORS, useRecognizer } from '../speech/useRecognizer.js';
@@ -22,12 +23,14 @@ const noteSeen = () => {
   }
 };
 
-export default function SpeakCheck({ item, onDone, onBlocked, compact = false }) {
+/** With `repeat`, the same word is said several times: the microphone stays on offer after a right answer. */
+export default function SpeakCheck({ item, onDone, onBlocked, compact = false, repeat = false }) {
   const { settings } = useProgress();
-  const { speak, audible } = useSpeech();
+  const { speak, stop, audible } = useSpeech();
   const rec = useRecognizer({ onDevice: settings.onDevice });
   const [result, setResult] = useState(null);
   const [tries, setTries] = useState(0);
+  const [marks, setMarks] = useState(0); // times the learner marked it themselves
   const [fallback, setFallback] = useState(false);
   const [showNote] = useState(() => !noteSeen());
   const target = item.kind === 'word' ? item.hangul : item.syllable;
@@ -38,22 +41,33 @@ export default function SpeakCheck({ item, onDone, onBlocked, compact = false })
     if (micBlocked) onBlocked?.();
   }, [micBlocked, onBlocked]);
 
+  const markDone = (r) => {
+    if (repeat) {
+      setResult(null);
+      setMarks((m) => m + 1);
+    }
+    onDone(r);
+  };
+
   if (!rec.supported || fallback) {
     return (
       <div className="speak">
         {!rec.supported && (
           <p className="note">
-            This browser can’t check your speech (Firefox has no speech recognition). Record yourself and compare
-            instead, or open the app in Chrome or Edge.
+            {t(
+              'This browser can’t check your speech (Firefox has no speech recognition). Record yourself and compare instead, or open the app in Chrome or Edge.',
+            )}
           </p>
         )}
-        <RecordCompare text={target} onDone={onDone} />
+        {/* A new key asks for a new recording before the next one counts. */}
+        <RecordCompare key={marks} text={target} onDone={onDone && markDone} />
       </div>
     );
   }
 
   const listen = async () => {
     setResult(null);
+    stop(); // so the microphone doesn't hear the app's own voice
     try {
       localStorage.setItem(NOTE_KEY, '1');
     } catch {
@@ -67,13 +81,15 @@ export default function SpeakCheck({ item, onDone, onBlocked, compact = false })
     if (r.status === 'correct') onDone?.({ correct: true, heard: r.heard, firstTry: tries === 0 });
   };
 
-  const errorText = rec.error ? (RECOGNITION_ERRORS[rec.error] ?? `Speech recognition stopped (${rec.error}).`) : '';
+  const errorText = rec.error
+    ? (RECOGNITION_ERRORS[rec.error] ?? t('Speech recognition stopped ({error}).', { error: rec.error }))
+    : '';
 
   return (
     <div className={`speak${compact ? ' speak--compact' : ''}`}>
       <div className="speak__controls">
         {rec.listening ? (
-          <button type="button" className="mic is-listening" onClick={rec.stop} aria-label="Stop listening">
+          <button type="button" className="mic is-listening" onClick={rec.stop} aria-label={t('Stop listening')}>
             <StopIcon width={28} height={28} />
           </button>
         ) : (
@@ -81,8 +97,8 @@ export default function SpeakCheck({ item, onDone, onBlocked, compact = false })
             type="button"
             className="mic"
             onClick={listen}
-            disabled={result?.status === 'correct' && !!onDone}
-            aria-label={`Start speaking: say ${target}`}
+            disabled={result?.status === 'correct' && !!onDone && !repeat}
+            aria-label={t('Start speaking: say {target}', { target })}
           >
             <MicIcon width={28} height={28} />
           </button>
@@ -90,7 +106,10 @@ export default function SpeakCheck({ item, onDone, onBlocked, compact = false })
         <div className="speak__status" role="status" aria-live="polite">
           {rec.listening && (
             <>
-              <strong>Listening…</strong> say <span lang="ko">{target}</span>
+              {tx('<strong>Listening…</strong> say {word}', {
+                strong: <strong />,
+                word: <span lang="ko">{target}</span>,
+              })}
               {rec.interim && (
                 <span className="speak__interim" lang="ko">
                   {' '}
@@ -100,18 +119,25 @@ export default function SpeakCheck({ item, onDone, onBlocked, compact = false })
             </>
           )}
           {!rec.listening && !result && !errorText && (
-            <span>{compact ? 'Tap the mic and say it.' : 'Tap the microphone, then say the word clearly.'}</span>
+            <span>{compact ? t('Tap the mic and say it.') : t('Tap the microphone, then say the word clearly.')}</span>
           )}
           {!rec.listening && result?.status === 'correct' && (
             <span className="speak__ok">
-              <CheckIcon /> Heard <span lang="ko">“{result.heard}”</span>. That’s it.
+              <CheckIcon /> {tx('Heard {word}. That’s it.', { word: <span lang="ko">“{result.heard}”</span> })}
             </span>
           )}
           {!rec.listening && result && result.status !== 'correct' && (
             <span className={result.status === 'close' ? 'speak__close' : 'speak__miss'}>
-              {result.status === 'close' ? 'Almost. ' : 'Not quite. '}
-              Heard <span lang="ko">“{result.heard}”</span>
-              {result.heardRoman ? ` (${result.heardRoman})` : ''}.{result.detail ? ` ${result.detail}` : ''}
+              {result.status === 'close' ? t('Almost.') : t('Not quite.')}{' '}
+              {tx('Heard {word}.', {
+                word: (
+                  <>
+                    <span lang="ko">“{result.heard}”</span>
+                    {result.heardRoman && ` (${result.heardRoman})`}
+                  </>
+                ),
+              })}
+              {result.detail && ` ${result.detail}`}
             </span>
           )}
           {!rec.listening && errorText && <span className="speak__err">{errorText}</span>}
@@ -120,8 +146,10 @@ export default function SpeakCheck({ item, onDone, onBlocked, compact = false })
 
       {showNote && !result && !errorText && (
         <p className="hint speak__privacy">
-          Chrome and Edge send what you say to Google or Microsoft to turn it into text.{' '}
-          <Link to="/settings#mic-title">Privacy and offline options</Link>
+          {tx(
+            'Chrome and Edge send what you say to Google or Microsoft to turn it into text. <link>Privacy and offline options</link>',
+            { link: <Link to="/settings#mic-title" /> },
+          )}
         </p>
       )}
 
@@ -132,17 +160,19 @@ export default function SpeakCheck({ item, onDone, onBlocked, compact = false })
               <button
                 type="button"
                 className="btn btn--primary btn--small"
-                onClick={() => onDone({ correct: true, soft: true })}
+                onClick={() => markDone({ correct: true, soft: true })}
               >
-                <CheckIcon width={18} height={18} /> I read it aloud
+                <CheckIcon width={18} height={18} /> {t('I read it aloud')}
               </button>
-              <button type="button" className="btn btn--quiet btn--small" onClick={() => onDone({ correct: false })}>
-                Skip
-              </button>
+              {!repeat && (
+                <button type="button" className="btn btn--quiet btn--small" onClick={() => onDone({ correct: false })}>
+                  {t('Skip')}
+                </button>
+              )}
             </>
           )}
           <button type="button" className="btn btn--quiet btn--small" onClick={listen}>
-            <MicIcon width={18} height={18} /> Try the microphone again
+            <MicIcon width={18} height={18} /> {t('Try the microphone again')}
           </button>
         </div>
       )}
@@ -150,11 +180,11 @@ export default function SpeakCheck({ item, onDone, onBlocked, compact = false })
       {!rec.listening && noRecogniser && (
         <div className="speak__actions">
           <button type="button" className="btn btn--primary btn--small" onClick={() => setFallback(true)}>
-            <MicIcon width={18} height={18} /> Record yourself instead
+            <MicIcon width={18} height={18} /> {t('Record yourself instead')}
           </button>
-          {onDone && (
+          {onDone && !repeat && (
             <button type="button" className="btn btn--quiet btn--small" onClick={() => onDone({ correct: false })}>
-              Skip
+              {t('Skip')}
             </button>
           )}
         </div>
@@ -163,40 +193,44 @@ export default function SpeakCheck({ item, onDone, onBlocked, compact = false })
       {!rec.listening && !micBlocked && !noRecogniser && (result || errorText) && result?.status !== 'correct' && (
         <div className="speak__actions">
           <button type="button" className="btn btn--primary btn--small" onClick={listen}>
-            <MicIcon width={18} height={18} /> Try again
+            <MicIcon width={18} height={18} /> {t('Try again')}
           </button>
           {audible && (
             <button type="button" className="btn btn--quiet btn--small" onClick={() => speak(target)}>
-              <SpeakerIcon width={18} height={18} /> Hear it
+              <SpeakerIcon width={18} height={18} /> {t('Hear it')}
             </button>
           )}
           <details className="speak__more">
-            <summary>More options</summary>
+            <summary>{t('More options')}</summary>
             <div className="speak__more-list">
               <button type="button" className="btn btn--quiet btn--small" onClick={() => setFallback(true)}>
-                Record and compare
+                {t('Record and compare')}
               </button>
               {onDone && (
                 <>
                   <button
                     type="button"
                     className="btn btn--quiet btn--small"
-                    onClick={() => onDone({ correct: true, soft: true })}
+                    onClick={() => markDone({ correct: true, soft: true })}
                   >
-                    I said it right
+                    {t('I said it right')}
                   </button>
-                  <button
-                    type="button"
-                    className="btn btn--quiet btn--small"
-                    onClick={() => onDone({ correct: false })}
-                  >
-                    Skip
-                  </button>
+                  {!repeat && (
+                    <button
+                      type="button"
+                      className="btn btn--quiet btn--small"
+                      onClick={() => onDone({ correct: false })}
+                    >
+                      {t('Skip')}
+                    </button>
+                  )}
                 </>
               )}
             </div>
             {onDone && (
-              <p className="hint">Speech engines struggle with single syllables. Mark it right if you’re sure.</p>
+              <p className="hint">
+                {t('Speech engines struggle with single syllables. Mark it right if you’re sure.')}
+              </p>
             )}
           </details>
         </div>
