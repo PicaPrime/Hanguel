@@ -1764,6 +1764,30 @@ button.hw-write__cell:disabled {
 .settings h2 {
   font-size: 1.25rem;
 }
+.sound-source {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+.sound-source legend {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.sound-source .toggle {
+  align-items: flex-start;
+  padding: 6px 0;
+}
+.sound-source .toggle input {
+  margin-top: 2px;
+  flex: none;
+}
+.sound-source__desc {
+  display: block;
+  color: var(--mute);
+  font-size: 0.9375rem;
+}
 .status-line {
   font-weight: 600;
 }

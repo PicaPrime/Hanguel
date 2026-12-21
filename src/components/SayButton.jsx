@@ -7,10 +7,15 @@ import { useProgress } from '../state/ProgressContext.jsx';
 import { SpeakerIcon } from './Icons.jsx';
 import PracticeSquare from './PracticeSquare.jsx';
 
-/** True when tapping a sound control can't produce Korean speech. */
-export function useSilent() {
-  const { status } = useSpeech();
-  return status === 'no-korean' || status === 'unsupported';
+/**
+ * True when tapping a sound control can't produce Korean speech: `text` has no
+ * recording and the device has no Korean voice. Without `text`, true when no
+ * Korean can be heard at all. Never silent while the device voice is still loading.
+ */
+export function useSilent(text) {
+  const { status, audible, canSay } = useSpeech();
+  if (status === 'checking') return false;
+  return text === undefined ? !audible : !canSay(text);
 }
 
 /** A short message shown beside a sound control that was tapped while no Korean voice exists. */
@@ -41,7 +46,7 @@ export function NoVoice() {
 /** Round speaker button that reads Korean text aloud. Circles are kept for sound. */
 export function SayButton({ text, slow = false, size = 'md', label, className = '' }) {
   const { speak, speaking } = useSpeech();
-  const silent = useSilent();
+  const silent = useSilent(text);
   const [told, tell] = useTold();
   const active = speaking === text;
   const name =
@@ -77,17 +82,17 @@ export function SayPair({ text, size = 'md' }) {
 
 /** Says a syllable when its key or chip is picked, where the pick itself is the main thing: no voice, no fuss. */
 export function useSayPick() {
-  const { speak, audible } = useSpeech();
+  const { speak, canSay } = useSpeech();
   const { settings } = useProgress();
   return (text) => {
-    if (audible && !settings.noAudio) speak(text);
+    if (canSay(text) && !settings.noAudio) speak(text);
   };
 }
 
 /** A block of Hangul that says `text` when tapped. `onSay` replaces the plain reading of the text. */
 export function SayBlock({ as: Tag = 'button', text, label = text, onSay, className = '', children, ...rest }) {
   const { speak, speaking } = useSpeech();
-  const silent = useSilent();
+  const silent = useSilent(text);
   const [told, tell] = useTold();
   const name = t('Listen to {label}', { label });
   const say = onSay ?? (() => speak(text));
@@ -117,7 +122,7 @@ export function SaySquare(props) {
 /** Inline Hangul you can tap to hear. With no Korean voice, a tap shows how it sounds in letters instead. */
 export function Say({ text, children, className = '' }) {
   const { speak } = useSpeech();
-  const silent = useSilent();
+  const silent = useSilent(text);
   const [shown, setShown] = useState(false);
   return (
     <>

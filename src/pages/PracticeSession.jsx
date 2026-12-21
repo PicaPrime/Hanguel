@@ -61,7 +61,7 @@ function PracticeSession({ sessionKey }) {
   const navigate = useNavigate();
   const progress = useProgress();
   const { settings, record } = progress;
-  const { speak, audible } = useSpeech();
+  const { speak, audible, canSay } = useSpeech();
 
   const isReview = lessonId === 'review';
   const lesson = isReview ? null : getLesson(lessonId);
@@ -84,6 +84,12 @@ function PracticeSession({ sessionKey }) {
     });
     return types.length ? types : ['read-meaning', 'meaning-type', 'romanize'];
   }, [mode, settings.noAudio, settings.noMic, micOff, audible]);
+  // An item with no recording, on a device with no Korean voice, gets no sound question.
+  const allowedFor = (item) => {
+    if (canSay(item.syllable)) return allowed;
+    const quiet = allowed.filter((type) => !QUESTION_TYPES[type].needs.includes('audio'));
+    return quiet.length ? quiet : ['read-meaning', 'meaning-type', 'romanize'];
+  };
 
   // Everything below is fixed when the session starts, or restored after a refresh.
   const [start] = useState(() => {
@@ -134,7 +140,7 @@ function PracticeSession({ sessionKey }) {
   const [question, setQuestion] = useState(
     () =>
       start.question ??
-      (start.queue[start.pos] ? makeQuestion(start.queue[start.pos], optionPool(pool, lesson), allowed) : null),
+      (start.queue[start.pos] ? makeQuestion(start.queue[start.pos], optionPool(pool, lesson), allowedFor(start.queue[start.pos])) : null),
   );
   const [result, setResult] = useState(null); // { correct, soft, detail, picked, headline }
   const lastHeadline = useRef('');
@@ -204,7 +210,7 @@ function PracticeSession({ sessionKey }) {
       setQueue((q) => [...q, item]);
     }
     // "Read and type" promises no sound, so the answer is only read aloud in the other modes.
-    if (audible && !settings.noAudio && mode.id !== 'text' && question.type !== 'speak') {
+    if (canSay(item.syllable) && !settings.noAudio && mode.id !== 'text' && question.type !== 'speak') {
       speak(item.syllable);
     }
   };
@@ -216,7 +222,7 @@ function PracticeSession({ sessionKey }) {
     if (n < queue.length) {
       const item = queue[n];
       setQuestion(
-        makeQuestion(item, optionPool(pool, lesson), allowed, [question.type, lastType.current.get(item.id)]),
+        makeQuestion(item, optionPool(pool, lesson), allowedFor(item), [question.type, lastType.current.get(item.id)]),
       );
     }
   };
@@ -597,7 +603,7 @@ function TypeRoman({ q, result, onAnswer }) {
 function Speak({ q, result, onAnswer, onMicBlocked }) {
   const [showSound, setShowSound] = useState(false);
   const [blocked, setBlocked] = useState(false);
-  const { audible } = useSpeech();
+  const { canSay } = useSpeech();
   const onBlocked = useCallback(() => {
     setBlocked(true);
     onMicBlocked?.();
@@ -616,7 +622,7 @@ function Speak({ q, result, onAnswer, onMicBlocked }) {
           </p>
         ) : (
           <button type="button" className="link-btn" onClick={() => setShowSound(true)}>
-            {audible ? t('Not sure? Hear it first') : t('Not sure? See how it sounds')}
+            {canSay(item.syllable) ? t('Not sure? Hear it first') : t('Not sure? See how it sounds')}
           </button>
         )}
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import SpeakCheck from '../components/SpeakCheck.jsx';
 import { num, t, tx } from '../i18n/index.js';
+import { AUDIO_VOICES, audioVoice, hasClips } from '../lib/audio.js';
 import { useSpeech } from '../speech/SpeechContext.jsx';
 import { installOnDevice, onDeviceStatus, recognitionSupported } from '../speech/useRecognizer.js';
 import { useProgress } from '../state/ProgressContext.jsx';
@@ -54,7 +55,9 @@ const detectOS = () => {
 
 export default function Settings() {
   const { settings, updateSettings, resetProgress } = useProgress();
-  const { status, voices, voice, setVoice, speak } = useSpeech();
+  const { status, voices, voice, setVoice, speak, audible, recorded } = useSpeech();
+  const clipVoice = AUDIO_VOICES[audioVoice(settings.audioVoice)];
+  const haveClips = hasClips(audioVoice(settings.audioVoice));
   const [device, setDevice] = useState('checking');
   const [confirmReset, setConfirmReset] = useState(false);
   const [os] = useState(detectOS);
@@ -76,6 +79,44 @@ export default function Settings() {
 
       <section id="voice" className="panel" aria-labelledby="voice-title">
         <h2 id="voice-title">{t('Listening: the Korean voice')}</h2>
+        {haveClips && (
+          <fieldset className="sound-source">
+            <legend>{t('Which voice reads Korean')}</legend>
+            <label className="toggle">
+              <input
+                type="radio"
+                name="voice-source"
+                checked={settings.voiceSource !== 'device'}
+                onChange={() => updateSettings({ voiceSource: 'recorded' })}
+              />
+              <span>
+                {t('Recorded voice: {name} (recommended)', { name: clipVoice.label })}
+                <span className="sound-source__desc">
+                  {t('Every letter and word in the lessons, recorded in advance. Works on any device.')}
+                </span>
+              </span>
+            </label>
+            <label className="toggle">
+              <input
+                type="radio"
+                name="voice-source"
+                checked={settings.voiceSource === 'device'}
+                onChange={() => updateSettings({ voiceSource: 'device' })}
+              />
+              <span>
+                {t('This device’s voice')}
+                <span className="sound-source__desc">{t('The Korean voice built into your browser or system.')}</span>
+              </span>
+            </label>
+          </fieldset>
+        )}
+        {recorded && (
+          <p className="note">
+            {t(
+              'Korean you type yourself, such as in the syllable splitter, has no recording, so this device’s voice reads it.',
+            )}
+          </p>
+        )}
         <p
           className={`status-line status-line--${status === 'ready' ? 'good' : status === 'checking' ? 'wait' : 'bad'}`}
         >
@@ -105,7 +146,7 @@ export default function Settings() {
             onChange={(e) => updateSettings({ rate: Number(e.target.value) })}
           />
         </p>
-        {status === 'ready' ? (
+        {audible ? (
           <button
             type="button"
             className="btn btn--primary"
@@ -119,7 +160,7 @@ export default function Settings() {
           </p>
         )}
         {/* Open by default when it's needed: that's why the learner came here. */}
-        <details className="help" open={status === 'no-korean' || status === 'unsupported' || undefined}>
+        <details className="help" open={(!audible && (status === 'no-korean' || status === 'unsupported')) || undefined}>
           <summary>{t('No sound? How to add a Korean voice')}</summary>
           <ul>
             {[...HELP]

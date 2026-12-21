@@ -8,7 +8,8 @@ const KEY = 'hangeul-voice-notice';
 
 /** Says once, quietly, that the device can't speak Korean, with a way to fix it. Can be put away. */
 export default function VoiceNotice() {
-  const { status } = useSpeech();
+  // Recordings cover the lessons, so a missing device voice only matters without them.
+  const { status, recorded } = useSpeech();
   const [hidden, setHidden] = useState(() => {
     try {
       return sessionStorage.getItem(KEY) === 'hidden';
@@ -16,7 +17,7 @@ export default function VoiceNotice() {
       return false;
     }
   });
-  if (hidden || (status !== 'no-korean' && status !== 'unsupported')) return null;
+  if (hidden || recorded || (status !== 'no-korean' && status !== 'unsupported')) return null;
   const hide = () => {
     setHidden(true);
     try {

@@ -7,7 +7,8 @@ import { useRecorder } from '../speech/useRecorder.js';
 import { MicIcon, PlayIcon, SpeakerIcon, StopIcon } from './Icons.jsx';
 
 export default function RecordCompare({ text, onDone }) {
-  const { speak, audible } = useSpeech();
+  const { speak, canSay } = useSpeech();
+  const audible = canSay(text);
   const rec = useRecorder({ maxSeconds: 4 });
   const sound = romanize(text);
 

@@ -14,6 +14,8 @@ const initialState = {
   reading: {}, // reading round id → { best, total }: words read first time
   settings: {
     voiceURI: '',
+    voiceSource: 'recorded', // 'recorded' clips first, or 'device' for the browser's own voice
+    audioVoice: '', // which recorded voice; '' means the default one
     rate: 0.85,
     onDevice: false,
     onScreenKeys: true,

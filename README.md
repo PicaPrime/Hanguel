@@ -72,12 +72,28 @@ Rounds are written in `src/data/reading.js`. A round may only use letters from i
 
 | | Chrome / Edge | Safari | Firefox |
 | --- | --- | --- | --- |
-| Hear Korean | Yes, if a Korean voice is installed | Yes | Yes, if a Korean voice is installed |
+| Hear the lessons | Yes (recorded voice) | Yes (recorded voice) | Yes (recorded voice) |
+| Hear Korean you type | Yes, if a Korean voice is installed | Yes | Yes, if a Korean voice is installed |
 | Speak and get checked | Yes | Yes | No. You get record-and-compare instead |
 
-- **Korean voice**: Windows often has no Korean voice until you add the Korean language pack (Settings → Time & language → Language & region → Add a language → Korean, with speech). Chrome on desktop also offers online Google voices. The app shows a notice when no Korean voice is found, and Voice & settings has steps for each platform.
+- **Recorded voice**: every letter, syllable and word the app says has a recorded clip (voice: Sohee, made with ElevenLabs), so the lessons sound the same on every device, including ones with no Korean voice. Korean you type yourself has no clip, so the device voice reads it. Voice & settings can switch to the device voice for everything.
+- **Korean voice**: Windows often has no Korean voice until you add the Korean language pack (Settings → Time & language → Language & region → Add a language → Korean, with speech). Chrome on desktop also offers online Google voices. When the recorded voice is off and no Korean voice is found, the app shows a notice, and Voice & settings has steps for each platform.
 - **Microphone**: the browser asks for permission the first time you tap the mic. In Chrome and Edge, your speech is sent to the browser maker's service to be transcribed. Recordings you make for record-and-compare stay in the page and are never uploaded.
 - **Short syllables**: speech recognition is built for sentences, so a single syllable like 이 or 오 is sometimes misheard. The app accepts likely mishearings, shows what it heard, and always offers "I said it right".
+
+### Making the recorded clips
+
+Clips live in `public/audio/<voice>/`, named by the text's code points (가 is `ac00.mp3`, 피자 is `d53c-c790.mp3`). `src/data/audio-manifest.json` lists which texts each voice has; the app only asks for clips that are listed.
+
+```
+npm run audio:list                    # how many clips the app needs; --all lists them
+npm run audio:generate -- --dry-run   # what's missing and what it would cost
+npm run audio:generate                # make the missing clips
+```
+
+`audio:generate` needs `ELEVENLABS_API_KEY` in `.env.local` (never committed). It only makes clips that don't exist yet, so after adding a lesson it makes just the new ones. `--redo=가,카` remakes chosen clips. `npm test` fails if any Korean the app says has no clip, and names the missing ones.
+
+**Licence:** the clips are made on the ElevenLabs free plan. That allows non-commercial use only, and ElevenLabs must be credited, so the footer says "Korean voice (Sohee) by elevenlabs.io" whenever clips are present. Keep that credit. If the app ever earns money (ads, fees or paid features), remake the clips on a paid plan first, or switch to a voice whose licence allows it. The free plan gives 10,000 credits a month; the full set needs about 860. Voices are set in `scripts/audio/generate.mjs`: another voice, such as a male one, is one more entry there and one more `--voice=` run.
 
 ## Typing Korean without a Korean keyboard
 
@@ -102,7 +118,7 @@ src/
   i18n/        the language switch's engine (index.js) and the Bangla text
   lib/         Hangul composition and keyboard logic, answer checking,
                question building, spaced-repetition schedule (with tests)
-  speech/      speech synthesis context, recognition and recording hooks
+  speech/      sound (recorded clips first, then the device voice), recognition and recording hooks
   state/       progress and settings, saved to localStorage
   components/  practice square, stroke order, Hangul input and keyboard,
                speak check, record and compare, writing pad

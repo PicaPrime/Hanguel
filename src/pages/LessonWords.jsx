@@ -19,7 +19,7 @@ const FILTERS = [
 export default function LessonWords() {
   const { lesson, items } = useOutletContext();
   const { record, settings } = useProgress();
-  const { speak, audible } = useSpeech();
+  const { speak, canSay } = useSpeech();
   const [params, setParams] = useSearchParams();
   const hasCore = items.some((i) => i.source === 'core');
   const filters = FILTERS.filter((f) => f.id === 'all' || items.some((i) => i.source === f.id));
@@ -51,7 +51,7 @@ export default function LessonWords() {
     // Side effects stay out of the state updater: React may run updaters during render.
     if (!open) {
       // Only with a real Korean voice, and never when answers aren't to be read aloud.
-      if (audible && !settings.noAudio) speak(word.hangul);
+      if (canSay(word.hangul) && !settings.noAudio) speak(word.hangul);
       setSeen((s) => new Set(s).add(word.id));
     }
     setOpen(!open);

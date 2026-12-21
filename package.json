@@ -8,7 +8,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "audio:list": "node scripts/audio/collect.mjs",
+    "audio:generate": "node scripts/audio/generate.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

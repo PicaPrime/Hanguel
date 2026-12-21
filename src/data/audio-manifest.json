@@ -1,0 +1,14 @@
+{
+  "default": "sohee",
+  "voices": {
+    "sohee": {
+      "label": "Sohee",
+      "service": "ElevenLabs",
+      "credit": {
+        "name": "elevenlabs.io",
+        "url": "https://elevenlabs.io"
+      },
+      "texts": []
+    }
+  }
+}
