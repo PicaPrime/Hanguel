@@ -1,0 +1,46 @@
+# Builds an installable debug APK of the Android app in the cloud, so no
+# Android Studio is needed on your own computer. Run it from the repository's
+# Actions tab (Android APK → Run workflow), then download "hangeul-debug-apk".
+# Add the repository secrets VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY
+# first, or the app is built without accounts (progress on the phone only).
+name: Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - run: npm ci
+
+      - run: npm test
+
+      - name: Build the web app and copy it into the Android project
+        run: npm run android:sync
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      - name: Build the APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hangeul-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

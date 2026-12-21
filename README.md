@@ -24,6 +24,8 @@ Then open http://localhost:5173.
 | `npm test` | Runs the unit tests for Hangul composition, answer checking, the review schedule and the Bangla version |
 | `npm run build` | Builds the static site into `dist/` |
 | `npm run preview` | Serves the built site locally |
+| `npm run android:sync` | Builds the site and copies it into the Android app (`android/`) |
+| `npm run android:open` | Opens the Android app in Android Studio |
 
 The built site is fully static. If you host it anywhere other than the domain root, set `base` in `vite.config.js`. Configure the host to serve `index.html` for unknown paths, so links like `/lesson/1/words` work on reload.
 
@@ -105,9 +107,39 @@ Every Hangul answer box accepts:
 
 If you already use a Korean keyboard, choose "I have a Korean keyboard" under any answer box to turn off the English mapping.
 
-## Progress
+## Progress and accounts
 
-Progress, streak and settings are saved in this browser's local storage under `hangeul-study:v1`. Nothing is sent to a server. Voice & settings has a button to reset everything.
+Progress, streak and settings are always saved on the device first, in local storage under `hangeul-study:v1`, so the app works offline. Voice & settings has a button to reset everything.
+
+Learners can also sign in with Google (Voice & settings → Your progress). Their progress is then kept in a shared Supabase database, and the website and the Android app use the same account. Each device merges its copy with the account's (`src/lib/sync.js`): the newest record of each item wins, visited pages are joined, counts and scores keep the higher value, and a reset on one device clears the others. The device's chosen voice and offline recognition stay on each device. Signing out clears the progress from that device; it stays in the account.
+
+Without the Supabase settings the app works as before, with progress on the device only. To turn accounts on:
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. In the project's SQL editor, run `supabase/migrations/20261221000000_progress.sql`. It makes the `progress` table, and rules so each learner can only read and write their own row.
+3. Turn on Google sign-in: in [Google Cloud console](https://console.cloud.google.com), create an OAuth client ID of type *Web application* and add your Supabase callback URL (`https://<project>.supabase.co/auth/v1/callback`) under *Authorized redirect URIs*. No billing account is needed. Then in Supabase, go to Authentication → Sign In / Providers → Google, turn it on, and paste the client ID and secret.
+4. In Supabase, open Authentication → URL Configuration. Set the Site URL to where the website is hosted, and add these redirect URLs: `http://localhost:5173/**`, your website's address followed by `/**`, and `com.hangeulstudy.app://auth/callback` for the Android app.
+5. Copy `.env.example` to `.env.local`, fill in the project URL and publishable key, and restart `npm run dev`. On a host such as Vercel, add the same two values as environment variables.
+
+## Android app
+
+`android/` is the same app packaged for Android with [Capacitor](https://capacitorjs.com). It runs the built site from inside the app, so it works offline. In the app, Android's own text-to-speech and speech recognition stand in for the browser's (`src/native/speech.js`), and Google sign-in opens in a browser tab and comes back through the link `com.hangeulstudy.app://auth/callback`.
+
+To build it on your computer, install [Android Studio](https://developer.android.com/studio), which brings Java and the Android SDK, then:
+
+```powershell
+npm run android:sync
+```
+
+```powershell
+npm run android:open
+```
+
+In Android Studio, press Run to start it on a phone or emulator, or use Build → Build App Bundle(s) / APK(s) → Build APK(s). Run `npm run android:sync` again after every change to the web code. The Supabase settings in `.env.local` are built into the app at that step.
+
+Without Android Studio, the *Android APK* workflow in GitHub Actions builds a debug APK in the cloud: add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as repository secrets, run the workflow from the Actions tab, and download `hangeul-debug-apk`.
+
+The app ID is `com.hangeulstudy.app` (`capacitor.config.json`). It can't change once the app is on Google Play, so change it before the first release if you want a different one: update it in `capacitor.config.json`, `android/app/build.gradle`, the sign-in link in `src/lib/supabase.js` and `AndroidManifest.xml`, and the Supabase redirect URL.
 
 ## Project layout
 
@@ -117,13 +149,16 @@ src/
                the app map (appMap.js) and the roadmap (roadmap.js)
   i18n/        the language switch's engine (index.js) and the Bangla text
   lib/         Hangul composition and keyboard logic, answer checking,
-               question building, spaced-repetition schedule (with tests)
+               question building, spaced-repetition schedule, progress merging (with tests)
   speech/      sound (recorded clips first, then the device voice), recognition and recording hooks
-  state/       progress and settings, saved to localStorage
+  state/       progress and settings, saved to localStorage, and the account that syncs them
+  native/      Android stand-ins for the browser's speech features (loaded only in the app)
   components/  practice square, stroke order, Hangul input and keyboard,
                speak check, record and compare, writing pad
   pages/       one file per route
   styles/      base, component and page styles
 ```
+
+`android/` is the Capacitor Android project, `supabase/migrations/` the database table and its rules.
 
 `docs/RESEARCH.md` lists the UX and speech research behind the design, with sources.

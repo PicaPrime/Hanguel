@@ -1,0 +1,8 @@
+{
+  "appId": "com.hangeulstudy.app",
+  "appName": "Hangeul practice",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}

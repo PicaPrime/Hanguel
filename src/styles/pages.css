@@ -1857,6 +1857,20 @@ button.hw-write__cell:disabled {
   flex-basis: 100%;
   margin: 0;
 }
+.account {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding-block: 4px 12px;
+}
+.account p {
+  margin: 0;
+}
+.account__actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 
 /* ---------- Not found ---------- */
 

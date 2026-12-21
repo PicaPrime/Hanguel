@@ -4,12 +4,14 @@ import { ALL_ITEMS } from '../data/lessons.js';
 import { num, t, tx } from '../i18n/index.js';
 import { AUDIO_VOICES, audioVoice, hasClips } from '../lib/audio.js';
 import { isDue } from '../lib/srs.js';
+import { useAccount } from '../state/AccountContext.jsx';
 import { useProgress } from '../state/ProgressContext.jsx';
 import LanguageSwitch from './LanguageSwitch.jsx';
 import VoiceNotice from './VoiceNotice.jsx';
 
 export default function Layout() {
   const { items, settings, updateSettings } = useProgress();
+  const account = useAccount();
   // Recorded clips are published with the app, so their credit shows whenever they exist.
   const clipVoice = audioVoice(settings.audioVoice);
   const credit = hasClips(clipVoice) ? AUDIO_VOICES[clipVoice].credit : null;
@@ -108,7 +110,10 @@ export default function Layout() {
       </main>
       <footer className="footer">
         <p>
-          {t('Progress is saved in this browser only.')}
+          {account.user ? t('Progress is saved to your account.') : t('Progress is saved in this browser only.')}
+          {account.available && account.ready && !account.user && (
+            <> {tx('<link>Sign in</link> to keep it on all your devices.', { link: <Link to="/settings#account" /> })}</>
+          )}
           {credit && (
             <>
               {' '}

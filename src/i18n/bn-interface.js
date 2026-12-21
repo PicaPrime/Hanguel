@@ -24,6 +24,8 @@ export default {
   Settings: 'সেটিংস',
   '{n} due': '{n}টি বাকি',
   'Progress is saved in this browser only.': 'আপনার অগ্রগতি শুধু এই ব্রাউজারেই জমা থাকে।',
+  'Progress is saved to your account.': 'আপনার অগ্রগতি আপনার অ্যাকাউন্টে জমা থাকে।',
+  '<link>Sign in</link> to keep it on all your devices.': 'সব ডিভাইসে পেতে <link>সাইন ইন করুন</link>।',
   'Korean voice ({name}) by {link}.': 'কোরিয়ান কণ্ঠ ({name}): {link}।',
   'This browser can’t play speech.': 'এই ব্রাউজার কথা শোনাতে পারে না।',
   'No Korean voice on this device, so sound is off.': 'এই ডিভাইসে কোরিয়ান কণ্ঠ নেই, তাই শব্দ বন্ধ।',
@@ -664,6 +666,23 @@ export default {
   'Reset progress': 'অগ্রগতি মুছুন',
   'Keep my progress': 'অগ্রগতি রেখে দিন',
   'Reset progress…': 'অগ্রগতি মুছুন…',
+  'Progress is saved on this device and in your account.': 'অগ্রগতি এই ডিভাইসে এবং আপনার অ্যাকাউন্টে জমা থাকে।',
+
+  /* ---------- Account ---------- */
+  'Sign in with Google to keep your progress in your account and carry it between this website and the Android app.':
+    'Google দিয়ে সাইন ইন করলে আপনার অগ্রগতি অ্যাকাউন্টে জমা থাকবে, আর এই ওয়েবসাইট ও Android অ্যাপ—দুই জায়গাতেই পাবেন।',
+  'Sign in with Google': 'Google দিয়ে সাইন ইন করুন',
+  'Sign-in didn’t work: {message}': 'সাইন ইন হয়নি: {message}',
+  'Signed in as {name}.': '{name} হিসেবে সাইন ইন করা আছে।',
+  'Saving to your account…': 'অ্যাকাউন্টে জমা হচ্ছে…',
+  'Saved to your account.': 'অ্যাকাউন্টে জমা হয়েছে।',
+  'Can’t reach your account right now. Your progress is safe on this device and is saved when you’re back online.':
+    'এখন অ্যাকাউন্টে পৌঁছানো যাচ্ছে না। আপনার অগ্রগতি এই ডিভাইসে নিরাপদে আছে, ইন্টারনেট ফিরলে জমা হবে।',
+  'Sign out? Your progress stays in your account and is removed from this device.':
+    'সাইন আউট করবেন? আপনার অগ্রগতি অ্যাকাউন্টে থেকে যাবে, শুধু এই ডিভাইস থেকে মুছে যাবে।',
+  'Sign out': 'সাইন আউট করুন',
+  'Sign out…': 'সাইন আউট…',
+  'Stay signed in': 'সাইন ইন থাকুন',
 
   /* ---------- Not found ---------- */
   'This page doesn’t exist': 'এই পাতাটি নেই',

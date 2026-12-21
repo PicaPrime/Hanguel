@@ -25,6 +25,13 @@ const initialState = {
     hideMap: false, // the app map on the home page
     practice: null, // the last practice choices: { mode, set, size }
   },
+  // For syncing with the learner's account (src/lib/sync.js): when anything
+  // last changed, when the settings last changed, when progress was last reset,
+  // and which account this device's progress belongs to (null: nobody signed in).
+  updatedAt: 0,
+  settingsAt: 0,
+  resetAt: 0,
+  owner: null,
 };
 
 function load() {
@@ -40,7 +47,15 @@ function load() {
 const ProgressContext = createContext(null);
 
 export function ProgressProvider({ children }) {
-  const [state, setState] = useState(load);
+  const [state, replaceState] = useState(load);
+
+  // Every change the learner makes is stamped, so a merge can tell which copy is newer.
+  const setState = useCallback((change) => {
+    replaceState((s) => {
+      const next = change(s);
+      return next === s ? s : { ...next, updatedAt: Date.now() };
+    });
+  }, []);
 
   useEffect(() => {
     try {
@@ -56,7 +71,7 @@ export function ProgressProvider({ children }) {
       items: { ...s.items, [itemId]: grade(s.items[itemId], correct, Date.now(), opts) },
       streak: bumpStreak(s.streak),
     }));
-  }, []);
+  }, [setState]);
 
   const markVisited = useCallback((lessonId, section) => {
     const k = `${lessonId}:${section}`;
@@ -66,12 +81,12 @@ export function ProgressProvider({ children }) {
         ? s
         : { ...s, visited: { ...s.visited, [k]: true }, last: { lessonId, section } },
     );
-  }, []);
+  }, [setState]);
 
   const addWriting = useCallback((lessonId, char) => {
     const k = `${lessonId}:${char}`;
     setState((s) => ({ ...s, writing: { ...s.writing, [k]: (s.writing[k] ?? 0) + 1 } }));
-  }, []);
+  }, [setState]);
 
   const addSaying = useCallback((lessonId, char) => {
     const k = `${lessonId}:${char}`;
@@ -80,12 +95,12 @@ export function ProgressProvider({ children }) {
       saying: { ...s.saying, [k]: (s.saying[k] ?? 0) + 1 },
       streak: bumpStreak(s.streak),
     }));
-  }, []);
+  }, [setState]);
 
   const markReadAloud = useCallback((lessonId, syllable) => {
     const k = `${lessonId}:${syllable}`;
     setState((s) => ({ ...s, readAloud: { ...s.readAloud, [k]: true }, streak: bumpStreak(s.streak) }));
-  }, []);
+  }, [setState]);
 
   const finishRound = useCallback((roundId, right, total) => {
     setState((s) => ({
@@ -93,18 +108,37 @@ export function ProgressProvider({ children }) {
       reading: { ...s.reading, [roundId]: { best: Math.max(right, s.reading[roundId]?.best ?? 0), total } },
       streak: bumpStreak(s.streak),
     }));
-  }, []);
+  }, [setState]);
 
   const updateSettings = useCallback((patch) => {
-    setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
-  }, []);
+    setState((s) => ({ ...s, settings: { ...s.settings, ...patch }, settingsAt: Date.now() }));
+  }, [setState]);
 
   const resetProgress = useCallback(() => {
-    setState((s) => ({ ...initialState, settings: s.settings }));
-  }, []);
+    // resetAt tells the account and the learner's other devices to drop what came before.
+    setState((s) => ({
+      ...initialState,
+      settings: s.settings,
+      settingsAt: s.settingsAt,
+      owner: s.owner,
+      resetAt: Date.now(),
+    }));
+  }, [setState]);
 
   const value = useMemo(
-    () => ({ ...state, record, markVisited, addWriting, addSaying, markReadAloud, finishRound, updateSettings, resetProgress }),
+    () => ({
+      ...state,
+      record,
+      markVisited,
+      addWriting,
+      addSaying,
+      markReadAloud,
+      finishRound,
+      updateSettings,
+      resetProgress,
+      // For the account sync only: swaps in a merged copy without stamping it as a new change.
+      replaceState,
+    }),
     [state, record, markVisited, addWriting, addSaying, markReadAloud, finishRound, updateSettings, resetProgress],
   );
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;

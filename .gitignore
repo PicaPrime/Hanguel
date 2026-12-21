@@ -9,3 +9,5 @@ dist/
 
 # Clips for the audio service comparison (scripts/audio/compare.mjs)
 public/audio-compare/
+
+!.env.example

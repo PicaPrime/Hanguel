@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import AccountPanel from '../components/AccountPanel.jsx';
 import SpeakCheck from '../components/SpeakCheck.jsx';
 import { num, t, tx } from '../i18n/index.js';
 import { AUDIO_VOICES, audioVoice, hasClips } from '../lib/audio.js';
 import { useSpeech } from '../speech/SpeechContext.jsx';
 import { installOnDevice, onDeviceStatus, recognitionSupported } from '../speech/useRecognizer.js';
+import { useAccount } from '../state/AccountContext.jsx';
 import { useProgress } from '../state/ProgressContext.jsx';
 
 const MIC_TEST = {
@@ -56,6 +58,7 @@ const detectOS = () => {
 export default function Settings() {
   const { settings, updateSettings, resetProgress } = useProgress();
   const { status, voices, voice, setVoice, speak, audible, recorded } = useSpeech();
+  const account = useAccount();
   const clipVoice = AUDIO_VOICES[audioVoice(settings.audioVoice)];
   const haveClips = hasClips(audioVoice(settings.audioVoice));
   const [device, setDevice] = useState('checking');
@@ -281,7 +284,12 @@ export default function Settings() {
 
       <section className="panel" aria-labelledby="data-title">
         <h2 id="data-title">{t('Your progress')}</h2>
-        <p>{t('Progress is saved in this browser on this device. Clearing browser data removes it.')}</p>
+        <p>
+          {account.user
+            ? t('Progress is saved on this device and in your account.')
+            : t('Progress is saved in this browser on this device. Clearing browser data removes it.')}
+        </p>
+        <AccountPanel />
         {confirmReset ? (
           <div className="confirm" role="alertdialog" aria-labelledby="reset-q">
             <p id="reset-q">{t('Reset all progress, review schedules and homework? This can’t be undone.')}</p>
