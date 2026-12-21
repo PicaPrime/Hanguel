@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { ALL_ITEMS } from '../data/lessons.js';
 import { num, t } from '../i18n/index.js';
@@ -22,12 +22,35 @@ export default function Layout() {
   const onMap = pathname === '/' && hash === '#map';
   const onLessons = pathname === '/' && !onMap;
 
+  // The full link names take more room in English than in Bangla, and a review count adds more.
+  // Rather than guess a width per language, try the full names and use the short ones when the
+  // links would wrap or push the language switch off the line. Measured from the full names each
+  // time, inside one frame, so nothing flickers and the choice can't flip back and forth.
+  const barRef = useRef(null);
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return undefined;
+    const fit = () => {
+      bar.classList.remove('topbar--compact');
+      const brand = bar.querySelector('.brand');
+      const links = [...bar.querySelectorAll('.topnav > a')];
+      const rows = new Set(links.map((a) => a.offsetTop)).size;
+      const dropped = bar.querySelector('.lang-switch').offsetTop >= brand.offsetTop + brand.offsetHeight;
+      bar.classList.toggle('topbar--compact', rows > 1 || dropped);
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(bar);
+    return () => watch.disconnect();
+  }, [due]);
+
   return (
     <div className="shell">
       <a href="#main" className="skip">
         {t('Skip to content')}
       </a>
-      <header className="topbar">
+      {/* topbar--compact is set by the fit check above, not by React, so this className stays fixed. */}
+      <header className="topbar" ref={barRef}>
         <Link to="/" className="brand" aria-label={t('Hangeul practice, home')}>
           <span className="brand__mark" lang="ko" aria-hidden="true">
             한

@@ -473,6 +473,10 @@
   flex-wrap: wrap;
   align-items: center;
 }
+/* A text link standing on its own line still needs a fingertip-sized target. */
+.pad__paper {
+  min-height: var(--tap);
+}
 .pad__count {
   margin: 0;
   color: var(--mute);
@@ -663,6 +667,12 @@
   min-width: 36px;
   padding: 0 10px;
 }
+@media (pointer: coarse) {
+  .segmented--small button {
+    min-height: var(--tap);
+    min-width: var(--tap);
+  }
+}
 
 .toggle {
   display: inline-flex;
@@ -672,6 +682,7 @@
   cursor: pointer;
 }
 .toggle input {
+  flex: none; /* a long label, in either language, must not squeeze the box */
   width: 20px;
   height: 20px;
   accent-color: var(--blue);

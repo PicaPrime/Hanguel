@@ -2011,6 +2011,16 @@ button.hw-write__cell:disabled {
     gap: 2px 8px;
     margin-bottom: 16px;
   }
+  /* The numbered squares stay small so six fit on one line at 320px; each also takes taps in half the
+     gap on either side, so the whole row is tappable and no tap lands on a neighbour. */
+  .steps__dot:not(.is-current) {
+    position: relative;
+  }
+  .steps__dot:not(.is-current)::after {
+    content: '';
+    position: absolute;
+    inset: 0 -4px;
+  }
   .steps__dot:not(.is-current) .steps__label {
     position: absolute;
     width: 1px;
