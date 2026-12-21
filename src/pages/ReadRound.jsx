@@ -51,7 +51,7 @@ function ReadRound({ round, visit }) {
   const [state, dispatch] = useReducer(roundReducer, null, () => loadRound(visit) ?? startRound(round));
   const [result, setResult] = useState(null); // { correct, headline, detail, picked }
   const { finishRound, settings } = useProgress();
-  const { speak, stop, audible } = useSpeech();
+  const { speak, stop, canSay } = useSpeech();
   const { phase, i } = state;
 
   useEffect(() => {
@@ -83,7 +83,7 @@ function ReadRound({ round, visit }) {
     if (result) return;
     setResult(r);
     dispatch({ type: 'answer', correct: r.correct });
-    if (audible && !settings.noAudio) speak(sound);
+    if (canSay(sound) && !settings.noAudio) speak(sound);
   };
 
   if (phase === 'done') {

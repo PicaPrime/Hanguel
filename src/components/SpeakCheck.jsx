@@ -26,7 +26,7 @@ const noteSeen = () => {
 /** With `repeat`, the same word is said several times: the microphone stays on offer after a right answer. */
 export default function SpeakCheck({ item, onDone, onBlocked, compact = false, repeat = false }) {
   const { settings } = useProgress();
-  const { speak, stop, audible } = useSpeech();
+  const { speak, stop, canSay } = useSpeech();
   const rec = useRecognizer({ onDevice: settings.onDevice });
   const [result, setResult] = useState(null);
   const [tries, setTries] = useState(0);
@@ -195,7 +195,7 @@ export default function SpeakCheck({ item, onDone, onBlocked, compact = false, r
           <button type="button" className="btn btn--primary btn--small" onClick={listen}>
             <MicIcon width={18} height={18} /> {t('Try again')}
           </button>
-          {audible && (
+          {canSay(target) && (
             <button type="button" className="btn btn--quiet btn--small" onClick={() => speak(target)}>
               <SpeakerIcon width={18} height={18} /> {t('Hear it')}
             </button>

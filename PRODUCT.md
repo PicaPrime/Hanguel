@@ -26,14 +26,14 @@ The curriculum builds Hangeul up in a fixed order, starting with "Korean Introdu
 - "Learn writing", also in the top bar, is the one place letters are animated: every letter drawn stroke by stroke, with a pad to trace it on. Lesson pages show still letters and link to it. Lesson homework is spoken: say each letter five times.
 - Missed and due items come back on a spaced-repetition schedule (Leitner boxes, from 10 minutes up to 16 days).
 - Typing works from a Korean keyboard, an English keyboard mapped to the standard dubeolsik layout, or the on-screen keyboard.
-- Voice depends on the browser and device: a Korean speech voice may need installing (often on Windows), and speech recognition works in Chrome, Edge and Safari but not Firefox, where record-and-compare is offered instead.
+- Lesson sound is recorded in advance (one female voice, Sohee, made with ElevenLabs), so it works on any device. Korean the learner types is read by the device voice, which may need installing (often on Windows). Speech recognition works in Chrome, Edge and Safari but not Firefox, where record-and-compare is offered instead.
 - Learners can switch off speaking or listening questions when they can't use sound.
 
 ## Capabilities and Constraints
 
 - React with React Router, in plain JavaScript (no TypeScript), built with Vite. Static site; no backend.
 - Progress, streak and settings are stored in the browser's local storage only.
-- Speech uses the browser's Web Speech API. In Chrome and Edge, recognised speech is sent to the browser maker's service; recordings for record-and-compare never leave the page.
+- Recorded clips are static MP3 files in `public/audio/`; the device voice and speech recognition use the browser's Web Speech API. In Chrome and Edge, recognised speech is sent to the browser maker's service; recordings for record-and-compare never leave the page.
 - Current content: Lesson 1 (the ten basic vowels), Lesson 2 (the eleven compound vowels), Lesson 3 (the 14 basic consonants) and Lesson 4 (the five double consonants, and reading whole words).
 - Roadmap: add lessons until the whole of Hangeul is covered (final consonants and beyond).
 - Terminology: the app uses "Hangeul" for the alphabet in its interface (হাঙ্গুল in Bangla).

@@ -24,6 +24,7 @@ export default {
   Settings: 'সেটিংস',
   '{n} due': '{n}টি বাকি',
   'Progress is saved in this browser only.': 'আপনার অগ্রগতি শুধু এই ব্রাউজারেই জমা থাকে।',
+  'Korean voice ({name}) by {link}.': 'কোরিয়ান কণ্ঠ ({name}): {link}।',
   'This browser can’t play speech.': 'এই ব্রাউজার কথা শোনাতে পারে না।',
   'No Korean voice on this device, so sound is off.': 'এই ডিভাইসে কোরিয়ান কণ্ঠ নেই, তাই শব্দ বন্ধ।',
   'Add one': 'কণ্ঠ যোগ করুন',
@@ -616,6 +617,14 @@ export default {
   'Korean voice: {name}': 'কোরিয়ান কণ্ঠ: {name}',
   'No Korean voice on this device.': 'এই ডিভাইসে কোরিয়ান কণ্ঠ নেই।',
   'Listening: the Korean voice': 'শোনা: কোরিয়ান কণ্ঠ',
+  'Which voice reads Korean': 'কোন কণ্ঠে কোরিয়ান শুনবেন',
+  'Recorded voice: {name} (recommended)': 'রেকর্ড করা কণ্ঠ: {name} (প্রস্তাবিত)',
+  'Every letter and word in the lessons, recorded in advance. Works on any device.':
+    'পাঠের প্রতিটি বর্ণ আর শব্দ আগে থেকেই রেকর্ড করা। যেকোনো ডিভাইসে চলে।',
+  'This device’s voice': 'এই ডিভাইসের কণ্ঠ',
+  'The Korean voice built into your browser or system.': 'আপনার ব্রাউজার বা সিস্টেমে থাকা কোরিয়ান কণ্ঠ।',
+  'Korean you type yourself, such as in the syllable splitter, has no recording, so this device’s voice reads it.':
+    'আপনি নিজে যে কোরিয়ান লেখেন, যেমন বর্ণে ভাঙার বাক্সে, তার রেকর্ডিং নেই, তাই সেটি এই ডিভাইসের কণ্ঠ পড়ে শোনায়।',
   Voice: 'কণ্ঠ',
   'Speed: {rate}×': 'গতি: {rate}×',
   'Test the voice': 'কণ্ঠ পরীক্ষা করুন',

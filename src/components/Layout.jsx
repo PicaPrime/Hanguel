@@ -1,14 +1,18 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { ALL_ITEMS } from '../data/lessons.js';
-import { num, t } from '../i18n/index.js';
+import { num, t, tx } from '../i18n/index.js';
+import { AUDIO_VOICES, audioVoice, hasClips } from '../lib/audio.js';
 import { isDue } from '../lib/srs.js';
 import { useProgress } from '../state/ProgressContext.jsx';
 import LanguageSwitch from './LanguageSwitch.jsx';
 import VoiceNotice from './VoiceNotice.jsx';
 
 export default function Layout() {
-  const { items, updateSettings } = useProgress();
+  const { items, settings, updateSettings } = useProgress();
+  // Recorded clips are published with the app, so their credit shows whenever they exist.
+  const clipVoice = audioVoice(settings.audioVoice);
+  const credit = hasClips(clipVoice) ? AUDIO_VOICES[clipVoice].credit : null;
   const { pathname, hash, key } = useLocation();
   const due = ALL_ITEMS.filter((i) => isDue(items[i.id])).length;
 
@@ -103,7 +107,22 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="footer">
-        <p>{t('Progress is saved in this browser only.')}</p>
+        <p>
+          {t('Progress is saved in this browser only.')}
+          {credit && (
+            <>
+              {' '}
+              {tx('Korean voice ({name}) by {link}.', {
+                name: AUDIO_VOICES[clipVoice].label,
+                link: (
+                  <a href={credit.url} target="_blank" rel="noreferrer">
+                    {credit.name}
+                  </a>
+                ),
+              })}
+            </>
+          )}
+        </p>
       </footer>
     </div>
   );
