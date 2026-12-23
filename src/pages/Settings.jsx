@@ -289,7 +289,13 @@ export default function Settings() {
             ? t('Progress is saved on this device and in your account.')
             : t('Progress is saved in this browser on this device. Clearing browser data removes it.')}
         </p>
-        <AccountPanel />
+        {account.available ? (
+          <AccountPanel />
+        ) : (
+          <p id="account">
+            {t('Logging in isn’t set up on this copy of the app yet, so progress stays on this device.')}
+          </p>
+        )}
         {confirmReset ? (
           <div className="confirm" role="alertdialog" aria-labelledby="reset-q">
             <p id="reset-q">{t('Reset all progress, review schedules and homework? This can’t be undone.')}</p>

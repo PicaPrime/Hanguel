@@ -31,13 +31,15 @@ The built site is fully static. If you host it anywhere other than the domain ro
 
 ## Finding your way around
 
-The home page has an **app map** above the lessons: a tree of every area and what it's for, with "Start here" for new learners and "You left off here" for returning ones. It can be hidden, and **App map** in the top bar brings it back. Its branches are in `src/data/appMap.js`; keep their names the same as the top bar.
+The home page has an **app map** above the lessons: a tree of every area and what it's for, with "Start here" for new learners and "You left off here" for returning ones. **Hide the map** folds it away and **Show the map** in the same place brings it back. Its branches are in `src/data/appMap.js`; keep their names the same as the top bar.
+
+At the right of the top bar are **Log in** (Google sign-in, which becomes **Account** once you're signed in), the language switch, and a gear that opens **Voice & settings**. Until Supabase is set up, Log in opens the settings page, which says so.
 
 **Roadmap** in the top bar shows Hangeul in eight stages, from the first vowels to sound changes. Each stage says what it covers, why it comes there and how to tell you're ready to move on, and counts the letters you know. Stages 5 to 7 have no lesson yet and say so. Stages are in `src/data/roadmap.js`. When you add a lesson for one, give the stage its `lesson` id and remove `soon`.
 
 ## English and Bangla
 
-The **EN | বাংলা** switch at the right of the top bar changes the whole app: pages, lessons, word meanings, hints and answer feedback. The choice is remembered in this browser, and progress is the same in both. Korean stays Korean, and "type the sound" answers are still typed in English letters.
+The **EN | বাংলা** switch, between Log in and the gear in the top bar, changes the whole app: pages, lessons, word meanings, hints and answer feedback. The choice is remembered in this browser, and progress is the same in both. Korean stays Korean, and "type the sound" answers are still typed in English letters.
 
 English is written in the code, wrapped in `t()` (`tn()` for lines with a count, `tx()` for lines with links or other elements in them), and doubles as the key to the Bangla line. Text in `src/data/` is translated by `localize()`, which only touches the fields listed in `src/i18n/index.js`. To add or change text:
 

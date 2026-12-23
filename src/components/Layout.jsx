@@ -6,11 +6,13 @@ import { AUDIO_VOICES, audioVoice, hasClips } from '../lib/audio.js';
 import { isDue } from '../lib/srs.js';
 import { useAccount } from '../state/AccountContext.jsx';
 import { useProgress } from '../state/ProgressContext.jsx';
+import AccountButton from './AccountButton.jsx';
+import { GearIcon } from './Icons.jsx';
 import LanguageSwitch from './LanguageSwitch.jsx';
 import VoiceNotice from './VoiceNotice.jsx';
 
 export default function Layout() {
-  const { items, settings, updateSettings } = useProgress();
+  const { items, settings } = useProgress();
   const account = useAccount();
   // Recorded clips are published with the app, so their credit shows whenever they exist.
   const clipVoice = audioVoice(settings.audioVoice);
@@ -24,13 +26,11 @@ export default function Layout() {
     else window.scrollTo(0, 0);
   }, [pathname, hash, hash && key]);
 
-  // The map and the lessons are two parts of the home page, so only one is marked as current.
-  const onMap = pathname === '/' && hash === '#map';
-  const onLessons = pathname === '/' && !onMap;
+  const onLessons = pathname === '/';
 
   // The full link names take more room in English than in Bangla, and a review count adds more.
   // Rather than guess a width per language, try the full names and use the short ones when the
-  // links would wrap or push the language switch off the line. Measured from the full names each
+  // links would wrap or push the buttons at the right off the line. Measured from the full names each
   // time, inside one frame, so nothing flickers and the choice can't flip back and forth.
   const barRef = useRef(null);
   useLayoutEffect(() => {
@@ -41,14 +41,14 @@ export default function Layout() {
       const brand = bar.querySelector('.brand');
       const links = [...bar.querySelectorAll('.topnav > a')];
       const rows = new Set(links.map((a) => a.offsetTop)).size;
-      const dropped = bar.querySelector('.lang-switch').offsetTop >= brand.offsetTop + brand.offsetHeight;
+      const dropped = bar.querySelector('.topbar__tools').offsetTop >= brand.offsetTop + brand.offsetHeight;
       bar.classList.toggle('topbar--compact', rows > 1 || dropped);
     };
     fit();
     const watch = new ResizeObserver(fit);
     watch.observe(bar);
     return () => watch.disconnect();
-  }, [due]);
+  }, [due, account.ready, account.user]);
 
   return (
     <div className="shell">
@@ -64,15 +64,6 @@ export default function Layout() {
           <span className="brand__name">{t('Hangeul practice')}</span>
         </Link>
         <nav className="topnav" aria-label={t('Main')}>
-          <Link
-            to="/#map"
-            className={onMap ? 'active' : undefined}
-            aria-current={onMap ? 'true' : undefined}
-            onClick={() => updateSettings({ hideMap: false })}
-          >
-            <span className="topnav__long">{t('App map')}</span>
-            <span className="topnav__short">{t('Map')}</span>
-          </Link>
           <Link
             to="/#lessons"
             className={onLessons ? 'active' : undefined}
@@ -97,12 +88,14 @@ export default function Layout() {
             )}
           </NavLink>
           <NavLink to="/roadmap">{t('Roadmap')}</NavLink>
-          <NavLink to="/settings">
-            <span className="topnav__long">{t('Voice & settings')}</span>
-            <span className="topnav__short">{t('Settings')}</span>
-          </NavLink>
         </nav>
-        <LanguageSwitch />
+        <div className="topbar__tools">
+          <AccountButton />
+          <LanguageSwitch />
+          <NavLink to="/settings" className="icon-btn" aria-label={t('Voice & settings')} title={t('Voice & settings')}>
+            <GearIcon />
+          </NavLink>
+        </div>
       </header>
       <VoiceNotice />
       <main id="main" className="main">

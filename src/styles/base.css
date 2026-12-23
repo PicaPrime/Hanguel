@@ -187,6 +187,7 @@ a {
 }
 .brand__mark {
   display: grid;
+  flex: none;
   place-items: center;
   width: 38px;
   height: 38px;
@@ -198,7 +199,7 @@ a {
     linear-gradient(var(--grid), var(--grid)) center / 100% 1px no-repeat;
 }
 
-/* Sized so that the name, seven links, a review count and the language switch share one line. */
+/* Sized so that the name, five links, a review count and the buttons at the right share one line. */
 .topnav {
   display: flex;
   margin-inline: -7px;
@@ -226,12 +227,32 @@ a {
   text-underline-offset: 0.45em;
 }
 
+/* Log in, language and settings, always at the top right. */
+.topbar__tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Logging in stands apart from the two display controls beside it. */
+.topbar__tools > .btn {
+  margin-right: 32px;
+}
 .lang-switch {
   flex-wrap: nowrap;
 }
 .topbar .lang-switch button {
   min-height: 38px;
   font-size: 0.9375rem;
+}
+.topbar .icon-btn {
+  width: 38px;
+  height: 38px;
+  color: var(--mute);
+}
+.topbar .icon-btn:hover,
+.topbar .icon-btn.active {
+  border-color: var(--blue);
+  color: var(--blue);
 }
 
 .topnav__short {
@@ -244,14 +265,19 @@ a {
 .topbar--compact .topnav__short {
   display: inline;
 }
-/* Narrower than that, the links drop to their own line and the switch stays at the top right. */
-@media (max-width: 1039px) {
+/* Narrower than that, the links drop to their own line and the buttons stay at the top right. */
+@media (max-width: 979px) {
   .topnav {
     order: 1;
     width: calc(100% + 14px);
   }
-  .topbar .lang-switch button {
+  .topbar .lang-switch button,
+  .topbar .btn {
     min-height: var(--tap);
+  }
+  .topbar .icon-btn {
+    width: var(--tap);
+    height: var(--tap);
   }
 }
 @media (max-width: 600px) {
@@ -261,17 +287,63 @@ a {
   .topnav__short {
     display: inline;
   }
-  /* Seven links take two lines of a phone, in four even columns. */
+  /* The short names share one line of a phone. */
   .topnav {
-    display: grid;
-    grid-template-columns: repeat(4, auto);
     justify-content: space-between;
-    width: calc(100% + 16px);
-    gap: 0;
-    margin-inline: -8px;
+    width: calc(100% + 12px);
+    margin-inline: -6px;
   }
   .topnav a {
-    padding: 0 8px;
+    padding: 0 6px;
+  }
+  /* The name breaks onto two lines to make room for the buttons beside it. */
+  .brand {
+    flex: 1 1 0;
+    max-width: max-content;
+  }
+  .brand__name {
+    line-height: 1.2;
+  }
+  .topbar .btn {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 420px) {
+  .topbar {
+    column-gap: 6px;
+  }
+  .topbar__tools {
+    gap: 6px;
+  }
+  /* As much space as the name beside it leaves. */
+  .topbar__tools > .btn {
+    margin-right: clamp(6px, 100vw - 355px, 24px);
+  }
+  .topbar .btn,
+  .topbar .lang-switch button {
+    padding: 0 7px;
+    font-size: 0.875rem;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .topnav {
+    width: calc(100% + 8px);
+    margin-inline: -4px;
+  }
+  .topnav a {
+    padding: 0 4px;
+    gap: 4px;
+    font-size: 0.875rem;
+  }
+}
+/* On the narrowest phones the mark stands alone; it still carries the name for screen readers. */
+@media (max-width: 359px) {
+  .topbar__tools > .btn {
+    margin-right: 24px;
+  }
+  .brand__name {
+    display: none;
   }
 }
 
