@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, ReplayIcon } from '../components/Icons.jsx';
 import { SayPair, SaySquare, useSayPick } from '../components/SayButton.jsx';
 import StrokeOrder from '../components/StrokeOrder.jsx';
 import WritingPad from '../components/WritingPad.jsx';
-import { BASIC_CONSONANTS, BASIC_VOWELS, COMPOUND_VOWELS, LESSONS } from '../data/lessons.js';
+import { BASIC_CONSONANTS, BASIC_VOWELS, COMPOUND_VOWELS, LESSONS, letterSay } from '../data/lessons.js';
 import { DOUBLE_CONSONANTS, readingLetter } from '../data/reading.js';
 import { t, tn, tx } from '../i18n/index.js';
 import { strokeCount } from '../lib/shape.js';
@@ -77,7 +77,7 @@ export default function Write() {
             className={`letter-picker__key${l === letter ? ' is-on' : ''}`}
             onClick={() => {
               pick(l.char);
-              say(l.syllable);
+              say(letterSay(l.char));
             }}
           >
             {l.char}
@@ -96,7 +96,7 @@ export default function Write() {
             {/[ㅇㅎ]/.test(letter.char) && ` ${t('The circle is one stroke, drawn anticlockwise from the top.')}`}
           </p>
           <div ref={square} className="write__square">
-            <SaySquare text={letter.syllable} size="pad">
+            <SaySquare text={letterSay(letter.char)} size="pad">
               <StrokeOrder key={`${letter.char}-${run}`} letter={letter.char} />
             </SaySquare>
           </div>
@@ -104,7 +104,7 @@ export default function Write() {
             <button type="button" className="btn btn--primary" onClick={() => setRun((r) => r + 1)}>
               <ReplayIcon width={18} height={18} /> {t('Watch again')}
             </button>
-            <SayPair text={letter.syllable} />
+            <SayPair text={letterSay(letter.char)} />
           </div>
           <div className="write__actions">
             <button type="button" className="btn btn--quiet" onClick={() => step(-1)}>

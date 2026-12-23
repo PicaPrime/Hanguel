@@ -495,7 +495,7 @@ export default {
   'Round {number} progress': 'রাউন্ড {number}-এর অগ্রগতি',
   'New letters': 'নতুন বর্ণ',
   'Tap a letter to hear it.': 'শুনতে বর্ণে চাপ দিন।',
-  'Consonants are said with an “a” after them.': 'ব্যঞ্জনবর্ণের পরে একটি “আ” জুড়ে শোনানো হয়।',
+  'For a consonant, you hear its name.': 'ব্যঞ্জনবর্ণে চাপ দিলে তার নাম শোনা যায়।',
   'Meet the letters': 'বর্ণগুলো চিনে নিন',
   'Hear it in {syllable} [{roman}]': '{syllable} [{roman}]-এ শুনুন',
   'In print: {serif} {sans}': 'ছাপার হরফে: {serif} {sans}',

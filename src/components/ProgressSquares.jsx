@@ -1,5 +1,6 @@
 // Lesson progress as a row of practice squares: ruled for new, outlined in blue
 // while learning, filled with ink once known.
+import { isLetterItem, letterSay } from '../data/lessons.js';
 import { num, t } from '../i18n/index.js';
 import { stage } from '../lib/srs.js';
 import { useSpeech } from '../speech/SpeechContext.jsx';
@@ -22,7 +23,7 @@ export default function ProgressSquares({ items, records, size = 'sm' }) {
           className={`psq__cell psq__cell--${stages[i]}`}
           lang="ko"
           aria-hidden="true"
-          onClick={() => (silent ? tell() : speak(item.syllable))}
+          onClick={() => (silent ? tell() : speak(isLetterItem(item) ? letterSay(item.hangul) : item.syllable))}
         >
           {item.hangul}
         </span>

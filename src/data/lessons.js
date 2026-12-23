@@ -219,6 +219,11 @@ export const DOUBLE_CONSONANTS = localize([
   },
 ]).map((c) => ({ ...c, syllable: compose(c.char, 'ㅏ'), roman: romanize(compose(c.char, 'ㅏ')) }));
 
+const CONSONANT_NAMES = new Map([...BASIC_CONSONANTS, ...DOUBLE_CONSONANTS].map((c) => [c.char, c.name]));
+
+/** What tapping a letter on its own says: a consonant's name (ㄱ is 기역), a vowel with the silent ㅇ (ㅏ is 아). */
+export const letterSay = (char) => CONSONANT_NAMES.get(char) ?? withIeung(char);
+
 // Words: hangul, roman, meaning, source ('core' | 'extra'), optional romanAlt, note, speech (extra accepted transcripts).
 const LESSON1_WORDS = localize([
   { hangul: '아이', roman: 'a-i', meaning: 'child, kid', source: 'core' },

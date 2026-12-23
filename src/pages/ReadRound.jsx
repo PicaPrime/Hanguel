@@ -7,6 +7,7 @@ import { CheckIcon, CloseIcon } from '../components/Icons.jsx';
 import LetterShape from '../components/LetterShape.jsx';
 import { SayButton, SayPair, SaySquare } from '../components/SayButton.jsx';
 import WordBlocks from '../components/WordBlocks.jsx';
+import { letterSay } from '../data/lessons.js';
 import { getRound, lettersBefore, READING_ROUNDS, readingLetter } from '../data/reading.js';
 import { t, tx } from '../i18n/index.js';
 import { blockLetters } from '../lib/blocks.js';
@@ -197,7 +198,7 @@ function Intro({ round, onNext }) {
       <ul className="round__letters">
         {letters.map((l) => (
           <li key={l.char}>
-            <SaySquare text={l.syllable} label={`${l.char}, ${l.sound}`} size="sm">
+            <SaySquare text={letterSay(l.char)} label={`${l.char}, ${l.sound}`} size="sm">
               <span className="say-block__glyph" lang="ko">
                 {l.char}
               </span>
@@ -208,7 +209,7 @@ function Intro({ round, onNext }) {
       </ul>
       <p className="round__hint">
         {t('Tap a letter to hear it.')}
-        {letters.some((l) => l.kind === 'consonant') && ` ${t('Consonants are said with an “a” after them.')}`}
+        {letters.some((l) => l.kind === 'consonant') && ` ${t('For a consonant, you hear its name.')}`}
       </p>
       <div className="round__nav">
         <NextButton onClick={onNext}>{t('Meet the letters')}</NextButton>
@@ -221,7 +222,7 @@ function NewLetter({ letter, last, onNext, onBack }) {
   return (
     <>
       <div className="new-letter">
-        <SaySquare text={letter.syllable} size="lg">
+        <SaySquare text={letterSay(letter.char)} size="lg">
           <LetterShape letter={letter.char} />
         </SaySquare>
         <div>

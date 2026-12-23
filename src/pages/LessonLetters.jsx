@@ -6,6 +6,7 @@ import MouthShape from '../components/MouthShape.jsx';
 import { ProgressLegend } from '../components/ProgressSquares.jsx';
 import { Say, SayPair, SaySquare, useSayPick } from '../components/SayButton.jsx';
 import SpeakCheck from '../components/SpeakCheck.jsx';
+import { letterSay } from '../data/lessons.js';
 import { t, tx } from '../i18n/index.js';
 import { vowelOrientation, withIeung } from '../lib/hangul.js';
 import { stage } from '../lib/srs.js';
@@ -78,7 +79,7 @@ export default function LessonLetters() {
               className={`letter-picker__key letter-picker__key--${st}${i === index ? ' is-on' : ''}`}
               onClick={() => {
                 select(i);
-                say(isCons ? x.syllable : withIeung(x.char));
+                say(letterSay(x.char));
               }}
               lang="ko"
             >
@@ -93,7 +94,7 @@ export default function LessonLetters() {
 
       <section className="letter" id="letter-panel" role="tabpanel" aria-labelledby="letter-title">
         <div className="letter__visual">
-          <SaySquare text={syllable} size="xl">
+          <SaySquare text={withO ? syllable : letterSay(v.char)} size="xl">
             <LetterShape letter={v.char} {...pairing} />
           </SaySquare>
           <label className="toggle">
@@ -114,12 +115,12 @@ export default function LessonLetters() {
             </p>
           )}
           <div className="letter__sound">
-            <SayPair text={syllable} size="lg" />
+            <SayPair text={letterSay(v.char)} size="lg" />
             <p>
               {isCons ? (
                 <>
                   {tx('With ㅏ it reads {syllable} [{roman}]. The consonant is {sound}', {
-                    syllable: <strong lang="ko">{syllable}</strong>,
+                    syllable: <Say text={syllable} />,
                     roman: v.roman,
                     sound: <strong>{v.guide}</strong>,
                   })}

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router';
 import LetterShape from '../components/LetterShape.jsx';
 import { Say, SayBlock, SayButton, SaySquare, useSayPick, useSilent } from '../components/SayButton.jsx';
-import { BASIC_CONSONANTS, BASIC_VOWELS, CHART_VOWELS, DOUBLE_CONSONANTS } from '../data/lessons.js';
+import { BASIC_CONSONANTS, BASIC_VOWELS, CHART_VOWELS, DOUBLE_CONSONANTS, letterSay } from '../data/lessons.js';
 import { num, t, tx } from '../i18n/index.js';
 import { CHO, compose, decompose, romanize, withIeung } from '../lib/hangul.js';
 import { strokeCount } from '../lib/shape.js';
@@ -492,7 +492,7 @@ function RootShapes() {
             className={`chip chip--glyph${i === pick ? ' is-on' : ''}`}
             onClick={() => {
               setPick(i);
-              say(compose(x.root, 'ㅏ'));
+              say(letterSay(x.root));
             }}
             aria-pressed={i === pick}
             lang="ko"
@@ -507,11 +507,11 @@ function RootShapes() {
       <div className="caution">
         {r.family.map((c) => (
           <figure key={c} className="caution__item">
-            <SaySquare text={compose(c, 'ㅏ')} size="sm">
+            <SaySquare text={letterSay(c)} size="sm">
               <LetterShape letter={c} />
             </SaySquare>
             <figcaption lang="ko">
-              <Say text={compose(c, 'ㅏ')}>{c}</Say>
+              <Say text={letterSay(c)}>{c}</Say>
             </figcaption>
           </figure>
         ))}
