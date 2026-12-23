@@ -9,6 +9,7 @@ import LessonBuild from './pages/LessonBuild.jsx';
 import LessonDrills from './pages/LessonDrills.jsx';
 import PracticeSetup from './pages/PracticeSetup.jsx';
 import PracticeSession from './pages/PracticeSession.jsx';
+import Profile from './pages/Profile.jsx';
 import Read from './pages/Read.jsx';
 import ReadRound from './pages/ReadRound.jsx';
 import Review from './pages/Review.jsx';
@@ -42,6 +43,7 @@ export const router = createBrowserRouter([
       { path: 'review', element: <Review /> },
       { path: 'roadmap', element: <Roadmap /> },
       { path: 'settings', element: <Settings /> },
+      { path: 'profile', element: <Profile /> },
       { path: '*', element: <NotFound /> },
     ],
   },

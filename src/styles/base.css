@@ -226,6 +226,52 @@ a {
   text-underline-offset: 0.45em;
 }
 
+.topbar__end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.topbar__profile {
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  min-height: 38px;
+  color: var(--mute);
+  text-decoration: none;
+}
+.topbar__profile:hover .avatar,
+.topbar__profile.active .avatar {
+  border-color: var(--blue);
+}
+/* The learner's photo, or their first letter, written in a practice square like the logo's. */
+.avatar {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 1.125rem/1 var(--ui);
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.avatar--lg {
+  width: 112px;
+  height: 112px;
+  border-color: var(--blue);
+  font-size: 3rem;
+}
+.avatar--lg svg {
+  width: 48px;
+  height: 48px;
+}
+
 .lang-switch {
   flex-wrap: nowrap;
 }
@@ -260,6 +306,12 @@ a {
   }
   .topnav__short {
     display: inline;
+  }
+  /* On a narrow phone the name takes two lines, so the switch and the photo stay beside it. */
+  .brand {
+    flex: 1 1 0;
+    min-width: 0;
+    line-height: 1.25;
   }
   /* Seven links take two lines of a phone, in four even columns. */
   .topnav {

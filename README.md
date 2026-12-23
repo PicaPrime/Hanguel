@@ -111,12 +111,14 @@ If you already use a Korean keyboard, choose "I have a Korean keyboard" under an
 
 Progress, streak and settings are always saved on the device first, in local storage under `hangeul-study:v1`, so the app works offline. Voice & settings has a button to reset everything.
 
-Learners can also sign in with Google (Voice & settings → Your progress). Their progress is then kept in a shared Supabase database, and the website and the Android app use the same account. Each device merges its copy with the account's (`src/lib/sync.js`): the newest record of each item wins, visited pages are joined, counts and scores keep the higher value, and a reset on one device clears the others. The device's chosen voice and offline recognition stay on each device. Signing out clears the progress from that device; it stays in the account.
+Learners can also sign in with Google (the square at the top right, or Voice & settings → Your progress). Their progress is then kept in a shared Supabase database, and the website and the Android app use the same account. Each device merges its copy with the account's (`src/lib/sync.js`): the newest record of each item wins, visited pages are joined, counts and scores keep the higher value, and a reset on one device clears the others. The device's chosen voice and offline recognition stay on each device. Signing out clears the progress from that device; it stays in the account.
+
+Signed-in learners also have a profile page (`/profile`) with a name, a goal and a photo. Photos are cut to a 320 px square on the device and kept in a private `avatars` storage bucket that only their owner can open. Until they choose their own, the name and photo from Google are used.
 
 Without the Supabase settings the app works as before, with progress on the device only. To turn accounts on:
 
 1. Create a free project at [supabase.com](https://supabase.com).
-2. In the project's SQL editor, run `supabase/migrations/20261221000000_progress.sql`. It makes the `progress` table, and rules so each learner can only read and write their own row.
+2. In the project's SQL editor, run `supabase/migrations/20261221000000_progress.sql`. It makes the `progress` table, and rules so each learner can only read and write their own row. Then run `supabase/migrations/20261223000000_profiles.sql` the same way: it makes the `profiles` table and the private `avatars` bucket.
 3. Turn on Google sign-in: in [Google Cloud console](https://console.cloud.google.com), create an OAuth client ID of type *Web application* and add your Supabase callback URL (`https://<project>.supabase.co/auth/v1/callback`) under *Authorized redirect URIs*. No billing account is needed. Then in Supabase, go to Authentication → Sign In / Providers → Google, turn it on, and paste the client ID and secret.
 4. In Supabase, open Authentication → URL Configuration. Set the Site URL to where the website is hosted, and add these redirect URLs: `http://localhost:5173/**`, your website's address followed by `/**`, and `com.hangeulstudy.app://auth/callback` for the Android app.
 5. Copy `.env.example` to `.env.local`, fill in the project URL and publishable key, and restart `npm run dev`. On a host such as Vercel, add the same two values as environment variables.

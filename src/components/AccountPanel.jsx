@@ -3,11 +3,14 @@
 import { useState } from 'react';
 import { t } from '../i18n/index.js';
 import { useAccount } from '../state/AccountContext.jsx';
+import { useProfile } from '../state/ProfileContext.jsx';
 
 export default function AccountPanel() {
-  const { available, ready, user, name, email, status, error, signIn, signOut, syncNow } = useAccount();
+  const { available, ready, user, email, status, error, signIn, signOut, syncNow } = useAccount();
+  const { name } = useProfile();
   const [confirmOut, setConfirmOut] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [unsaved, setUnsaved] = useState(false);
 
   if (!available || !ready) return null;
 
@@ -55,6 +58,11 @@ export default function AccountPanel() {
     <div className="account" id="account">
       <p>{t('Signed in as {name}.', { name: name ? `${name} (${email})` : email })}</p>
       <div aria-live="polite">{statusLine}</div>
+      {unsaved && status === 'offline' && (
+        <p className="status-line status-line--bad" role="alert">
+          {t('You’re still signed in, because signing out now would lose progress that isn’t in your account yet.')}
+        </p>
+      )}
       {confirmOut ? (
         <div className="confirm" role="alertdialog" aria-labelledby="signout-q">
           <p id="signout-q">{t('Sign out? Your progress stays in your account and is removed from this device.')}</p>
@@ -64,7 +72,7 @@ export default function AccountPanel() {
             disabled={busy}
             onClick={async () => {
               setBusy(true);
-              await signOut();
+              setUnsaved(!(await signOut()));
               setBusy(false);
               setConfirmOut(false);
             }}

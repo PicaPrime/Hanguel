@@ -1872,6 +1872,62 @@ button.hw-write__cell:disabled {
   flex-wrap: wrap;
 }
 
+/* ---------- Profile ---------- */
+
+.profile-photo {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.profile-photo .account {
+  flex: 1 1 260px;
+  padding-block: 0;
+}
+.profile-form {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  width: 100%;
+}
+.profile-form p {
+  margin: 0;
+}
+.profile-form .field {
+  width: 100%;
+}
+.field label {
+  font-weight: 600;
+}
+.field input[type='text'],
+.field textarea {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.field textarea {
+  resize: vertical;
+}
+.profile-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+  margin: 0 0 16px;
+}
+.profile-stats dt {
+  color: var(--mute);
+  font-size: 0.9375rem;
+}
+.profile-stats dd {
+  margin: 0;
+  font-weight: 600;
+}
+
 /* ---------- Not found ---------- */
 
 .notfound {

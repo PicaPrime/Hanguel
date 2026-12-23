@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import AccountPanel from '../components/AccountPanel.jsx';
 import SpeakCheck from '../components/SpeakCheck.jsx';
 import { num, t, tx } from '../i18n/index.js';
@@ -290,6 +291,9 @@ export default function Settings() {
             : t('Progress is saved in this browser on this device. Clearing browser data removes it.')}
         </p>
         <AccountPanel />
+        {account.user && (
+          <p>{tx('Change your name and photo on <link>your profile</link>.', { link: <Link to="/profile" /> })}</p>
+        )}
         {confirmReset ? (
           <div className="confirm" role="alertdialog" aria-labelledby="reset-q">
             <p id="reset-q">{t('Reset all progress, review schedules and homework? This can’t be undone.')}</p>

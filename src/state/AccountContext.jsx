@@ -51,6 +51,10 @@ export function AccountProvider({ children }) {
 
   useEffect(() => {
     if (!supabase) return undefined;
+    // Reports a sign-in that came back to this page and failed (declined, or a link used twice).
+    supabase.auth.initialize().then(({ error: returnError }) => {
+      if (returnError) setError(returnError.message);
+    });
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setReady(true);
@@ -126,11 +130,14 @@ export function AccountProvider({ children }) {
       return undefined;
     }
     sync();
-    const onVisible = () => document.visibilityState === 'visible' && sync();
-    document.addEventListener('visibilitychange', onVisible);
+    const onVisibility = () => {
+      // Leaving: send what's waiting now, since a closed app never reaches the end of SYNC_DELAY.
+      if (document.visibilityState === 'visible' || latest.current.updatedAt > sentUpTo.current) sync();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('online', sync);
     return () => {
-      document.removeEventListener('visibilitychange', onVisible);
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('online', sync);
     };
   }, [userId, sync]);
@@ -166,13 +173,21 @@ export function AccountProvider({ children }) {
     if (signInError) setError(signInError.message);
   }, []);
 
-  /** Sign out: anything not yet stored is sent first, then this device's progress is cleared. */
+  /**
+   * Sign out of this device only: anything not yet stored is sent first, then
+   * this device's progress is cleared. Returns false, still signed in, when
+   * something couldn't be stored, since clearing it would lose it.
+   */
   const signOut = useCallback(async () => {
-    if (!supabase) return;
+    if (!supabase) return true;
+    while (running.current) await running.current;
     if (latest.current.updatedAt > sentUpTo.current) await sync();
-    await supabase.auth.signOut();
+    if (latest.current.updatedAt > sentUpTo.current) return false;
+    // Supabase's default would sign the learner out on their other devices too.
+    await supabase.auth.signOut({ scope: 'local' });
     sentUpTo.current = 0;
     replaceState((s) => withoutProgress(s));
+    return true;
   }, [sync, replaceState]);
 
   const value = useMemo(

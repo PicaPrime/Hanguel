@@ -673,6 +673,8 @@ export default {
     'Google দিয়ে সাইন ইন করলে আপনার অগ্রগতি অ্যাকাউন্টে জমা থাকবে, আর এই ওয়েবসাইট ও Android অ্যাপ—দুই জায়গাতেই পাবেন।',
   'Sign in with Google': 'Google দিয়ে সাইন ইন করুন',
   'Sign-in didn’t work: {message}': 'সাইন ইন হয়নি: {message}',
+  'You’re still signed in, because signing out now would lose progress that isn’t in your account yet.':
+    'আপনি এখনও সাইন ইন আছেন, কারণ এখন সাইন আউট করলে যে অগ্রগতি আপনার অ্যাকাউন্টে জমা হয়নি তা হারিয়ে যাবে।',
   'Signed in as {name}.': '{name} হিসেবে সাইন ইন করা আছে।',
   'Saving to your account…': 'অ্যাকাউন্টে জমা হচ্ছে…',
   'Saved to your account.': 'অ্যাকাউন্টে জমা হয়েছে।',
@@ -683,6 +685,38 @@ export default {
   'Sign out': 'সাইন আউট করুন',
   'Sign out…': 'সাইন আউট…',
   'Stay signed in': 'সাইন ইন থাকুন',
+
+  /* ---------- Profile ---------- */
+  'Sign in': 'সাইন ইন',
+  'Your profile': 'আপনার প্রোফাইল',
+  'Change your name and photo on <link>your profile</link>.':
+    'নাম আর ছবি বদলাতে <link>আপনার প্রোফাইলে</link> যান।',
+  'Your profile couldn’t be loaded, so it can’t be changed right now.':
+    'আপনার প্রোফাইল আনা যায়নি, তাই এখন বদলানো যাচ্ছে না।',
+  Account: 'অ্যাকাউন্ট',
+  'Accounts aren’t turned on in this version of the app.': 'অ্যাপের এই সংস্করণে অ্যাকাউন্ট চালু করা নেই।',
+  Photo: 'ছবি',
+  'Choose a photo': 'ছবি বেছে নিন',
+  'Change photo': 'ছবি বদলান',
+  'Use my Google photo': 'আমার Google-এর ছবি ব্যবহার করুন',
+  'Remove photo': 'ছবি সরান',
+  'The middle of the picture is used. Only you can see your photo.':
+    'ছবির মাঝের অংশটুকু নেওয়া হয়। আপনার ছবি শুধু আপনিই দেখতে পান।',
+  'Saving photo…': 'ছবি জমা হচ্ছে…',
+  'Photo saved.': 'ছবি জমা হয়েছে।',
+  'This file can’t be opened as a picture. Choose a JPG, PNG or WebP photo.':
+    'এই ফাইলটি ছবি হিসেবে খোলা যাচ্ছে না। JPG, PNG বা WebP ছবি বেছে নিন।',
+  'Your photo wasn’t saved. Check your internet connection and try again.':
+    'আপনার ছবি জমা হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।',
+  'About you': 'আপনার কথা',
+  'Why you’re learning Korean': 'কেন কোরিয়ান শিখছেন',
+  'Save profile': 'প্রোফাইল জমা দিন',
+  'Saving profile…': 'প্রোফাইল জমা হচ্ছে…',
+  'Profile saved.': 'প্রোফাইল জমা হয়েছে।',
+  'Your profile wasn’t saved. Check your internet connection and try again.':
+    'আপনার প্রোফাইল জমা হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।',
+  'Practice streak': 'টানা অনুশীলন',
+  'Practise today to start one.': 'শুরু করতে আজ অনুশীলন করুন।',
 
   /* ---------- Not found ---------- */
   'This page doesn’t exist': 'এই পাতাটি নেই',

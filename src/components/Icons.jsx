@@ -26,6 +26,13 @@ export const MicIcon = (p) => (
   </svg>
 );
 
+export const PersonIcon = (p) => (
+  <svg {...base} {...p}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21a8 8 0 0 1 16 0" />
+  </svg>
+);
+
 export const StopIcon = (p) => (
   <svg {...base} {...p}>
     <rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none" />

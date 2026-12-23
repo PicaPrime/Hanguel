@@ -10,6 +10,10 @@ create table if not exists public.progress (
 
 alter table public.progress enable row level security;
 
+-- Signed-in learners may use the table through the app; signed-out visitors may not.
+revoke all on public.progress from anon;
+grant select, insert, update, delete on public.progress to authenticated;
+
 -- A signed-in learner can see and change their own row, and nobody else's.
 create policy "Learners read their own progress"
   on public.progress for select to authenticated
