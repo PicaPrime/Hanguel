@@ -1,0 +1,101 @@
+/* Dev only: the blind voice comparison (/dev/compare-audio). */
+.compare {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+.compare__note,
+.compare__setup {
+  color: var(--mute);
+}
+.compare__setup pre {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 12px;
+  overflow-x: auto;
+  color: var(--ink);
+}
+.compare__rows {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+}
+.compare__row {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.compare__item {
+  display: flex;
+  flex-direction: column;
+}
+.compare__ko {
+  font-family: var(--glyph);
+  font-size: 2rem;
+  line-height: 1.2;
+}
+.compare__hint {
+  color: var(--mute);
+  font-size: 0.85rem;
+}
+.compare__lanes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-start;
+}
+.compare__lane {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+}
+.compare__lane.is-chosen {
+  border-color: var(--green);
+  background: var(--green-wash);
+}
+.compare__play {
+  min-width: 4.5rem;
+}
+.compare__play.is-playing {
+  color: var(--blue);
+  border-color: var(--blue);
+}
+.compare__pick {
+  min-height: 32px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.compare__pick[aria-checked='true'] {
+  border-color: var(--green);
+  color: var(--green);
+  font-weight: 600;
+}
+.compare__pick:disabled,
+.compare__play:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.compare__name {
+  max-width: 11rem;
+  font-size: 0.8rem;
+  color: var(--mute);
+}
+.compare__result {
+  margin-top: 24px;
+}
+@media (max-width: 560px) {
+  .compare__row {
+    grid-template-columns: 1fr;
+  }
+}

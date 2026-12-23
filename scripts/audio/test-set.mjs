@@ -1,0 +1,31 @@
+// The clips every service makes for the blind comparison. They stress what
+// beginners find hardest to hear: plain / aspirated / tense consonants, close
+// vowels, and lone syllables, which speech engines often misread.
+export const TEST_SET = [
+  { text: '가', note: 'plain g/k' },
+  { text: '카', note: 'aspirated k' },
+  { text: '까', note: 'tense kk' },
+  { text: '다', note: 'plain d/t' },
+  { text: '타', note: 'aspirated t' },
+  { text: '따', note: 'tense tt' },
+  { text: '바', note: 'plain b/p' },
+  { text: '파', note: 'aspirated p' },
+  { text: '빠', note: 'tense pp' },
+  { text: '자', note: 'plain j' },
+  { text: '차', note: 'aspirated ch' },
+  { text: '짜', note: 'tense jj' },
+  { text: '사', note: 'plain s' },
+  { text: '싸', note: 'tense ss' },
+  { text: '어', note: 'eo, open' },
+  { text: '오', note: 'o, rounded' },
+  { text: '애', note: 'ae' },
+  { text: '에', note: 'e' },
+  { text: '으', note: 'eu, flat lips' },
+  { text: '의', note: 'ui' },
+  { text: '외', note: 'oe, said “we”' },
+  { text: '위', note: 'wi' },
+  { text: '피자', note: 'word: pizza' },
+  { text: '어머니', note: 'word: mother' },
+  { text: '토끼', note: 'word: rabbit' },
+  { text: '찌개', note: 'word: stew' },
+];

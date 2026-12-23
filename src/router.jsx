@@ -48,4 +48,6 @@ export const router = createBrowserRouter([
   // Practice sessions and reading rounds get a focused screen without the site navigation.
   { path: '/practice/:lessonId', element: <PracticeSession />, errorElement: <NotFound /> },
   { path: '/read/:roundId', element: <ReadRound />, errorElement: <NotFound /> },
+  // Dev only, and left out of the built site: the blind test for choosing a recorded voice.
+  ...(import.meta.env.DEV ? [{ path: '/dev/compare-audio', lazy: () => import('./pages/dev/CompareAudio.jsx') }] : []),
 ]);

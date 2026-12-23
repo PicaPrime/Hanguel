@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "audio:compare": "node scripts/audio/compare.mjs",
     "audio:list": "node scripts/audio/collect.mjs",
     "audio:generate": "node scripts/audio/generate.mjs"
   },
