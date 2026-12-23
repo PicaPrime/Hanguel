@@ -576,7 +576,7 @@
   gap: 8px;
   max-width: var(--wrap);
   margin: 0 auto;
-  padding: 0 max(4vw, 16px);
+  padding: 0 var(--gutter);
   border-block: 1px solid var(--line);
   background: var(--surface);
 }
