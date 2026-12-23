@@ -32,7 +32,7 @@ The practice square is the only container. Anything that isn't a letter sits dir
 - Right and wrong never rest on colour alone: a miss is a dashed open square, and answered choices carry a tick or a cross.
 - Grading is honest: a romanization slip that makes another real syllable (yoyu for 요요) is a wrong vowel, not a typo, and the answer names the block that differs. A second try in the same session keeps the item in the first review box.
 - Dark mode is the same sheet at night: graphite paper, chalk-white ink, the grid still printed in blue. It follows the device setting.
-- Bangla is set in Hind Siliguri beside the Korean type, with taller headings so the signs above and below the letters don't touch, and Bangla digits throughout. The language switch is two joined cells at the top right, each named in its own language. Below 1040px the links move to their own line so the switch keeps that corner.
+- Bangla is set in Hind Siliguri beside the Korean type, with taller headings so the signs above and below the letters don't touch, and Bangla digits throughout. The language switch is two joined cells at the top right, each named in its own language. It sits between Log in, which becomes the learner's photo once they're signed in, and the settings gear. Below 980px the links move to their own line so these three keep that corner. The gear is the one icon-only link in the bar, so it carries its name as a label and tooltip.
 - On phones the six lesson sections are two rows of joined cells, so Practise is always in view; the lesson head is one line and the learn steps show numbers only.
 
 ## Why it works

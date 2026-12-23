@@ -290,7 +290,13 @@ export default function Settings() {
             ? t('Progress is saved on this device and in your account.')
             : t('Progress is saved in this browser on this device. Clearing browser data removes it.')}
         </p>
-        <AccountPanel />
+        {account.available ? (
+          <AccountPanel />
+        ) : (
+          <p id="account">
+            {t('Logging in isn’t set up on this copy of the app yet, so progress stays on this device.')}
+          </p>
+        )}
         {account.user && (
           <p>{tx('Change your name and photo on <link>your profile</link>.', { link: <Link to="/profile" /> })}</p>
         )}

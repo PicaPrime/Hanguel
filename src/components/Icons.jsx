@@ -33,6 +33,16 @@ export const PersonIcon = (p) => (
   </svg>
 );
 
+export const GearIcon = (p) => (
+  <svg {...base} {...p}>
+    <path
+      d="M10.3 3h3.4l.5 2.6 1.8 1 2.5-.9 1.7 3-2 1.7v2.2l2 1.7-1.7 3-2.5-.9-1.8 1-.5 2.6h-3.4l-.5-2.6-1.8-1-2.5.9-1.7-3 2-1.7v-2.2l-2-1.7 1.7-3 2.5.9 1.8-1z"
+      transform="translate(0 .5)"
+    />
+    <circle cx="12" cy="12" r="3" />
+  </svg>
+);
+
 export const StopIcon = (p) => (
   <svg {...base} {...p}>
     <rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor" stroke="none" />

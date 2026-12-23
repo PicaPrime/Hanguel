@@ -149,8 +149,9 @@ export function AccountProvider({ children }) {
     return () => clearTimeout(timer);
   }, [userId, progress.updatedAt, sync]);
 
+  /** Open Google's sign-in page. Returns false, with the reason in `error`, when it couldn't be opened. */
   const signIn = useCallback(async () => {
-    if (!supabase) return;
+    if (!supabase) return false;
     setError('');
     if (isNative) {
       // Google doesn't allow sign-in inside an app's web view, so it opens in a browser tab.
@@ -160,17 +161,18 @@ export function AccountProvider({ children }) {
       });
       if (signInError) {
         setError(signInError.message);
-        return;
+        return false;
       }
       const { Browser } = await import('@capacitor/browser');
       await Browser.open({ url: data.url });
-      return;
+      return true;
     }
     const { error: signInError } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: `${window.location.origin}${window.location.pathname}` },
     });
     if (signInError) setError(signInError.message);
+    return !signInError;
   }, []);
 
   /**

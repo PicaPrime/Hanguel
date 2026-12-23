@@ -12,7 +12,6 @@ export default {
   Main: 'প্রধান মেনু',
   Language: 'ভাষা',
   'App map': 'অ্যাপ ম্যাপ',
-  Map: 'ম্যাপ',
   Lessons: 'পাঠ',
   'Learn to read': 'পড়তে শিখুন',
   Read: 'পড়া',
@@ -21,7 +20,8 @@ export default {
   Review: 'রিভিশন',
   Roadmap: 'রোডম্যাপ',
   'Voice & settings': 'কণ্ঠ ও সেটিংস',
-  Settings: 'সেটিংস',
+  'Log in': 'লগইন',
+  Account: 'অ্যাকাউন্ট',
   '{n} due': '{n}টি বাকি',
   'Progress is saved in this browser only.': 'আপনার অগ্রগতি শুধু এই ব্রাউজারেই জমা থাকে।',
   'Progress is saved to your account.': 'আপনার অগ্রগতি আপনার অ্যাকাউন্টে জমা থাকে।',
@@ -669,6 +669,8 @@ export default {
   'Progress is saved on this device and in your account.': 'অগ্রগতি এই ডিভাইসে এবং আপনার অ্যাকাউন্টে জমা থাকে।',
 
   /* ---------- Account ---------- */
+  'Logging in isn’t set up on this copy of the app yet, so progress stays on this device.':
+    'অ্যাপের এই কপিতে লগইন এখনও চালু হয়নি, তাই অগ্রগতি এই ডিভাইসেই থাকছে।',
   'Sign in with Google to keep your progress in your account and carry it between this website and the Android app.':
     'Google দিয়ে সাইন ইন করলে আপনার অগ্রগতি অ্যাকাউন্টে জমা থাকবে, আর এই ওয়েবসাইট ও Android অ্যাপ—দুই জায়গাতেই পাবেন।',
   'Sign in with Google': 'Google দিয়ে সাইন ইন করুন',
@@ -687,13 +689,11 @@ export default {
   'Stay signed in': 'সাইন ইন থাকুন',
 
   /* ---------- Profile ---------- */
-  'Sign in': 'সাইন ইন',
   'Your profile': 'আপনার প্রোফাইল',
   'Change your name and photo on <link>your profile</link>.':
     'নাম আর ছবি বদলাতে <link>আপনার প্রোফাইলে</link> যান।',
   'Your profile couldn’t be loaded, so it can’t be changed right now.':
     'আপনার প্রোফাইল আনা যায়নি, তাই এখন বদলানো যাচ্ছে না।',
-  Account: 'অ্যাকাউন্ট',
   'Accounts aren’t turned on in this version of the app.': 'অ্যাপের এই সংস্করণে অ্যাকাউন্ট চালু করা নেই।',
   Photo: 'ছবি',
   'Choose a photo': 'ছবি বেছে নিন',
