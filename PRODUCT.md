@@ -26,7 +26,7 @@ The curriculum builds Hangeul up in a fixed order, starting with "Korean Introdu
 - "Learn writing", also in the top bar, is the one place letters are animated: every letter drawn stroke by stroke, with a pad to trace it on. Lesson pages show still letters and link to it. Lesson homework is spoken: say each letter five times.
 - Missed and due items come back on a spaced-repetition schedule (Leitner boxes, from 10 minutes up to 16 days).
 - Typing works from a Korean keyboard, an English keyboard mapped to the standard dubeolsik layout, or the on-screen keyboard.
-- Lesson sound is recorded in advance (one female voice, Sohee, made with ElevenLabs), so it works on any device. Korean the learner types is read by the device voice, which may need installing (often on Windows). Speech recognition works in Chrome, Edge and Safari but not Firefox, where record-and-compare is offered instead.
+- Lesson sound is recorded in advance (one female voice, Hana, made with ElevenLabs), so it works on any device. Korean the learner types is read by the device voice, which may need installing (often on Windows). Speech recognition works in Chrome, Edge and Safari but not Firefox, where record-and-compare is offered instead.
 - Learners can switch off speaking or listening questions when they can't use sound.
 
 ## Capabilities and Constraints

@@ -26,6 +26,8 @@
   /* Controls get a hint of a corner; squares and sections get none. */
   --radius: 3px;
   --wrap: 1040px;
+  /* Side margin: grows with small screens, then stops, so a big monitor never gets a narrower column. */
+  --gutter: clamp(16px, 4vw, 40px);
   --tap: 44px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -174,7 +176,7 @@ a {
   max-width: var(--wrap);
   width: 100%;
   margin: 0 auto;
-  padding: 14px max(4vw, 16px);
+  padding: 14px var(--gutter);
 }
 
 .brand {
@@ -325,6 +327,15 @@ a {
   .topnav a {
     padding: 0 8px;
   }
+  /* On the narrowest screens the app's name breaks onto two lines rather than push the language
+     switch off the top line. It still takes its full width whenever that fits. */
+  .brand {
+    flex: 1 1 0;
+    max-width: max-content;
+  }
+  .brand__name {
+    line-height: 1.2;
+  }
 }
 
 /* A count written into a filled square. */
@@ -346,7 +357,7 @@ a {
   width: 100%;
   max-width: var(--wrap);
   margin: 0 auto;
-  padding: clamp(12px, 3vw, 32px) max(4vw, 16px) 64px;
+  padding: clamp(12px, 3vw, 32px) var(--gutter) 64px;
 }
 
 .footer {
@@ -357,7 +368,7 @@ a {
 .footer p {
   max-width: var(--wrap);
   margin: 0 auto;
-  padding: 18px max(4vw, 16px);
+  padding: 18px var(--gutter);
 }
 
 /* ---------- Buttons ---------- */

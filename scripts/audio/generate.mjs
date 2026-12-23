@@ -5,7 +5,7 @@
 //
 //   npm run audio:generate -- --dry-run        what's missing and what it would cost
 //   npm run audio:generate                     make the missing clips (default voice)
-//   npm run audio:generate -- --voice=sohee    one voice
+//   npm run audio:generate -- --voice=hana     one voice
 //   npm run audio:generate -- --redo=가,카      make these again (a clip that sounded wrong)
 //
 // To add a voice (a male one, say), add it to VOICES, run this with --voice=<id>,
@@ -17,14 +17,16 @@ import { elevenlabs } from './providers/elevenlabs.mjs';
 import { clipFile } from '../../src/lib/clipFile.js';
 
 export const VOICES = {
-  sohee: {
-    label: 'Sohee',
+  hana: {
+    label: 'Hana',
     service: 'ElevenLabs',
     // Made on the ElevenLabs free plan: allowed for this free, non-commercial app only if ElevenLabs
     // is credited. The app shows this in its footer. A paid plan is needed before the app earns money.
     credit: { name: 'elevenlabs.io', url: 'https://elevenlabs.io' },
     provider: elevenlabs,
-    id: 'iMm0bAJIFo0IlJdGQId5',
+    // Our own designed voice, saved in the ElevenLabs account the key belongs to. The free plan's API
+    // refuses the shared library voices (402), so a new voice has to be designed too.
+    id: '3rwnaV9zEgVY5qHjMa6m',
     // 24 kHz at 48 kbps: clear enough for consonant bursts, about 5 KB a clip.
     options: { model: 'eleven_v4', format: 'mp3_24000_48', seed: 7 },
   },
