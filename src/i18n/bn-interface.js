@@ -5,6 +5,34 @@
 // Fixed terms: vowel স্বরবর্ণ, consonant ব্যঞ্জনবর্ণ, letter বর্ণ, syllable সিলেবল,
 // block ব্লক, stroke টান, vertical খাড়া, horizontal শোয়ানো, review রিভিশন.
 export default {
+  /* ---------- Privacy page ---------- */
+  Privacy: 'গোপনীয়তা',
+  'You can use the whole app without an account. It has no ads, and nothing in it follows what you do.':
+    'অ্যাকাউন্ট ছাড়াই পুরো অ্যাপ ব্যবহার করতে পারেন। এতে কোনো বিজ্ঞাপন নেই, আর আপনি কী করছেন তার ওপর নজর রাখার কিছুও নেই।',
+  'Last changed on 25 December 2026.': 'সর্বশেষ পরিবর্তন: ২৫ ডিসেম্বর ২০২৬।',
+  'On this device': 'এই ডিভাইসে',
+  'Your answers, review schedule, streak and settings are saved in this browser or app. Without an account they stay there. Resetting your progress in Settings, or clearing the browser’s data, removes them.':
+    'আপনার উত্তর, রিভিশনের সময়সূচি, টানা অনুশীলনের দিন আর সেটিংস এই ব্রাউজার বা অ্যাপেই জমা থাকে। অ্যাকাউন্ট না থাকলে এগুলো এখানেই থাকে। সেটিংস থেকে অগ্রগতি রিসেট করলে বা ব্রাউজারের ডেটা মুছলে এগুলো মুছে যায়।',
+  'If you sign in': 'সাইন ইন করলে',
+  'Signing in with Google stores these in your account, so your progress follows you between devices:':
+    'Google দিয়ে সাইন ইন করলে এগুলো আপনার অ্যাকাউন্টে জমা হয়, যাতে সব ডিভাইসে আপনার অগ্রগতি পান:',
+  'your email address, name and photo link, which Google gives us': 'আপনার ইমেইল ঠিকানা, নাম ও ছবির লিংক, যা Google আমাদের দেয়',
+  'the name, goal and photo you add to your profile': 'প্রোফাইলে আপনি যে নাম, লক্ষ্য ও ছবি দেন',
+  'your progress and settings': 'আপনার অগ্রগতি ও সেটিংস',
+  'They’re kept in a database run by Supabase. Other learners can’t see any of it. Whoever runs this app can open the database to keep it working. We don’t sell your details or use them for advertising.':
+    'এগুলো Supabase-এর চালানো ডেটাবেসে থাকে। অন্য শিক্ষার্থীরা এর কিছুই দেখতে পারেন না। অ্যাপটি যিনি চালান, তিনি এটি সচল রাখতে ডেটাবেস খুলতে পারেন। আমরা আপনার তথ্য বিক্রি করি না, বিজ্ঞাপনেও ব্যবহার করি না।',
+  'Your voice': 'আপনার কণ্ঠ',
+  'To check your speaking, your browser or phone turns your voice into text. Chrome and Android usually send it to Google, Edge to Microsoft and Safari to Apple. Recordings you make to compare yourself stay on this device and are never uploaded.':
+    'আপনার বলা যাচাই করতে ব্রাউজার বা ফোন আপনার কথা লেখায় বদলায়। Chrome ও Android সাধারণত তা Google-এ, Edge Microsoft-এ আর Safari Apple-এ পাঠায়। মিলিয়ে দেখার জন্য করা রেকর্ড এই ডিভাইসেই থাকে, কোথাও আপলোড হয় না।',
+  'You can leave speaking out, or use offline recognition where your browser has it, in <link>Settings</link>.':
+    'বলার প্রশ্ন বাদ দিতে, বা ব্রাউজারে থাকলে অফলাইনে চেনা ব্যবহার করতে <link>সেটিংস</link>-এ যান।',
+  'Other services': 'অন্যান্য সেবা',
+  'The app loads its lettering from Google Fonts, and the website is hosted by Vercel. Like any site you visit, they can see your internet address when your browser asks them for a file.':
+    'অ্যাপের হরফ আসে Google Fonts থেকে, আর ওয়েবসাইটটি চলে Vercel-এ। অন্য যেকোনো সাইটের মতোই, আপনার ব্রাউজার ফাইল চাইলে তারা আপনার ইন্টারনেট ঠিকানা দেখতে পায়।',
+  'Deleting your account': 'অ্যাকাউন্ট মোছা',
+  'Sign in, open <link>your profile</link> and choose “Delete account…”. Your account, name, goal, photo and progress are deleted straight away, and can’t be brought back. Progress saved on another device stays there until you clear it on that device.':
+    'সাইন ইন করে <link>আপনার প্রোফাইল</link> খুলুন, তারপর “অ্যাকাউন্ট মুছুন…” বেছে নিন। আপনার অ্যাকাউন্ট, নাম, লক্ষ্য, ছবি ও অগ্রগতি সঙ্গে সঙ্গে মুছে যায়, আর ফেরানো যায় না। অন্য ডিভাইসে জমা অগ্রগতি সেখানেই থাকে, যতক্ষণ না আপনি সেই ডিভাইস থেকে মুছছেন।',
+
   /* ---------- Top bar, footer, notices ---------- */
   'Hangeul practice': 'হাঙ্গুল অনুশীলন',
   'Hangeul practice, home': 'হাঙ্গুল অনুশীলন, হোম',
@@ -451,6 +479,10 @@ export default {
   'Heard “{heard}”.': 'শুনলাম “{heard}”।',
   'Marked right.': 'ঠিক ধরা হলো।',
   'Right, after hearing it.': 'ঠিক, তবে শোনার পরে।',
+  'Can’t speak now': 'এখন বলতে পারছি না',
+  'Can’t listen now': 'এখন শুনতে পারছি না',
+  'No more listening questions this session. To leave them out every time, turn them off in <link>Settings</link>.':
+    'এই সেশনে আর শোনার প্রশ্ন আসবে না। সব সময় বাদ দিতে <link>সেটিংস</link> থেকে বন্ধ করুন।',
   'No more speaking questions this session. To leave them out every time, turn them off in <link>Settings</link>.':
     'এই সেশনে আর বলার প্রশ্ন আসবে না। সব সময় বাদ দিতে <link>সেটিংস</link> থেকে বন্ধ করুন।',
 
@@ -467,8 +499,8 @@ export default {
   'Squares after the line are second tries.': 'দাগের পরের ঘরগুলো দ্বিতীয় চেষ্টা।',
   'Worth another look': 'আরেকবার দেখে নিন',
   'These come back in Review in about 10 minutes.': 'প্রায় ১০ মিনিট পর এগুলো রিভিশনে ফিরে আসবে।',
-  'No misses. These items will come back for review in a few days.':
-    'একটিও ভুল হয়নি। কয়েক দিন পর এগুলো রিভিশনে ফিরে আসবে।',
+  'No misses. The first of these comes back for review in about {time}.':
+    'কোনো ভুল নেই। এর মধ্যে প্রথমটি প্রায় {time} পর রিভিশনে ফিরে আসবে।',
   'Practise the {n} missed': 'ভুল হওয়া {n}টি অনুশীলন করুন',
   'Practise again': 'আবার অনুশীলন করুন',
   Done: 'শেষ',
@@ -552,6 +584,8 @@ export default {
   'Done with this letter.': 'এই বর্ণ শেষ।',
 
   /* ---------- Review ---------- */
+  'A letter or word counts as known once you’ve remembered it on a later day. Extra practice before it’s due is useful, but doesn’t count towards that.':
+    'পরের কোনো দিন মনে করতে পারলে তবেই একটি বর্ণ বা শব্দ জানা বলে ধরা হয়। সময়ের আগে বাড়তি অনুশীলন কাজে লাগে, তবে এই হিসাবে যোগ হয় না।',
   'Letters and words come back just before you’re likely to forget them: soon after a miss, then after a day, three days, a week and longer as you keep getting them right.':
     'ভুলে যাওয়ার ঠিক আগে বর্ণ আর শব্দগুলো ফিরে আসে: ভুল হলে অল্প পরেই, তারপর এক দিন, তিন দিন, এক সপ্তাহ পরে। যত ঠিক হবে, বিরতি তত বাড়বে।',
   '<strong>{n}</strong> due now': 'এখন <strong>{n}</strong>টি বাকি',
@@ -682,6 +716,16 @@ export default {
   'Saved to your account.': 'অ্যাকাউন্টে জমা হয়েছে।',
   'Can’t reach your account right now. Your progress is safe on this device and is saved when you’re back online.':
     'এখন অ্যাকাউন্টে পৌঁছানো যাচ্ছে না। আপনার অগ্রগতি এই ডিভাইসে নিরাপদে আছে, ইন্টারনেট ফিরলে জমা হবে।',
+  'Your account has been deleted.': 'আপনার অ্যাকাউন্ট মুছে ফেলা হয়েছে।',
+  '<link>What’s stored, and how to delete it</link>': '<link>কী জমা থাকে, আর কীভাবে মুছবেন</link>',
+  'Your account wasn’t deleted. Check your internet connection and try again.':
+    'আপনার অ্যাকাউন্ট মোছা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।',
+  'Delete your account? Your progress, name, goal and photo are erased from your account and this device. This can’t be undone.':
+    'অ্যাকাউন্ট মুছে ফেলবেন? আপনার অগ্রগতি, নাম, লক্ষ্য ও ছবি অ্যাকাউন্ট আর এই ডিভাইস থেকে মুছে যাবে। এটি আর ফেরানো যাবে না।',
+  'Deleting…': 'মোছা হচ্ছে…',
+  'Delete account': 'অ্যাকাউন্ট মুছুন',
+  'Keep my account': 'অ্যাকাউন্ট রাখুন',
+  'Delete account…': 'অ্যাকাউন্ট মুছুন…',
   'Sign out? Your progress stays in your account and is removed from this device.':
     'সাইন আউট করবেন? আপনার অগ্রগতি অ্যাকাউন্টে থেকে যাবে, শুধু এই ডিভাইস থেকে মুছে যাবে।',
   'Sign out': 'সাইন আউট করুন',

@@ -120,7 +120,8 @@ export default function Layout() {
                 ),
               })}
             </>
-          )}
+          )}{' '}
+          <Link to="/privacy">{t('Privacy')}</Link>
         </p>
       </footer>
     </div>

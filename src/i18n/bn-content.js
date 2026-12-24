@@ -276,8 +276,8 @@ export default {
 
   /* ---------- Lessons ---------- */
   'Korean introduction & basic vowels': 'কোরিয়ান পরিচিতি ও মৌলিক স্বরবর্ণ',
-  'Where Hangeul comes from, the 10 basic vowels, and the silent ㅇ that turns a vowel into a syllable.':
-    'হাঙ্গুল কোথা থেকে এল, ১০টি মৌলিক স্বরবর্ণ, আর যে নীরব ㅇ স্বরবর্ণকে সিলেবল বানায়।',
+  'The 10 basic vowels, the silent ㅇ that turns a vowel into a syllable, and how Hangeul letters are built.':
+    '১০টি মৌলিক স্বরবর্ণ, যে নীরব ㅇ স্বরবর্ণকে সিলেবল বানায়, আর হাঙ্গুলের বর্ণ কীভাবে তৈরি।',
   'Understand the history, philosophy and structure of Hangeul (한글).': 'হাঙ্গুলের (한글) ইতিহাস, দর্শন আর গঠন বুঝতে।',
   'Recognise, pronounce and write the 10 basic vowels in the right stroke order.':
     '১০টি মৌলিক স্বরবর্ণ চিনতে, উচ্চারণ করতে আর ঠিক টানের ক্রমে লিখতে।',
@@ -313,8 +313,15 @@ export default {
   'Animals and things': 'প্রাণী আর জিনিস',
 
   /* ---------- Learn: lesson 1 ---------- */
-  Hangeul: 'হাঙ্গুল',
-  'What Hangeul is': 'হাঙ্গুল কী',
+  'First letter': 'প্রথম বর্ণ',
+  'Your first letter': 'আপনার প্রথম বর্ণ',
+  'This says <strong>“ah”</strong>, as in father.': 'এর উচ্চারণ <strong>“আ”</strong>, যেমন আম।',
+  'The letter is {vowel}. The circle {ieung} beside it is silent.': 'বর্ণটি হলো {vowel}। পাশের গোল {ieung} নীরব, এর কোনো উচ্চারণ নেই।',
+  'Which one of these says “ah”?': 'এর মধ্যে কোনটির উচ্চারণ “আ”?',
+  'Yes. You can read your first Korean letter: the short stroke points right.':
+    'ঠিক। আপনি প্রথম কোরিয়ান বর্ণটি পড়তে পারছেন: ছোট টানটি ডান দিকে।',
+  'Where Hangeul comes from (optional)': 'হাঙ্গুল কোথা থেকে এল (ঐচ্ছিক)',
+  'Three strokes': 'তিনটি টান',
   'Three strokes behind every vowel': 'সব স্বরবর্ণের পেছনে তিনটি টান',
   '40 letters': '৪০টি বর্ণ',
   'Forty letters in all': 'মোট চল্লিশটি বর্ণ',

@@ -521,6 +521,31 @@
   font-size: 1rem;
   margin: 0 0 12px;
 }
+.first-letter {
+  display: flex;
+  gap: 16px 28px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 28px;
+}
+.first-letter p {
+  margin: 0 0 10px;
+}
+.first-letter__sound {
+  font-size: 1.375rem;
+}
+.first-letter__result p {
+  margin: 14px 0;
+}
+.learn__more {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.learn__more summary {
+  padding: 10px 0;
+  color: var(--blue);
+  cursor: pointer;
+}
 .learn__nav {
   display: flex;
   justify-content: space-between;
@@ -1431,10 +1456,26 @@ button.hw-write__cell:disabled {
   margin: 0 auto;
   padding: 16px var(--gutter) 220px;
 }
+/* As tall as its button even without one, so the question doesn't jump when the button goes. */
+.session__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--tap);
+  margin-bottom: 8px;
+}
+.session__top .btn {
+  min-height: var(--tap);
+}
 .session__type {
   color: var(--mute);
   font-weight: 500;
-  margin-bottom: 8px;
+  margin: 0;
+}
+.session__off {
+  color: var(--mute);
+  margin: 0;
 }
 
 .prompt {
@@ -1649,7 +1690,7 @@ button.hw-write__cell:disabled {
 }
 .feedback--right .feedback__btn {
   background: var(--green);
-  color: #fff;
+  color: var(--on-green);
 }
 .feedback--wrong .feedback__btn {
   background: var(--ink);

@@ -1,10 +1,11 @@
 // Short, one-idea-per-page walk through each lesson's ideas.
 import { useState } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router';
+import Choices from '../components/Choices.jsx';
 import LetterShape from '../components/LetterShape.jsx';
-import { Say, SayBlock, SayButton, SaySquare, useSayPick, useSilent } from '../components/SayButton.jsx';
-import { BASIC_CONSONANTS, BASIC_VOWELS, CHART_VOWELS, DOUBLE_CONSONANTS, letterSay } from '../data/lessons.js';
+import { Say, SayBlock, SayButton, SayPair, SaySquare, useSayPick, useSilent } from '../components/SayButton.jsx';
 import WordBlocks from '../components/WordBlocks.jsx';
+import { ALL_ITEMS, BASIC_CONSONANTS, BASIC_VOWELS, CHART_VOWELS, DOUBLE_CONSONANTS, letterSay } from '../data/lessons.js';
 import { num, t, tx } from '../i18n/index.js';
 import { CHO, compose, decompose, romanize, withIeung } from '../lib/hangul.js';
 import { strokeCount } from '../lib/shape.js';
@@ -61,15 +62,73 @@ export default function LessonLearn() {
 
 /* ---------- Lesson 1 ---------- */
 
-function Intro() {
-  const silent = useSilent();
+// The right answer, then two letters that differ from it only in where the short stroke points.
+const FIRST_CHECK = ['아', '어', '오'].map((s) => ALL_ITEMS.find((i) => i.kind === 'vowel' && i.syllable === s));
+
+/** The first screen of the course: one letter, its sound, and one easy check. */
+function FirstLetter() {
+  const silent = useSilent('아');
+  const say = useSayPick();
+  const [result, setResult] = useState(null);
+  const [first] = FIRST_CHECK;
+  const answer = (r) => {
+    if (result) return;
+    setResult(r);
+    say(FIRST_CHECK.find((i) => i.id === r.picked).syllable);
+  };
   return (
     <div className="prose">
-      <p className="hint">
-        {silent
-          ? t('Tap any blue Korean word on these pages to see how it sounds in English letters.')
-          : t('Tap any blue Korean word on these pages to hear it.')}
-      </p>
+      <div className="first-letter">
+        <SaySquare text="아" size="md">
+          <LetterShape letter="ㅏ" withIeung />
+        </SaySquare>
+        <div>
+          <p className="first-letter__sound">
+            {tx('This says <strong>“ah”</strong>, as in father.', { strong: <strong /> })}
+          </p>
+          <p>
+            {tx('The letter is {vowel}. The circle {ieung} beside it is silent.', {
+              vowel: <strong lang="ko">ㅏ</strong>,
+              ieung: <span lang="ko">ㅇ</span>,
+            })}
+          </p>
+          {!silent && (
+            <p>
+              <SayPair text="아" />
+            </p>
+          )}
+        </div>
+      </div>
+
+      <h3 id="first-check">{t('Which one of these says “ah”?')}</h3>
+      <div role="group" aria-labelledby="first-check">
+        <Choices
+          q={{ item: first, options: [FIRST_CHECK[1], first, FIRST_CHECK[2]] }}
+          result={result}
+          onAnswer={answer}
+          glyph
+          render={(o) => <span lang="ko">{o.syllable}</span>}
+          explain={(o) => t('You picked {syllable}, which sounds like [{roman}].', o)}
+        />
+      </div>
+      <div className="first-letter__result" role="status">
+        {result?.correct && <p>{t('Yes. You can read your first Korean letter: the short stroke points right.')}</p>}
+        {result && !result.correct && <p>{result.detail}</p>}
+      </div>
+      {result && !result.correct && (
+        <button type="button" className="btn btn--quiet" onClick={() => setResult(null)}>
+          {t('Try again')}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Background for those who want it: nothing later depends on it. */
+function History() {
+  return (
+    <details className="learn__more">
+      <summary>{t('Where Hangeul comes from (optional)')}</summary>
       <p>
         {tx(
           'The Korean alphabet is called {say} (Hangeul). King Sejong the Great ({king}) and a group of scholars created it in 1443–1444, during the Joseon Dynasty, so that ordinary people could learn to read and write.',
@@ -87,7 +146,7 @@ function Intro() {
           { say: <Say text="아침글">아침글</Say> },
         )}
       </p>
-    </div>
+    </details>
   );
 }
 
@@ -209,15 +268,22 @@ function FortyLetters() {
           </div>
         ))}
       </div>
+      <History />
     </div>
   );
 }
 
 function Rules() {
+  const silent = useSilent();
   const vertical = ['ㅏ', 'ㅑ', 'ㅓ', 'ㅕ', 'ㅣ'];
   const horizontal = ['ㅗ', 'ㅛ', 'ㅜ', 'ㅠ', 'ㅡ'];
   return (
     <div className="prose">
+      <p className="hint">
+        {silent
+          ? t('Tap any blue Korean word on these pages to see how it sounds in English letters.')
+          : t('Tap any blue Korean word on these pages to hear it.')}
+      </p>
       <ol className="rules">
         <li>
           {tx(
@@ -306,10 +372,10 @@ function Goals({ lesson }) {
 }
 
 const lessonOneSteps = [
-  { short: t('Hangeul'), title: t('What Hangeul is'), Body: Intro },
-  { short: '천지인', title: t('Three strokes behind every vowel'), Body: CheonJiIn },
-  { short: t('40 letters'), title: t('Forty letters in all'), Body: FortyLetters },
+  { short: t('First letter'), title: t('Your first letter'), Body: FirstLetter },
   { short: t('Rules'), title: t('Two rules for writing syllables'), Body: Rules },
+  { short: t('Three strokes'), title: t('Three strokes behind every vowel'), Body: CheonJiIn },
+  { short: t('40 letters'), title: t('Forty letters in all'), Body: FortyLetters },
   { short: t('Goals'), title: t('What you’ll be able to do'), Body: Goals },
 ];
 
