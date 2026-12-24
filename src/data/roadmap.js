@@ -57,7 +57,7 @@ export const ROADMAP = localize([
     id: 'final-consonants',
     title: 'Final consonants',
     korean: '받침',
-    soon: true,
+    lesson: '5',
     what: 'The consonant at the bottom of a block. Many letters can go there, but they make only seven sounds.',
     why: 'You need to read whole blocks first. Everything in the next stage depends on this one.',
     ready: 'you can say why these four blocks sound the same.',

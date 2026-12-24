@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, ShuffleIcon } from '../components/Icons.jsx'
 import { SayPair } from '../components/SayButton.jsx';
 import SpeakCheck from '../components/SpeakCheck.jsx';
 import { num, t } from '../i18n/index.js';
-import { decompose, ROM_JUNG } from '../lib/hangul.js';
+import { decompose, ROM_JUNG, romanize } from '../lib/hangul.js';
 import { useSpeech } from '../speech/SpeechContext.jsx';
 import { useProgress } from '../state/ProgressContext.jsx';
 
@@ -122,7 +122,7 @@ export default function LessonWords() {
                   return (
                     <span key={i} className="part-chip" lang="ko">
                       <b>{s}</b> = {p.cho} + <b>{p.jung}</b>
-                      {p.jong ? ` + ${p.jong}` : ''} [{ROM_JUNG[p.jung]}]
+                      {p.jong ? ` + ${p.jong}` : ''} [{p.jong ? romanize(s) : ROM_JUNG[p.jung]}]
                     </span>
                   );
                 })}

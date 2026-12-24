@@ -34,8 +34,8 @@ The curriculum builds Hangeul up in a fixed order, starting with "Korean Introdu
 - React with React Router, in plain JavaScript (no TypeScript), built with Vite. Static site; no backend.
 - Progress, streak and settings are stored in the browser's local storage only.
 - Recorded clips are static MP3 files in `public/audio/`; the device voice and speech recognition use the browser's Web Speech API. In Chrome and Edge, recognised speech is sent to the browser maker's service; recordings for record-and-compare never leave the page.
-- Current content: Lesson 1 (the ten basic vowels), Lesson 2 (the eleven compound vowels), Lesson 3 (the 14 basic consonants) and Lesson 4 (the five double consonants, and reading whole words).
-- Roadmap: add lessons until the whole of Hangeul is covered (final consonants and beyond).
+- Current content: Lesson 1 (the ten basic vowels), Lesson 2 (the eleven compound vowels), Lesson 3 (the 14 basic consonants), Lesson 4 (the five double consonants, and reading whole words) and Lesson 5 (final consonants).
+- Roadmap: add lessons until the whole of Hangeul is covered (sound changes and double final consonants are next).
 - Terminology: the app uses "Hangeul" for the alphabet in its interface (হাঙ্গুল in Bangla).
 - Languages: the interface and all explanations come in English (the default) and Bangla, chosen with the switch in the top bar. Bangla explains sounds by comparing them with Bangla ones rather than translating the English comparisons. Romanized answers are typed in English letters in both.
 

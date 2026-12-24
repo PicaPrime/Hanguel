@@ -2,7 +2,7 @@
 
 A single page app for learning to read, write, type and say Hangeul. It is built with React and React Router in plain JavaScript (no TypeScript).
 
-Lesson 1, "Korean Introduction & Basic Vowels", covers the history of Hangeul, the 천지인 strokes, the ten basic vowels, where the silent ㅇ goes, the speed-reading drills and the homework. Lesson 2 covers the eleven compound vowels. Lesson 3, "Basic Consonants", covers the 14 basic consonants, the five root shapes, plain and aspirated pairs, the consonant + vowel syllable chart, its first real words and a build-and-write worksheet. Lesson 4, "Double Consonants & Reading Words", covers the five double consonants, side-by-side and top-to-bottom blocks, joining blocks into words, the full 19 × 10 syllable chart, and exercises for building and matching words.
+Lesson 1, "Korean Introduction & Basic Vowels", covers the history of Hangeul, the 천지인 strokes, the ten basic vowels, where the silent ㅇ goes, the speed-reading drills and the homework. Lesson 2 covers the eleven compound vowels. Lesson 3, "Basic Consonants", covers the 14 basic consonants, the five root shapes, plain and aspirated pairs, the consonant + vowel syllable chart, its first real words and a build-and-write worksheet. Lesson 4, "Double Consonants & Reading Words", covers the five double consonants, side-by-side and top-to-bottom blocks, joining blocks into words, the full 19 × 10 syllable chart, and exercises for building and matching words. Lesson 5, "Final Consonants", covers the letter at the bottom of a block (받침), the seven sounds it can make, which letters share each sound, and why 낫, 낮, 낯 and 낱 sound the same.
 
 ## Run it
 
@@ -35,7 +35,7 @@ The home page has an **app map** above the lessons: a tree of every area and wha
 
 At the right of the top bar are **Log in** (Google sign-in, which becomes your photo once you're signed in and opens your profile), the language switch, and a gear that opens **Voice & settings**. Until Supabase is set up, Log in opens the settings page, which says so.
 
-**Roadmap** in the top bar shows Hangeul in eight stages, from the first vowels to sound changes. Each stage says what it covers, why it comes there and how to tell you're ready to move on, and counts the letters you know. Stages 5 to 7 have no lesson yet and say so. Stages are in `src/data/roadmap.js`. When you add a lesson for one, give the stage its `lesson` id and remove `soon`.
+**Roadmap** in the top bar shows Hangeul in eight stages, from the first vowels to sound changes. Each stage says what it covers, why it comes there and how to tell you're ready to move on, and counts the letters you know. Stage 7 has no lesson yet and says so. Stages are in `src/data/roadmap.js`. When you add a lesson for one, give the stage its `lesson` id and remove `soon`.
 
 ## English and Bangla
 

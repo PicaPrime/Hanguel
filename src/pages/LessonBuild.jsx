@@ -1,14 +1,16 @@
 // Put a first letter and a vowel together, and split any Korean you type into its parts.
 // Vowel lessons build ㅇ + vowel; consonant lessons build consonant + vowel and add a
 // build-and-write worksheet (blocks, then whole words) and a word-matching exercise.
+// The final-consonant lesson adds a third letter underneath.
 import { useState } from 'react';
 import { useOutletContext } from 'react-router';
 import HangulInput from '../components/HangulInput.jsx';
 import LetterShape from '../components/LetterShape.jsx';
 import { Say, SayButton, SaySquare, useSayPick } from '../components/SayButton.jsx';
+import { BlockDrawing } from '../components/WordBlocks.jsx';
 import { BASIC_CONSONANTS, BASIC_VOWELS, CHART_VOWELS } from '../data/lessons.js';
 import { t, tx } from '../i18n/index.js';
-import { compose, decompose, isJamo, romanize, vowelOrientation, withIeung } from '../lib/hangul.js';
+import { compose, decompose, finalSound, isJamo, romanize, vowelOrientation, withIeung } from '../lib/hangul.js';
 import { explainDifference, normalizeHangul } from '../lib/match.js';
 
 const RULE = {
@@ -183,23 +185,91 @@ function ConsonantBuilder({ lesson, items, consonant, vowel, onConsonant, onVowe
   );
 }
 
-/** One block to build from a consonant and a vowel. */
-const blockTask = ([cons, vowel]) => {
-  const want = compose(cons, vowel);
+// ㄸ, ㅃ and ㅉ never go at the bottom of a block.
+const FINALS = [...BASIC_CONSONANTS.map((x) => x.char), 'ㄲ', 'ㅆ'];
+
+/** A block with a third letter underneath. Changing one letter leaves the other two in place. */
+function FinalBuilder({ lesson, items, parts, onParts }) {
+  const [consonant, vowel, final] = parts;
+  const swap = (at, x) => parts.map((p, i) => (i === at ? x : p));
+  const block = compose(consonant, vowel, final);
+  const sound = finalSound(final);
+  const { sound: spoken } = lesson.letters.find((x) => x.char === sound);
+  const rows = [
+    { title: t('First consonant'), list: BASIC_CONSONANTS.map((x) => x.char), at: 0 },
+    { title: t('Vowel'), list: BASIC_VOWELS.map((x) => x.char), at: 1 },
+    { title: t('Final consonant'), list: FINALS, at: 2 },
+  ];
+
+  return (
+    <div className="build__grid">
+      <div className="build__pick">
+        {rows.map(({ title, list, at }) => (
+          <div key={title}>
+            <h3 className="build__group">{title}</h3>
+            <Keys
+              label={title}
+              list={list}
+              value={parts[at]}
+              onPick={(x) => onParts(swap(at, x))}
+              blockOf={(x) => compose(...swap(at, x))}
+            />
+          </div>
+        ))}
+      </div>
+
+      <div className="build__result">
+        <SaySquare text={block} size="lg">
+          <BlockDrawing block={block} />
+        </SaySquare>
+        <p className="build__eq">
+          <span lang="ko" className="build__ieung">
+            {consonant}
+          </span>{' '}
+          + <span lang="ko">{vowel}</span> +{' '}
+          <span lang="ko" className="build__ieung">
+            {final}
+          </span>{' '}
+          = <strong lang="ko">{block}</strong> [{romanize(block)}]
+          <SayButton text={block} size="sm" />
+        </p>
+        <p className="build__rule">
+          {sound === final
+            ? t('{final} at the bottom sounds like [{sound}].', { final, sound: spoken })
+            : t('{final} at the bottom sounds like [{sound}], the same as {same}.', { final, sound: spoken, same: sound })}
+        </p>
+        <p className="syllables build__row" lang="ko">
+          <span className="sr-only">{t('The same block with each final sound:')} </span>
+          {lesson.letters.map((x) => (
+            <Say key={x.char} text={compose(consonant, vowel, x.char)} />
+          ))}
+        </p>
+        <FoundIn items={items} syllable={block} />
+      </div>
+    </div>
+  );
+}
+
+/** One block to build from its letters: a consonant, a vowel and perhaps a final consonant. */
+const blockTask = ([cons, vowel, final]) => {
+  const want = compose(cons, vowel, final);
+  const letters = [cons, vowel, final].filter(Boolean).join(' + ');
   return {
     want,
-    chip: `${cons} + ${vowel}`,
-    ask: `${cons} + ${vowel}`,
+    chip: letters,
+    ask: letters,
     right: t('Right: {want} is read “{roman}”.', { want, roman: romanize(want) }),
-    retry: t('Put {cons} and {vowel} together in one block.', { cons, vowel }),
-    parts: [cons, vowel],
+    retry: final
+      ? t('Put {cons} and {vowel} together, with {final} underneath, in one block.', { cons, vowel, final })
+      : t('Put {cons} and {vowel} together in one block.', { cons, vowel }),
+    parts: [cons, vowel, final],
   };
 };
 
 /** A whole word to build from its letters. */
 const wordTask = (word) => {
   const blocks = [...word.hangul];
-  const letters = blocks.flatMap((b) => [decompose(b).cho, decompose(b).jung]);
+  const letters = blocks.flatMap((b) => Object.values(decompose(b)).filter(Boolean));
   return {
     want: word.hangul,
     chip: word.meaning.split(/[,(]/)[0].trim(),
@@ -216,7 +286,7 @@ const wordTask = (word) => {
 };
 
 /** Worksheet: build each block or word from its letters, then hear it. */
-function Worksheet({ groups, highlight, onShow }) {
+function Worksheet({ groups, lead, highlight, onShow }) {
   const rows = groups.flatMap((g) => g.tasks);
   const [at, setAt] = useState(0);
   const [value, setValue] = useState('');
@@ -251,9 +321,7 @@ function Worksheet({ groups, highlight, onShow }) {
     <section className="panel worksheet" aria-labelledby="ws-title">
       <h3 id="ws-title">{t('Build and write')}</h3>
       <p className="panel__lead">
-        {groups.length > 1
-          ? t('Combine each consonant and vowel into one square block, then build whole words.')
-          : t('Combine each consonant and vowel into one square block.')}{' '}
+        {lead}{' '}
         {t('{done} of {total} done.', { done: done.length, total: rows.length })}
       </p>
       {groups.map((g, n) => {
@@ -398,25 +466,34 @@ function MatchWords({ words }) {
 export default function LessonBuild() {
   const { lesson, items } = useOutletContext();
   const isCons = lesson.letterKind === 'consonant';
+  const isFinal = lesson.letterKind === 'final';
   const [text, setText] = useState('');
   const [consonant, setConsonant] = useState(isCons ? lesson.letters[0].char : null);
   const [vowel, setVowel] = useState('ㅏ');
+  const [threeParts, setThreeParts] = useState(['ㄱ', 'ㅏ', 'ㅇ']);
   const findWord = (h) => items.find((i) => i.kind === 'word' && i.hangul === h);
   const groups = [
     { title: t('Blocks'), tasks: (lesson.worksheet ?? []).map(blockTask) },
     { title: t('Words'), tasks: (lesson.wordWorksheet ?? []).map((h) => wordTask(findWord(h))) },
   ].filter((g) => g.tasks.length);
-  const highlight = isCons
+  const basics = [...BASIC_CONSONANTS, ...BASIC_VOWELS].map((x) => x.char);
+  let lead = t('Combine each consonant and vowel into one square block.');
+  if (groups.length > 1) lead = t('Combine each consonant and vowel into one square block, then build whole words.');
+  if (isFinal) lead = t('Stack the letters into one square block, with the last one at the bottom, then build whole words.');
+  let highlight = isCons
     ? [
         ...lesson.letters.map((x) => x.char),
         ...CHART_VOWELS,
-        ...(lesson.buildWithBasics ? [...BASIC_CONSONANTS, ...BASIC_VOWELS].map((x) => x.char) : []),
+        ...(lesson.buildWithBasics ? basics : []),
       ]
     : ['ㅇ', ...lesson.letters.flatMap((x) => [x.char, ...(x.parts ?? [])])];
+  if (isFinal) highlight = [...basics, ...FINALS];
 
   return (
     <div className="build">
-      {isCons ? (
+      {isFinal ? (
+        <FinalBuilder lesson={lesson} items={items} parts={threeParts} onParts={setThreeParts} />
+      ) : isCons ? (
         <ConsonantBuilder
           lesson={lesson}
           items={items}
@@ -432,10 +509,12 @@ export default function LessonBuild() {
       {groups.length > 0 && (
         <Worksheet
           groups={groups}
+          lead={lead}
           highlight={highlight}
-          onShow={(c, v) => {
-            setConsonant(c);
-            setVowel(v);
+          onShow={(...parts) => {
+            if (isFinal) return setThreeParts(parts);
+            setConsonant(parts[0]);
+            setVowel(parts[1]);
           }}
         />
       )}

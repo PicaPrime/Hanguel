@@ -4,7 +4,9 @@ import {
   CHO,
   JUNG,
   ROM_CHO,
+  ROM_JONG,
   ROM_JUNG,
+  asHeard,
   compareBlocks,
   compose,
   decompose,
@@ -31,6 +33,8 @@ export const normalizeRoman = (s) => (s ?? '').toLowerCase().replace(/[^a-z]/g, 
 export function hangulTargets(item) {
   const forms = new Set([item.hangul]);
   if (item.kind !== 'word') forms.add(item.syllable); // ㅏ or 아, ㄱ or 가
+  // A final sound has several spellings: 앋, 앗 and 앚 can't be told apart.
+  if (item.kind === 'final') for (const x of item.letter.spelled) forms.add(x).add(compose('ㅇ', 'ㅏ', x));
   return [...forms].map(normalizeHangul);
 }
 
@@ -82,7 +86,12 @@ export function checkHangul(input, item) {
   const answer = normalizeHangul(input);
   if (!answer) return { status: 'empty' };
   const targets = hangulTargets(item);
-  if (targets.includes(answer)) return { status: 'correct' };
+  if (targets.includes(answer)) {
+    if (item.kind === 'final' && answer !== item.hangul && answer !== item.syllable) {
+      return { status: 'correct', detail: t('{answer} makes the same sound as {letter} here.', { answer, letter: item.hangul }) };
+    }
+    return { status: 'correct' };
+  }
   // Vowel items: typing the bare vowel without ㅇ is close but not a full syllable.
   if (item.kind === 'vowel' && answer.length === 1 && decompose(answer)?.jung === item.hangul) {
     return { status: 'correct' };
@@ -94,8 +103,8 @@ export function checkHangul(input, item) {
     return { status: 'wrong', detail: `${item.hangul} is one letter: press Shift and ${basic}, not ${basic} twice.` };
   }
   // Consonant items: a different bare consonant gets named with its sound.
-  if (item.kind === 'consonant' && answer.length === 1 && isConsonant(answer)) {
-    const sound = (c) => ROM_CHO[c] || t('silent');
+  if ((item.kind === 'consonant' || item.kind === 'final') && answer.length === 1 && isConsonant(answer)) {
+    const sound = (c) => (item.kind === 'final' && ROM_JONG[c]) || ROM_CHO[c] || t('silent');
     return {
       status: 'wrong',
       detail: t('You typed {typed} [{typedSound}]; this one is {wanted} [{wantedSound}].', {
@@ -130,6 +139,12 @@ export function checkHangul(input, item) {
     };
   }
   const detail = explainDifference(target, asSyllables);
+  if (detail && asHeard(asSyllables) === asHeard(target)) {
+    return {
+      status: 'wrong',
+      detail: `${detail} ${t('The two sound the same, so the spelling has to be learned with the word.')}`,
+    };
+  }
   if (detail) return { status: 'wrong', detail };
   const T = [...target];
   return {
@@ -249,7 +264,9 @@ export function checkSpeech(alternatives, item) {
 
   const targets = [...hangulTargets(item), ...(item.speech ?? []).map((s) => digitsToHangul(normalizeHangul(s)))];
   const target = item.kind === 'word' ? item.hangul : item.syllable;
-  const hit = guesses.find((g) => targets.includes(g));
+  // 낮 and 낫 are said alike, so either one counts as heard.
+  const sounds = targets.map(asHeard);
+  const hit = guesses.find((g) => sounds.includes(asHeard(g)));
   if (hit) return { status: 'correct', heard: hit };
 
   // Some engines join a repeated word or add filler; accept a guess that contains the word.

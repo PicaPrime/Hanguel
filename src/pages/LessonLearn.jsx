@@ -4,13 +4,14 @@ import { Link, useOutletContext, useSearchParams } from 'react-router';
 import LetterShape from '../components/LetterShape.jsx';
 import { Say, SayBlock, SayButton, SaySquare, useSayPick, useSilent } from '../components/SayButton.jsx';
 import { BASIC_CONSONANTS, BASIC_VOWELS, CHART_VOWELS, DOUBLE_CONSONANTS, letterSay } from '../data/lessons.js';
+import WordBlocks from '../components/WordBlocks.jsx';
 import { num, t, tx } from '../i18n/index.js';
 import { CHO, compose, decompose, romanize, withIeung } from '../lib/hangul.js';
 import { strokeCount } from '../lib/shape.js';
 
 export default function LessonLearn() {
   const { lesson } = useOutletContext();
-  const steps = { 1: lessonOneSteps, 2: lessonTwoSteps, 3: lessonThreeSteps, 4: lessonFourSteps }[lesson.id] ?? lessonTwoSteps;
+  const steps = { 1: lessonOneSteps, 2: lessonTwoSteps, 3: lessonThreeSteps, 4: lessonFourSteps, 5: lessonFiveSteps }[lesson.id] ?? lessonTwoSteps;
   const [params, setParams] = useSearchParams();
   const index = Math.min(Math.max(Number(params.get('step') ?? 1), 1), steps.length) - 1;
   const step = steps[index];
@@ -261,6 +262,7 @@ function Rules() {
 
 function Goals({ lesson }) {
   const isCons = lesson.letterKind === 'consonant';
+  const isFinal = lesson.letterKind === 'final';
   return (
     <div className="prose">
       <p>{t('By the end of this lesson you should be able to:')}</p>
@@ -273,16 +275,20 @@ function Goals({ lesson }) {
       <ul className="next-links">
         <li>
           <Link to="../letters">{t('Letters')}</Link>:{' '}
-          {isCons
-            ? t('hear each consonant and its name, see where it’s made and say it.')
-            : t('hear, see the mouth shape and say each vowel.')}
+          {isFinal
+            ? t('hear each final sound and see every letter that makes it.')
+            : isCons
+              ? t('hear each consonant and its name, see where it’s made and say it.')
+              : t('hear, see the mouth shape and say each vowel.')}
         </li>
         <li>{tx('<link>Words</link>: flip cards for the reading words.', { link: <Link to="../words" /> })}</li>
         <li>
           <Link to="../build">{t('Build a syllable')}</Link>:{' '}
-          {isCons
-            ? t('put a consonant and a vowel together, and fill in the worksheet. Optional.')
-            : t('put ㅇ and a vowel together. Optional.')}
+          {isFinal
+            ? t('put a third letter under a block, and fill in the worksheet. Optional.')
+            : isCons
+              ? t('put a consonant and a vowel together, and fill in the worksheet. Optional.')
+              : t('put ㅇ and a vowel together. Optional.')}
         </li>
         <li>
           {tx('<link>Drills & homework</link>: reading drills and homework. Optional.', {
@@ -914,5 +920,192 @@ const lessonFourSteps = [
   { short: t('Same size'), title: t('One space, one size'), Body: SameSize },
   { short: t('Words'), title: t('From letters to words'), Body: BlocksToWords },
   { short: t('Chart'), title: t('The full syllable chart'), Body: FullChart },
+  { short: t('Goals'), title: t('What you’ll be able to do'), Body: Goals },
+];
+
+/* ---------- Lesson 5 ---------- */
+
+function ThirdLetter() {
+  const layouts = [
+    { title: t('Tall vowel'), block: '산', letters: 'ㅅ + ㅏ + ㄴ' },
+    { title: t('Wide vowel'), block: '눈', letters: 'ㄴ + ㅜ + ㄴ' },
+    { title: t('Mixed vowel'), block: '원', letters: 'ㅇ + ㅝ + ㄴ' },
+  ];
+  return (
+    <div className="prose">
+      <p>
+        {tx(
+          'So far every block has had two letters. Many blocks have a third, a consonant at the bottom. It’s called {say} (batchim), which means a support, because the rest of the block rests on it.',
+          { say: <Say text="받침">받침</Say> },
+        )}
+      </p>
+      <div className="placement placement--three">
+        {layouts.map((l) => (
+          <div key={l.block}>
+            <h3>{l.title}</h3>
+            <WordBlocks text={l.block} say />
+            <p>
+              <span lang="ko">{l.letters}</span> = <Say text={l.block} /> [{romanize(l.block)}]
+            </p>
+          </div>
+        ))}
+      </div>
+      <p>
+        {t(
+          'Write the top of the block just as before, then the final consonant underneath. Read it in the same order: the consonant, the vowel, then the bottom. It’s still one block and one beat.',
+        )}
+      </p>
+      <p>
+        {tx('Changing only the bottom letter gives a new syllable: {list}', {
+          list: (
+            <span className="syllables syllables--inline" lang="ko">
+              {['가', '각', '간', '갈', '감', '갑', '강'].map((s) => (
+                <Say key={s} text={s} />
+              ))}
+            </span>
+          ),
+        })}
+      </p>
+    </div>
+  );
+}
+
+function CutShort() {
+  return (
+    <div className="prose">
+      <p>
+        {tx(
+          'A final consonant is <strong>closed, not released</strong>. Put your mouth in place for the letter, then stop. Nothing comes after it.',
+          { strong: <strong /> },
+        )}
+      </p>
+      <ul className="rules">
+        <li>
+          {tx('<strong>Three are stopped dead:</strong> {k} [ak], {t} [at] and {p} [ap]. The air is shut in, so you hear the vowel end suddenly.', {
+            strong: <strong />,
+            k: <Say text="악" />,
+            t: <Say text="앋" />,
+            p: <Say text="압" />,
+          })}
+        </li>
+        <li>
+          {tx('<strong>Four can be held:</strong> {n} [an], {m} [am], {ng} [ang] and {l} [al]. You can hum them for as long as you like.', {
+            strong: <strong />,
+            n: <Say text="안" />,
+            m: <Say text="암" />,
+            ng: <Say text="앙" />,
+            l: <Say text="알" />,
+          })}
+        </li>
+      </ul>
+      <p>
+        {tx('Don’t add a small vowel at the end. {good} is one beat, “bap”; “ba-peu” would be {bad}, two beats.', {
+          good: <Say text="밥" />,
+          bad: <Say text="바프" />,
+        })}
+      </p>
+      <h3>{t('ㅇ has two jobs')}</h3>
+      <p>
+        {tx('At the start of a block ㅇ is silent, as in {silent}. At the bottom it says ng, as in {ng}. In {both} it does both.', {
+          silent: <Say text="아" />,
+          ng: <Say text="강" />,
+          both: <Say text="앙" />,
+        })}
+      </p>
+    </div>
+  );
+}
+
+function SevenSounds({ lesson }) {
+  return (
+    <div className="prose">
+      <p>
+        {tx(
+          'Sixteen of the 19 consonants can sit at the bottom, but they make only <strong>seven sounds</strong> there. Learn the seven, then which letters share each one.',
+          { strong: <strong /> },
+        )}
+      </p>
+      <table className="table table--stack">
+        <thead>
+          <tr>
+            <th scope="col">{t('Sound')}</th>
+            <th scope="col">{t('Under 아')}</th>
+            <th scope="col">{t('Letters that make it')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lesson.letters.map((f) => (
+            <tr key={f.char}>
+              <td data-label={t('Sound')}>
+                <strong>[{f.sound}]</strong> {f.guide}
+              </td>
+              <td data-label={t('Under 아')}>
+                <Say text={f.syllable} />
+              </td>
+              <td data-label={t('Letters that make it')} lang="ko">
+                <span className="table__glyph">{f.spelled.join(' ')}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>
+        {t(
+          'The puff of air and the tightness both disappear at the bottom, so ㅋ and ㄲ end up like ㄱ, and ㅍ like ㅂ. Only ㄸ, ㅃ and ㅉ are never used there.',
+        )}
+      </p>
+      <p className="hint">
+        {t('Two letters can also share the bottom, as in 닭 and 값. They follow rules of their own and aren’t in this lesson.')}
+      </p>
+    </div>
+  );
+}
+
+function SameSound() {
+  const words = [
+    { word: '낫', meaning: t('a sickle') },
+    { word: '낮', meaning: t('daytime') },
+    { word: '낯', meaning: t('a face') },
+    { word: '낱', meaning: t('a single piece') },
+  ];
+  return (
+    <div className="prose">
+      <p>
+        {tx('These four words are spelled differently, but all of them are said {sound} [nat]. Tap each one and listen.', {
+          sound: <strong lang="ko">낟</strong>,
+        })}
+      </p>
+      <WordBlocks text="낫낮낯낱" captions={words.map((w) => w.meaning)} say className="blocks--meanings" />
+      <p>
+        {t(
+          'So you can always read a final consonant aloud, but you can’t always spell it by ear. Learn the spelling together with the word.',
+        )}
+      </p>
+      <h3>{t('Why keep different spellings?')}</h3>
+      <p>
+        {tx(
+          'Because the real letter comes back when a vowel follows. {day} is [낟], but with 이 after it, {dayIs} is said [나지]. {clothes} is [옫], but {clothesAre} is said [오시].',
+          {
+            day: <Say text="낮" />,
+            dayIs: <Say text="낮이" />,
+            clothes: <Say text="옷" />,
+            clothesAre: <Say text="옷이" />,
+          },
+        )}
+      </p>
+      <p className="hint">
+        {tx('You don’t need that rule yet: no word in this lesson uses it. It’s the next stage on the <link>Roadmap</link>.', {
+          link: <Link to="/roadmap" />,
+        })}
+      </p>
+    </div>
+  );
+}
+
+const lessonFiveSteps = [
+  { short: t('Third letter'), title: t('A letter at the bottom'), Body: ThirdLetter },
+  { short: t('Cut short'), title: t('Close it, then stop'), Body: CutShort },
+  { short: t('Seven sounds'), title: t('Sixteen letters, seven sounds'), Body: SevenSounds },
+  { short: t('Same sound'), title: t('Different spelling, same sound'), Body: SameSound },
   { short: t('Goals'), title: t('What you’ll be able to do'), Body: Goals },
 ];

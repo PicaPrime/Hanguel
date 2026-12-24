@@ -680,4 +680,79 @@ export default {
   'Plain, tight, then with a puff of air': 'সাধারণ, চাপা, তারপর দমকা বাতাসসহ',
   'Words with basic consonants': 'মৌলিক ব্যঞ্জনবর্ণের শব্দ',
   'Words with double consonants': 'জোড়া ব্যঞ্জনবর্ণের শব্দ',
+
+  /* ---------- Lesson 5: final consonants ---------- */
+  'k cut short, as in book': '“ক্” (হসন্তসহ), হঠাৎ থামানো',
+  'Close the back of the tongue as for ㄱ and stop there. Don’t let go, or it turns into “a-kuh”.':
+    'ㄱ-এর মতো জিহ্বার পেছনটা আটকে সেখানেই থামুন, ছাড়বেন না। ছাড়লে “আক্” না হয়ে “আকো” হয়ে যাবে।',
+  'Back of the tongue, held closed': 'জিহ্বার পেছনের অংশ, আটকে রাখা',
+  'n, as in ten': 'ন্, যেমন “দিন” শব্দের শেষে',
+  'Leave the tongue tip behind your upper front teeth and let the sound hum through your nose.':
+    'জিহ্বার ডগা ওপরের দাঁতের পেছনে রেখে দিন, আওয়াজ নাক দিয়ে বেরোবে।',
+  'Tongue tip, air through the nose': 'জিহ্বার ডগা, বাতাস নাক দিয়ে',
+  't cut short, as in cat': '“ত্” (হসন্তসহ), হঠাৎ থামানো',
+  'Seven letters share this one sound. Press the tongue tip up and stop the air. Even ㅅ makes no hiss here.':
+    'সাতটি বর্ণের এই একই ধ্বনি। জিহ্বার ডগা ওপরে চেপে বাতাস আটকে দিন। এখানে ㅅ-ও “স”-এর মতো শিস দেয় না।',
+  'Tongue tip, held closed': 'জিহ্বার ডগা, আটকে রাখা',
+  'a clear l, as in leaf': 'স্পষ্ট ল্, যেমন “জল” শব্দের শেষে',
+  'Not a flap this time. Touch the tongue tip behind your upper teeth and keep it there: 물, 달.':
+    'এবার “র”-এর মতো টোকা নয়। জিহ্বার ডগা ওপরের দাঁতের পেছনে ছুঁইয়ে সেখানেই রাখুন: 물, 달।',
+  'Tongue tip, air round the sides': 'জিহ্বার ডগা, বাতাস দুই পাশ দিয়ে',
+  'm, as in ham': 'ম্, যেমন “নাম” শব্দের শেষে',
+  'Close your lips and hum. Keep them closed until the sound is over.':
+    'ঠোঁট বন্ধ করে গুনগুন করুন। আওয়াজ শেষ না হওয়া পর্যন্ত ঠোঁট খুলবেন না।',
+  'Both lips, air through the nose': 'দুই ঠোঁট, বাতাস নাক দিয়ে',
+  'p cut short, as in cup': '“প্” (হসন্তসহ), হঠাৎ থামানো',
+  'Close your lips and stop. If they pop open, you’ve added an extra sound.':
+    'ঠোঁট বন্ধ করে থেমে যান। ঠোঁট ফট করে খুলে গেলে বাড়তি একটি ধ্বনি যোগ হয়ে যায়।',
+  'Both lips, held closed': 'দুই ঠোঁট, বন্ধ রাখা',
+  'ng, as in song': 'ঙ / ং, যেমন “রং” শব্দের শেষে',
+  'Silent at the start of a block, but ng at the bottom. 앙 has both: a silent ㅇ on top, ng underneath.':
+    'ব্লকের শুরুতে নীরব, কিন্তু নিচে বসলে “ং”। 앙-এ দুটিই আছে: ওপরে নীরব ㅇ, নিচে “ং”।',
+  'Back of the tongue, air through the nose': 'জিহ্বার পেছনের অংশ, বাতাস নাক দিয়ে',
+  book: 'বই',
+  mountain: 'পাহাড়',
+  water: 'পানি',
+  'cooked rice, a meal': 'ভাত, খাবার',
+  'house, home': 'বাড়ি, ঘর',
+  river: 'নদী',
+  'spring (the season)': 'বসন্ত (ঋতু)',
+  soup: 'স্যুপ, ঝোল',
+  clothes: 'জামাকাপড়',
+  flower: 'ফুল',
+  front: 'সামনে',
+  outside: 'বাইরে',
+  person: 'মানুষ',
+  friend: 'বন্ধু',
+  bag: 'ব্যাগ',
+  'the Korean alphabet': 'কোরিয়ান বর্ণমালা',
+  soon: 'শিগগির',
+  daytime: 'দিনের বেলা',
+  'the end': 'শেষ',
+  kitchen: 'রান্নাঘর',
+  love: 'ভালোবাসা',
+  family: 'পরিবার',
+  'ㅅ at the bottom sounds like t.': 'নিচে বসলে ㅅ-এর উচ্চারণ “ত্”।',
+  'ㅊ at the bottom sounds like t.': 'নিচে বসলে ㅊ-এর উচ্চারণ “ত্”।',
+  'ㅈ at the bottom sounds like t.': 'নিচে বসলে ㅈ-এর উচ্চারণ “ত্”।',
+  'ㄲ at the bottom sounds like k.': 'নিচে বসলে ㄲ-এর উচ্চারণ “ক্”।',
+  'ㅍ at the bottom sounds like p, with no puff of air.': 'নিচে বসলে ㅍ-এর উচ্চারণ “প্”, দমকা বাতাস ছাড়া।',
+  'ㅌ at the bottom sounds like t, with no puff of air.': 'নিচে বসলে ㅌ-এর উচ্চারণ “ত্”, দমকা বাতাস ছাড়া।',
+  'ㅋ at the bottom sounds like k, with no puff of air.': 'নিচে বসলে ㅋ-এর উচ্চারণ “ক্”, দমকা বাতাস ছাড়া।',
+  'One of the few everyday words that really is spelled with ㄷ at the bottom.':
+    'রোজকার অল্প কয়েকটি শব্দের একটি, যার নিচে সত্যিই ㄷ লেখা হয়।',
+  'The consonant at the bottom of a block, the seven sounds it can make, and why 낫, 낮, 낯 and 낱 all sound the same.':
+    'ব্লকের নিচের ব্যঞ্জনবর্ণ, তার সাতটি ধ্বনি, আর 낫, 낮, 낯, 낱 কেন একই রকম শোনায়।',
+  'Read and write blocks with a third letter at the bottom, such as 산, 물 and 밥.':
+    'নিচে তৃতীয় বর্ণ আছে এমন ব্লক, যেমন 산, 물 আর 밥, পড়তে ও লিখতে পারা।',
+  'Say the seven final sounds, cutting ㄱ, ㄷ and ㅂ short.':
+    'সাতটি শেষ ধ্বনি বলতে পারা, আর ㄱ, ㄷ, ㅂ হঠাৎ থামিয়ে দেওয়া।',
+  'Know which of the seven sounds a letter makes at the bottom, so 옷 is “ot” and 앞 is “ap”.':
+    'নিচে বসলে কোন বর্ণের কোন ধ্বনি হয় তা জানা, যেমন 옷 হলো “ot” আর 앞 হলো “ap”।',
+  'The seven final sounds': 'সাতটি শেষ ধ্বনি',
+  'Only the bottom letter changes': 'শুধু নিচের বর্ণটি বদলায়',
+  'Drill set C': 'ড্রিল গ',
+  'Four spellings, one sound': 'চার বানান, এক ধ্বনি',
+  'One-block words': 'এক ব্লকের শব্দ',
+  'Two-block words': 'দুই ব্লকের শব্দ',
 };

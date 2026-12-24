@@ -424,7 +424,7 @@ function TypeHangul({ q, result, onAnswer, lesson, prompt }) {
       ...(lesson
         ? [
             ...lesson.letters.flatMap((v) => [v.char, ...(v.parts ?? [])]),
-            ...(lesson.letterKind === 'consonant' ? ['ㅏ'] : []),
+            ...(lesson.letterKind !== 'vowel' ? ['ㅏ'] : []),
           ]
         : 'ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅔ'.split('')),
     ],
@@ -477,6 +477,13 @@ function TypeHangul({ q, result, onAnswer, lesson, prompt }) {
                   guide: item.letter.guide,
                 })}
               </>
+            ) : item.kind === 'final' ? (
+              <>
+                {tx('The final sound {sound}: {guide}', {
+                  sound: <strong>[{item.letter.sound}]</strong>,
+                  guide: item.letter.guide,
+                })}
+              </>
             ) : isLetter ? (
               <>
                 {tx('The vowel that sounds like {sound}, as in {guide}', {
@@ -494,9 +501,11 @@ function TypeHangul({ q, result, onAnswer, lesson, prompt }) {
             ? t('Type what you hear.')
             : item.kind === 'consonant'
               ? t('Type the consonant on its own or with ㅏ after it. Both count.')
-              : isLetter
-                ? t('Type the vowel on its own or with ㅇ in front. Both count.')
-                : t('Write the Korean word.')}
+              : item.kind === 'final'
+                ? t('Type a letter that makes it, on its own or under 아. Both count.')
+                : isLetter
+                  ? t('Type the vowel on its own or with ㅇ in front. Both count.')
+                  : t('Write the Korean word.')}
         </p>
         {hint && !result && (
           <p className="prompt__hint">

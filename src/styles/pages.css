@@ -667,6 +667,26 @@
 .next-links li {
   margin-bottom: 8px;
 }
+/* Every letter that makes one final sound, each with a word. */
+.spelled {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.spelled li {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.spelled__letter {
+  font: 700 1.3rem/1.2 var(--glyph);
+  color: var(--blue);
+}
+.syllables--inline {
+  display: inline;
+}
 .caution {
   display: flex;
   gap: 20px;
@@ -2245,6 +2265,15 @@ button.hw-write__cell:disabled {
   text-align: center;
   font-size: 1.25rem;
   font-weight: 600;
+}
+/* Captions that are words, not sounds: smaller, so four fit side by side on a phone. */
+.blocks--meanings {
+  margin-bottom: 20px;
+}
+.blocks--meanings .blocks__caption {
+  padding: 0 4px;
+  font-size: 0.875rem;
+  line-height: 1.3;
 }
 .blocks__key {
   margin: 10px 0 0;

@@ -792,4 +792,82 @@ export default {
   'One space, one size': 'এক জায়গা, এক মাপ',
   'From letters to words': 'বর্ণ থেকে শব্দ',
   'The full syllable chart': 'পুরো সিলেবল ছক',
+
+  /* ---------- Lesson 5 interface ---------- */
+  'final consonants': 'শেষ ব্যঞ্জনবর্ণ',
+  'First consonant': 'প্রথম ব্যঞ্জনবর্ণ',
+  'Final consonant': 'শেষ ব্যঞ্জনবর্ণ',
+  '{answer} makes the same sound as {letter} here.': 'এখানে {answer} আর {letter}-এর ধ্বনি একই।',
+  'The two sound the same, so the spelling has to be learned with the word.':
+    'দুটির উচ্চারণ একই, তাই শব্দের সঙ্গে বানানটিও মনে রাখতে হয়।',
+  '{final} at the bottom sounds like [{sound}].': 'নিচে বসলে {final}-এর উচ্চারণ [{sound}]।',
+  '{final} at the bottom sounds like [{sound}], the same as {same}.':
+    'নিচে বসলে {final}-এর উচ্চারণ [{sound}], ঠিক {same}-এর মতো।',
+  'The same block with each final sound:': 'একই ব্লক, প্রতিটি শেষ ধ্বনিসহ:',
+  'Put {cons} and {vowel} together, with {final} underneath, in one block.':
+    '{cons} আর {vowel} জুড়ে নিচে {final} বসিয়ে একটি ব্লক বানান।',
+  'Stack the letters into one square block, with the last one at the bottom, then build whole words.':
+    'বর্ণগুলো সাজিয়ে একটি চৌকো ব্লক বানান, শেষেরটি থাকবে নিচে। তারপর পুরো শব্দ গড়ুন।',
+  'hear each final sound and see every letter that makes it.':
+    'প্রতিটি শেষ ধ্বনি শুনুন, আর কোন কোন বর্ণে সেটি হয় দেখুন।',
+  'put a third letter under a block, and fill in the worksheet. Optional.':
+    'ব্লকের নিচে তৃতীয় বর্ণ বসান, আর ওয়ার্কশিট পূরণ করুন। ঐচ্ছিক।',
+  'Tall vowel': 'খাড়া স্বরবর্ণ',
+  'Wide vowel': 'শোয়ানো স্বরবর্ণ',
+  'Mixed vowel': 'মিশ্র স্বরবর্ণ',
+  'So far every block has had two letters. Many blocks have a third, a consonant at the bottom. It’s called {say} (batchim), which means a support, because the rest of the block rests on it.':
+    'এতক্ষণ প্রতিটি ব্লকে দুটি বর্ণ ছিল। অনেক ব্লকে তৃতীয় একটি বর্ণও থাকে, নিচে বসা একটি ব্যঞ্জনবর্ণ। এর নাম {say} (বাতছিম), মানে ঠেকনা, কারণ ব্লকের বাকিটা এর ওপর ভর দিয়ে থাকে।',
+  'Write the top of the block just as before, then the final consonant underneath. Read it in the same order: the consonant, the vowel, then the bottom. It’s still one block and one beat.':
+    'ওপরের অংশ আগের মতোই লিখুন, তারপর নিচে শেষ ব্যঞ্জনবর্ণ। পড়ার ক্রমও একই: ব্যঞ্জনবর্ণ, স্বরবর্ণ, তারপর নিচেরটি। তবু এটি একটিই ব্লক, এক টানেই বলতে হয়।',
+  'Changing only the bottom letter gives a new syllable: {list}':
+    'শুধু নিচের বর্ণ বদলালেই নতুন সিলেবল হয়: {list}',
+  'A final consonant is <strong>closed, not released</strong>. Put your mouth in place for the letter, then stop. Nothing comes after it.':
+    'শেষ ব্যঞ্জনবর্ণে মুখ <strong>বন্ধ হয়, কিন্তু খোলে না</strong>। বর্ণটির জন্য মুখ ঠিক জায়গায় নিয়ে থেমে যান। এর পরে আর কিছু নেই। বাংলার হসন্তের মতো।',
+  '<strong>Three are stopped dead:</strong> {k} [ak], {t} [at] and {p} [ap]. The air is shut in, so you hear the vowel end suddenly.':
+    '<strong>তিনটি হঠাৎ থেমে যায়:</strong> {k} [ak], {t} [at] আর {p} [ap]। বাতাস ভেতরেই আটকে যায়, তাই স্বরটি আচমকা থেমে যেতে শোনা যায়।',
+  '<strong>Four can be held:</strong> {n} [an], {m} [am], {ng} [ang] and {l} [al]. You can hum them for as long as you like.':
+    '<strong>চারটি টেনে ধরা যায়:</strong> {n} [an], {m} [am], {ng} [ang] আর {l} [al]। যতক্ষণ খুশি টেনে বলতে পারেন।',
+  'Don’t add a small vowel at the end. {good} is one beat, “bap”; “ba-peu” would be {bad}, two beats.':
+    'শেষে ছোট কোনো স্বর জুড়বেন না। {good} এক টানে “bap”। “ba-peu” বললে হয়ে যায় {bad}, দুই টান।',
+  'ㅇ has two jobs': 'ㅇ-এর দুই কাজ',
+  'At the start of a block ㅇ is silent, as in {silent}. At the bottom it says ng, as in {ng}. In {both} it does both.':
+    'ব্লকের শুরুতে ㅇ নীরব, যেমন {silent}। নিচে বসলে এর ধ্বনি “ং”, যেমন {ng}। আর {both}-এ দুটি কাজই করে।',
+  'Sixteen of the 19 consonants can sit at the bottom, but they make only <strong>seven sounds</strong> there. Learn the seven, then which letters share each one.':
+    '১৯টি ব্যঞ্জনবর্ণের ষোলোটি নিচে বসতে পারে, কিন্তু সেখানে ধ্বনি হয় মাত্র <strong>সাতটি</strong>। আগে সাতটি ধ্বনি শিখুন, তারপর কোন ধ্বনি কোন কোন বর্ণে হয়।',
+  'Under 아': '아-এর নিচে',
+  'Letters that make it': 'যেসব বর্ণে হয়',
+  'The puff of air and the tightness both disappear at the bottom, so ㅋ and ㄲ end up like ㄱ, and ㅍ like ㅂ. Only ㄸ, ㅃ and ㅉ are never used there.':
+    'নিচে বসলে দমকা বাতাস আর চাপা ভাব দুটিই মিলিয়ে যায়। তাই ㅋ আর ㄲ শোনায় ㄱ-এর মতো, ㅍ শোনায় ㅂ-এর মতো। শুধু ㄸ, ㅃ আর ㅉ কখনো নিচে বসে না।',
+  'Two letters can also share the bottom, as in 닭 and 값. They follow rules of their own and aren’t in this lesson.':
+    'নিচে একসঙ্গে দুটি বর্ণও বসতে পারে, যেমন 닭 আর 값। তাদের নিয়ম আলাদা, এই পাঠে সেগুলো নেই।',
+  'a sickle': 'কাস্তে',
+  'a face': 'চেহারা',
+  'a single piece': 'একটিমাত্র',
+  'These four words are spelled differently, but all of them are said {sound} [nat]. Tap each one and listen.':
+    'এই চারটি শব্দের বানান আলাদা, কিন্তু সবগুলোর উচ্চারণ {sound} [nat]। প্রতিটিতে ট্যাপ করে শুনুন।',
+  'So you can always read a final consonant aloud, but you can’t always spell it by ear. Learn the spelling together with the word.':
+    'তাই শেষ ব্যঞ্জনবর্ণ দেখে সব সময় পড়া যায়, কিন্তু শুনে সব সময় বানান করা যায় না। শব্দের সঙ্গে বানানটিও শিখে নিন।',
+  'Why keep different spellings?': 'তাহলে আলাদা বানান কেন?',
+  'Because the real letter comes back when a vowel follows. {day} is [낟], but with 이 after it, {dayIs} is said [나지]. {clothes} is [옫], but {clothesAre} is said [오시].':
+    'কারণ পরে স্বরধ্বনি এলে আসল বর্ণটি ফিরে আসে। {day} হলো [낟], কিন্তু পরে 이 বসলে {dayIs}-এর উচ্চারণ [나지]। {clothes} হলো [옫], কিন্তু {clothesAre}-এর উচ্চারণ [오시]।',
+  'You don’t need that rule yet: no word in this lesson uses it. It’s the next stage on the <link>Roadmap</link>.':
+    'এই নিয়ম এখনই লাগবে না, এই পাঠের কোনো শব্দে এটি নেই। এটি <link>রোডম্যাপ</link>-এর পরের ধাপ।',
+  'Third letter': 'তৃতীয় বর্ণ',
+  'A letter at the bottom': 'নিচে একটি বর্ণ',
+  'Cut short': 'হঠাৎ থামা',
+  'Close it, then stop': 'মুখ বন্ধ করে থামুন',
+  'Seven sounds': 'সাত ধ্বনি',
+  'Sixteen letters, seven sounds': 'ষোলো বর্ণ, সাত ধ্বনি',
+  'Same sound': 'একই ধ্বনি',
+  'Different spelling, same sound': 'বানান আলাদা, ধ্বনি এক',
+  'Under 아 it reads {syllable} [{roman}]. The sound is {sound}':
+    '아-এর নিচে বসলে পড়া হয় {syllable} [{roman}]। ধ্বনিটি {sound}',
+  'Letters that make this sound:': 'যেসব বর্ণে এই ধ্বনি হয়:',
+  'Only one letter makes this sound:': 'শুধু একটি বর্ণে এই ধ্বনি হয়:',
+  'mostly in verbs, such as 있다, “to be, to have”': 'বেশির ভাগ ক্রিয়াপদে, যেমন 있다, “থাকা, আছে”',
+  'rare: its own name, 히읗, is the usual example': 'বিরল: এর নিজের নাম 히읗-ই সাধারণ উদাহরণ',
+  'The final sound {sound}: {guide}': 'শেষ ধ্বনি {sound}: {guide}',
+  'Type a letter that makes it, on its own or under 아. Both count.':
+    'এই ধ্বনি হয় এমন একটি বর্ণ লিখুন, একা অথবা 아-এর নিচে বসিয়ে। দুটিই চলবে।',
+  '{done} of {total} final sounds known': '{total}টি শেষ ধ্বনির মধ্যে {done}টি জানা',
 };

@@ -4,6 +4,17 @@ import { blockStrokes } from '../lib/blocks.js';
 import PracticeSquare from './PracticeSquare.jsx';
 import { SaySquare } from './SayButton.jsx';
 
+/** One block drawn to fill the practice square it's in. */
+export function BlockDrawing({ block }) {
+  return (
+    <svg viewBox="0 0 100 100" className="blocks__svg" focusable="false" aria-hidden="true">
+      {blockStrokes(block).map((s, j) => (
+        <path key={j} d={s.d} className={`strokes__ink${s.part === 'vowel' ? '' : ' strokes__ink--ieung'}`} />
+      ))}
+    </svg>
+  );
+}
+
 /**
  * `captions` puts a line under each block (its sound). With `say`, each block
  * reads itself aloud when tapped; leave it off while the word is a question.
@@ -16,13 +27,7 @@ export default function WordBlocks({ text, captions, say = false, className = ''
         {text}
       </span>
       {blocks.map((block, i) => {
-        const drawing = (
-          <svg viewBox="0 0 100 100" className="blocks__svg" focusable="false" aria-hidden="true">
-            {blockStrokes(block).map((s, j) => (
-              <path key={j} d={s.d} className={`strokes__ink${s.part === 'vowel' ? '' : ' strokes__ink--ieung'}`} />
-            ))}
-          </svg>
-        );
+        const drawing = <BlockDrawing block={block} />;
         return (
           <div key={i} className="blocks__item">
             {say ? (
