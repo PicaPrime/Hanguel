@@ -123,7 +123,7 @@ Without the Supabase settings the app works as before, with progress on the devi
 2. In the project's SQL editor, run `supabase/migrations/20261221000000_progress.sql`. It makes the `progress` table, and rules so each learner can only read and write their own row. Then run `supabase/migrations/20261223000000_profiles.sql` the same way: it makes the `profiles` table and the private `avatars` bucket.
 3. Turn on Google sign-in: in [Google Cloud console](https://console.cloud.google.com), create an OAuth client ID of type *Web application* and add your Supabase callback URL (`https://<project>.supabase.co/auth/v1/callback`) under *Authorized redirect URIs*. No billing account is needed. Then in Supabase, go to Authentication → Sign In / Providers → Google, turn it on, and paste the client ID and secret.
 4. In Supabase, open Authentication → URL Configuration. Set the Site URL to where the website is hosted, and add these redirect URLs: `http://localhost:5173/**`, your website's address followed by `/**`, and `com.hangeulstudy.app://auth/callback` for the Android app.
-5. Copy `.env.example` to `.env.local`, fill in the project URL and publishable key, and restart `npm run dev`. On a host such as Vercel, add the same two values as environment variables.
+5. Copy `.env.example` to `.env.local`, fill in the project URL and publishable key, and restart `npm run dev`. Put the same two values in `.env.production`, which is committed: every build uses it, on Vercel and GitHub Actions too. Both are public; never put a secret key there.
 
 ## Android app
 
@@ -139,9 +139,9 @@ npm run android:sync
 npm run android:open
 ```
 
-In Android Studio, press Run to start it on a phone or emulator, or use Build → Build App Bundle(s) / APK(s) → Build APK(s). Run `npm run android:sync` again after every change to the web code. The Supabase settings in `.env.local` are built into the app at that step.
+In Android Studio, press Run to start it on a phone or emulator, or use Build → Build App Bundle(s) / APK(s) → Build APK(s). Run `npm run android:sync` again after every change to the web code. The Supabase settings in `.env.production` are built into the app at that step.
 
-Without Android Studio, the *Android APK* workflow in GitHub Actions builds a debug APK in the cloud: add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` as repository secrets, run the workflow from the Actions tab, and download `hangeul-debug-apk`.
+Without Android Studio, the *Android APK* workflow in GitHub Actions builds a debug APK in the cloud: run the workflow from the Actions tab, and download `hangeul-debug-apk`.
 
 The app ID is `com.hangeulstudy.app` (`capacitor.config.json`). It can't change once the app is on Google Play, so change it before the first release if you want a different one: update it in `capacitor.config.json`, `android/app/build.gradle`, the sign-in link in `src/lib/supabase.js` and `AndroidManifest.xml`, and the Supabase redirect URL.
 

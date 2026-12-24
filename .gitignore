@@ -11,3 +11,4 @@ dist/
 public/audio-compare/
 
 !.env.example
+!.env.production
