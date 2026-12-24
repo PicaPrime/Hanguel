@@ -336,11 +336,11 @@ export const LESSONS = localize([
     number: 1,
     title: 'Korean introduction & basic vowels',
     korean: '한글 소개 및 기본 모음 10개',
-    summary: 'Where Hangeul comes from, the 10 basic vowels, and the silent ㅇ that turns a vowel into a syllable.',
+    summary: 'The 10 basic vowels, the silent ㅇ that turns a vowel into a syllable, and how Hangeul letters are built.',
     goals: [
-      'Understand the history, philosophy and structure of Hangeul (한글).',
       'Recognise, pronounce and write the 10 basic vowels in the right stroke order.',
       'Combine the silent placeholder ㅇ with vowels to form syllables and read basic words.',
+      'Understand the history, philosophy and structure of Hangeul (한글).',
     ],
     letterKind: 'vowel',
     letters: BASIC_VOWELS,

@@ -3,6 +3,7 @@
 // app share. Progress always lives on the device first (ProgressContext), so
 // the app works offline; a sync merges the two copies (src/lib/sync.js).
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { deleteAccount as deleteFromServer } from '../lib/deleteAccount.js';
 import { forAccount, mergeProgress, sameProgress, withoutProgress } from '../lib/sync.js';
 import { isNative, NATIVE_REDIRECT, supabase } from '../lib/supabase.js';
 import { useProgress } from './ProgressContext.jsx';
@@ -48,6 +49,7 @@ export function AccountProvider({ children }) {
   const sentUpTo = useRef(0); // updatedAt of the copy last stored in the account
   const running = useRef(null);
   const again = useRef(false);
+  const deleting = useRef(false); // no syncs while the account is being deleted
 
   useEffect(() => {
     if (!supabase) return undefined;
@@ -71,7 +73,7 @@ export function AccountProvider({ children }) {
 
   /** Read the account's copy, merge this device's into it, and store the result in both places. */
   const sync = useCallback(async () => {
-    if (!supabase || !userId) return;
+    if (!supabase || !userId || deleting.current) return;
     if (running.current) {
       again.current = true;
       return running.current;
@@ -192,6 +194,27 @@ export function AccountProvider({ children }) {
     return true;
   }, [sync, replaceState]);
 
+  /**
+   * Delete the account and everything in it, then this device's copy. Returns
+   * false, still signed in with nothing cleared here, when the account is still there.
+   */
+  const deleteAccount = useCallback(async () => {
+    if (!supabase || !userId) return false;
+    deleting.current = true;
+    try {
+      while (running.current) await running.current;
+      await deleteFromServer(supabase, userId);
+      await supabase.auth.signOut({ scope: 'local' });
+      sentUpTo.current = 0;
+      replaceState((s) => withoutProgress(s));
+      return true;
+    } catch {
+      return false;
+    } finally {
+      deleting.current = false;
+    }
+  }, [userId, replaceState]);
+
   const value = useMemo(
     () => ({
       // False when this build has no Supabase project set up: progress stays on the device.
@@ -205,9 +228,10 @@ export function AccountProvider({ children }) {
       syncedAt,
       signIn,
       signOut,
+      deleteAccount,
       syncNow: sync,
     }),
-    [ready, user, status, error, syncedAt, signIn, signOut, sync],
+    [ready, user, status, error, syncedAt, signIn, signOut, deleteAccount, sync],
   );
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }

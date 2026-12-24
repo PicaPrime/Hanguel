@@ -23,8 +23,12 @@ const noteSeen = () => {
   }
 };
 
-/** With `repeat`, the same word is said several times: the microphone stays on offer after a right answer. */
-export default function SpeakCheck({ item, onDone, onBlocked, compact = false, repeat = false }) {
+/**
+ * With `repeat`, the same word is said several times: the microphone stays on offer after a right answer.
+ * With `noSkip`, a microphone that can't be used offers no Skip (which counts as a miss): the screen
+ * around it has its own way past.
+ */
+export default function SpeakCheck({ item, onDone, onBlocked, compact = false, repeat = false, noSkip = false }) {
   const { settings } = useProgress();
   const { speak, stop, canSay } = useSpeech();
   const rec = useRecognizer({ onDevice: settings.onDevice });
@@ -164,7 +168,7 @@ export default function SpeakCheck({ item, onDone, onBlocked, compact = false, r
               >
                 <CheckIcon width={18} height={18} /> {t('I read it aloud')}
               </button>
-              {!repeat && (
+              {!repeat && !noSkip && (
                 <button type="button" className="btn btn--quiet btn--small" onClick={() => onDone({ correct: false })}>
                   {t('Skip')}
                 </button>
@@ -182,7 +186,7 @@ export default function SpeakCheck({ item, onDone, onBlocked, compact = false, r
           <button type="button" className="btn btn--primary btn--small" onClick={() => setFallback(true)}>
             <MicIcon width={18} height={18} /> {t('Record yourself instead')}
           </button>
-          {onDone && !repeat && (
+          {onDone && !repeat && !noSkip && (
             <button type="button" className="btn btn--quiet btn--small" onClick={() => onDone({ correct: false })}>
               {t('Skip')}
             </button>

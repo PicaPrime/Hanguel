@@ -12,6 +12,7 @@ import { num, t, tn, tx } from '../i18n/index.js';
 import { checkHangul, checkRoman } from '../lib/match.js';
 import { makeQuestion, PRACTICE_MODES, QUESTION_TYPES } from '../lib/questions.js';
 import { isDue, pickSession, stage } from '../lib/srs.js';
+import { untilText } from '../lib/until.js';
 import { useSpeech } from '../speech/SpeechContext.jsx';
 import { recognitionSupported } from '../speech/useRecognizer.js';
 import { recordingSupported } from '../speech/useRecorder.js';
@@ -35,6 +36,8 @@ const pick = (list, previous) => {
 
 // A session survives a refresh or the phone reloading the tab: its state is kept for this tab only.
 const STORE = 'hangeul-session';
+// What anyone can answer anywhere: no sound to hear, nothing to say.
+const SILENT_TYPES = ['read-meaning', 'meaning-type', 'romanize'];
 const byId = new Map(ALL_ITEMS.map((i) => [i.id, i]));
 const toItems = (ids = []) => ids.map((id) => byId.get(id)).filter(Boolean);
 
@@ -61,7 +64,7 @@ function PracticeSession({ sessionKey }) {
   const navigate = useNavigate();
   const progress = useProgress();
   const { settings, record } = progress;
-  const { speak, audible, canSay } = useSpeech();
+  const { speak, stop, audible, canSay } = useSpeech();
 
   const isReview = lessonId === 'review';
   const lesson = isReview ? null : getLesson(lessonId);
@@ -70,25 +73,28 @@ function PracticeSession({ sessionKey }) {
   const set = params.get('set') ?? 'both';
   const backTo = isReview ? '/review' : `/lesson/${lessonId}/practice`;
 
-  // A blocked microphone turns speaking questions off for the rest of the session.
-  const [micOff, setMicOff] = useState(false);
-  const blockMic = useCallback(() => setMicOff(true), []);
+  // Questions left out for the rest of this session: the learner said they can't
+  // listen or speak right now, or the microphone is blocked. The saved setting stays as it is.
+  const [off, setOff] = useState(() => loadSaved(sessionKey)?.off ?? {}); // { audio, mic }
+  const blockMic = useCallback(() => setOff((o) => ({ ...o, mic: true })), []);
+  const [justOff, setJustOff] = useState(''); // 'audio' | 'mic', until the next question
 
   // Which question types are possible right now. Sound questions need a Korean voice, not just any voice.
+  const quiet = settings.noAudio || !!off.audio;
   const allowed = useMemo(() => {
-    const canAudio = !settings.noAudio && audible;
-    const canMic = !settings.noMic && !micOff && (recognitionSupported || recordingSupported);
+    const canAudio = !quiet && audible;
+    const canMic = !settings.noMic && !off.mic && (recognitionSupported || recordingSupported);
     const types = mode.types.filter((t) => {
       const needs = QUESTION_TYPES[t].needs;
       return (!needs.includes('audio') || canAudio) && (!needs.includes('mic') || canMic);
     });
-    return types.length ? types : ['read-meaning', 'meaning-type', 'romanize'];
-  }, [mode, settings.noAudio, settings.noMic, micOff, audible]);
+    return types.length ? types : SILENT_TYPES;
+  }, [mode, quiet, settings.noMic, off.mic, audible]);
   // An item with no recording, on a device with no Korean voice, gets no sound question.
   const allowedFor = (item) => {
     if (canSay(item.syllable)) return allowed;
-    const quiet = allowed.filter((type) => !QUESTION_TYPES[type].needs.includes('audio'));
-    return quiet.length ? quiet : ['read-meaning', 'meaning-type', 'romanize'];
+    const silent = allowed.filter((type) => !QUESTION_TYPES[type].needs.includes('audio'));
+    return silent.length ? silent : SILENT_TYPES;
   };
 
   // Everything below is fixed when the session starts, or restored after a refresh.
@@ -174,12 +180,13 @@ function PracticeSession({ sessionKey }) {
           log: log.map((l) => ({ id: l.item.id, correct: l.correct })),
           requeued: [...requeued.current],
           types: [...lastType.current],
+          off,
         }),
       );
     } catch {
       // Storage full or blocked: the session still works, it just won't survive a refresh.
     }
-  }, [sessionKey, pool, queue, base, pos, question, result, log, finished]);
+  }, [sessionKey, pool, queue, base, pos, question, result, log, finished, off]);
 
   if (!isReview && !lesson) return <NotFound />;
   if (!pool.length) {
@@ -210,15 +217,27 @@ function PracticeSession({ sessionKey }) {
       setQueue((q) => [...q, item]);
     }
     // "Read and type" promises no sound, so the answer is only read aloud in the other modes.
-    if (canSay(item.syllable) && !settings.noAudio && mode.id !== 'text' && question.type !== 'speak') {
+    if (canSay(item.syllable) && !quiet && mode.id !== 'text' && question.type !== 'speak') {
       speak(item.syllable);
     }
+  };
+
+  /**
+   * "Can't listen now" and "Can't speak now": ask about the same item in a way that
+   * needs neither, and leave that kind of question out from here on. Nothing is graded.
+   */
+  const leaveOut = (need) => {
+    stop();
+    setOff((o) => ({ ...o, [need]: true }));
+    setJustOff(need);
+    setQuestion(makeQuestion(question.item, optionPool(pool, lesson), SILENT_TYPES, lastType.current.get(question.item.id)));
   };
 
   const next = () => {
     const n = pos + 1;
     setPos(n);
     setResult(null);
+    setJustOff('');
     if (n < queue.length) {
       const item = queue[n];
       setQuestion(
@@ -242,6 +261,7 @@ function PracticeSession({ sessionKey }) {
   }
 
   const retrying = pos >= base;
+  const [need] = QUESTION_TYPES[question.type].needs;
 
   return (
     <div className="session">
@@ -279,7 +299,27 @@ function PracticeSession({ sessionKey }) {
       </header>
 
       <main className="session__main" id="main">
-        <p className="session__type">{QUESTION_TYPES[question.type].label}</p>
+        <div className="session__top">
+          <p className="session__type">{QUESTION_TYPES[question.type].label}</p>
+          {need && !result && (
+            <button type="button" className="btn btn--quiet btn--small" onClick={() => leaveOut(need)}>
+              {need === 'mic' ? t('Can’t speak now') : t('Can’t listen now')}
+            </button>
+          )}
+        </div>
+        {/* Always in the page, so screen readers announce it when it fills. */}
+        <p className="session__off" role="status">
+          {justOff === 'audio' &&
+            tx(
+              'No more listening questions this session. To leave them out every time, turn them off in <link>Settings</link>.',
+              { link: <Link to="/settings#practice" /> },
+            )}
+          {justOff === 'mic' &&
+            tx(
+              'No more speaking questions this session. To leave them out every time, turn them off in <link>Settings</link>.',
+              { link: <Link to="/settings#practice" /> },
+            )}
+        </p>
         <Question
           key={question.id}
           q={question}
@@ -638,6 +678,7 @@ function Speak({ q, result, onAnswer, onMicBlocked }) {
             })
           }
           onBlocked={onBlocked}
+          noSkip
         />
       )}
       {blocked && (
@@ -653,6 +694,8 @@ function Speak({ q, result, onAnswer, onMicBlocked }) {
 }
 
 function Summary({ log, base, backTo, onAgain, onMissed }) {
+  const { items: records } = useProgress();
+  const nextDue = Math.min(...log.map((l) => records[l.item.id]?.due ?? Infinity));
   const first = log.slice(0, base);
   const retries = log.slice(base);
   const right = first.filter((l) => l.correct).length;
@@ -708,7 +751,11 @@ function Summary({ log, base, backTo, onAgain, onMissed }) {
             <p className="hint">{t('These come back in Review in about 10 minutes.')}</p>
           </>
         ) : (
-          <p>{t('No misses. These items will come back for review in a few days.')}</p>
+          <p>
+            {t('No misses. The first of these comes back for review in about {time}.', {
+              time: untilText(nextDue - Date.now()),
+            })}
+          </p>
         )}
         <div className="row">
           {onMissed && (
