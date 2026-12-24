@@ -511,7 +511,7 @@ function RootShapes() {
               <LetterShape letter={c} />
             </SaySquare>
             <figcaption lang="ko">
-              <Say text={letterSay(c)}>{c}</Say>
+              {letterSay(c) ? <Say text={letterSay(c)}>{c}</Say> : c}
             </figcaption>
           </figure>
         ))}

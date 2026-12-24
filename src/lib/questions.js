@@ -1,6 +1,7 @@
 // Turns practice items into questions. Each question type practises one
 // direction of input or output: reading, listening, typing or speaking.
 import { t } from '../i18n/index.js';
+import { soundAlike } from './hangul.js';
 
 export const QUESTION_TYPES = {
   'listen-pick': { label: t('Listen and choose'), needs: ['audio'] },
@@ -62,7 +63,11 @@ export function makeQuestion(item, pool, allowed, avoid = []) {
   for (const t of skip) if (types.length > 1) types = types.filter((x) => x !== t);
   const type = types[Math.floor(Math.random() * types.length)];
   const q = { id: `${item.id}#${Math.random().toString(36).slice(2, 7)}`, type, item };
-  if (type === 'listen-pick') q.options = options(item, pool);
+  if (type === 'listen-pick') {
+    // 애 and 에 sound the same, so they can't both be on offer.
+    const sound = soundAlike(item.syllable);
+    q.options = options(item, pool.filter((p) => p.id === item.id || soundAlike(p.syllable) !== sound));
+  }
   if (type === 'read-meaning') q.options = options(item, pool);
   return q;
 }

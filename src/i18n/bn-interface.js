@@ -498,6 +498,10 @@ export default {
   'New letters': 'নতুন বর্ণ',
   'Tap a letter to hear it.': 'শুনতে বর্ণে চাপ দিন।',
   'For a consonant, you hear its name.': 'ব্যঞ্জনবর্ণে চাপ দিলে তার নাম শোনা যায়।',
+  'ㅇ is silent, so it has no sound to play.': 'ㅇ নীরব, তাই এর কোনো ধ্বনি বাজে না।',
+  'ㅇ adds no sound, so {syllable} is just the vowel [{roman}]':
+    'ㅇ কোনো ধ্বনি যোগ করে না, তাই {syllable} শুধু স্বরবর্ণটি [{roman}]',
+  'It sounds the same, but here it’s spelled {word}.': 'শুনতে একই, তবে এখানে বানান {word}।',
   'Meet the letters': 'বর্ণগুলো চিনে নিন',
   'Hear it in {syllable} [{roman}]': '{syllable} [{roman}]-এ শুনুন',
   'In print: {serif} {sans}': 'ছাপার হরফে: {serif} {sans}',

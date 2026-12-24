@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { MicIcon, PlayIcon, StopIcon } from '../components/Icons.jsx';
 import SpeakCheck from '../components/SpeakCheck.jsx';
-import { letterNoun } from '../data/lessons.js';
+import { letterNoun, letterSay } from '../data/lessons.js';
 import { Say, SayBlock, useSayPick, useSilent } from '../components/SayButton.jsx';
 import { num, t, tx } from '../i18n/index.js';
+import { soundAlike } from '../lib/hangul.js';
 import { normalizeHangul } from '../lib/match.js';
 import { useSpeech } from '../speech/SpeechContext.jsx';
 import { RECOGNITION_ERRORS, recognitionSupported, useRecognizer } from '../speech/useRecognizer.js';
@@ -23,9 +24,10 @@ const seconds = (ms) => num((ms / 1000).toFixed(1));
 
 /** Mark which drill items appear, in order, in what was heard. */
 function matchSequence(items, transcript) {
-  let rest = normalizeHangul(transcript);
+  // 애 and 에 sound the same, so the recogniser may write either.
+  let rest = soundAlike(normalizeHangul(transcript));
   return items.map((it) => {
-    const at = rest.indexOf(it);
+    const at = rest.indexOf(soundAlike(it));
     if (at < 0) return false;
     rest = rest.slice(at + it.length);
     return true;
@@ -243,7 +245,7 @@ function SayEach({ lesson, items, noMic }) {
 
   const pick = (i) => {
     setCurrent(i.hangul);
-    say(i.syllable);
+    if (letterSay(i.hangul)) say(i.syllable); // the silent ㅇ stays silent
   };
   const count = () => addSaying(lesson.id, current);
 

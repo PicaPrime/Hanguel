@@ -23,7 +23,12 @@ export default function ProgressSquares({ items, records, size = 'sm' }) {
           className={`psq__cell psq__cell--${stages[i]}`}
           lang="ko"
           aria-hidden="true"
-          onClick={() => (silent ? tell() : speak(isLetterItem(item) ? letterSay(item.hangul) : item.syllable))}
+          onClick={() => {
+            const text = isLetterItem(item) ? letterSay(item.hangul) : item.syllable;
+            if (!text) return; // ㅇ is silent
+            if (silent) tell();
+            else speak(text);
+          }}
         >
           {item.hangul}
         </span>

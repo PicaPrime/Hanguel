@@ -9,7 +9,7 @@ import { SayButton, SayPair } from '../components/SayButton.jsx';
 import SpeakCheck from '../components/SpeakCheck.jsx';
 import { ALL_ITEMS, getLesson, lessonItems } from '../data/lessons.js';
 import { num, t, tn, tx } from '../i18n/index.js';
-import { checkHangul, checkRoman } from '../lib/match.js';
+import { checkDictation, checkHangul, checkRoman } from '../lib/match.js';
 import { makeQuestion, PRACTICE_MODES, QUESTION_TYPES } from '../lib/questions.js';
 import { isDue, pickSession, stage } from '../lib/srs.js';
 import { useSpeech } from '../speech/SpeechContext.jsx';
@@ -438,14 +438,14 @@ function TypeHangul({ q, result, onAnswer, lesson, prompt }) {
 
   const check = () => {
     if (result) return;
-    const r = checkHangul(value, item);
+    const r = prompt === 'audio' ? checkDictation(value, item) : checkHangul(value, item);
     if (r.status === 'empty') {
       setMsg(t('Type your answer first.'));
       return;
     }
     onAnswer({
       correct: r.status === 'correct',
-      soft: hint && r.status === 'correct',
+      soft: !!r.soft || (hint && r.status === 'correct'),
       detail: r.detail,
       headline: hint ? t('Right, with a hint.') : undefined,
     });

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_ITEMS, BASIC_CONSONANTS, DOUBLE_CONSONANTS, getLesson, lessonItems } from '../data/lessons.js';
+import { ALL_ITEMS, BASIC_CONSONANTS, DOUBLE_CONSONANTS, getLesson, lessonItems, letterSay } from '../data/lessons.js';
 import { STROKES } from '../data/strokes.js';
-import { decompose, romanize } from './hangul.js';
-import { checkHangul, checkRoman, checkSpeech, explainDifference } from './match.js';
+import { decompose, romanize, soundAlike } from './hangul.js';
+import { checkDictation, checkHangul, checkRoman, checkSpeech, explainDifference } from './match.js';
+import { makeQuestion } from './questions.js';
 
 const items = lessonItems(getLesson('1'));
 const item = (h) => items.find((i) => i.hangul === h);
@@ -159,5 +160,42 @@ describe('consonant letters (lesson 3)', () => {
   });
   it('romanizes every lesson 3 word the way the data says', () => {
     for (const w of l3.filter((i) => i.kind === 'word')) expect(checkRoman(w.roman, w).status).toBe('correct');
+  });
+});
+
+describe('sounds that can’t be told apart', () => {
+  const second = lessonItems(getLesson('2'));
+  const find = (h) => second.find((i) => i.hangul === h);
+
+  it('accepts a same-sounding spelling in dictation, and names the right one', () => {
+    const r = checkDictation('에', find('ㅐ'));
+    expect(r).toMatchObject({ status: 'correct', soft: true });
+    expect(r.detail).toContain('애');
+    expect(checkDictation('ㅞ', find('ㅚ')).status).toBe('correct');
+    expect(checkDictation('아', find('ㅐ')).status).toBe('wrong');
+  });
+  it('stays strict when the word isn’t given by ear', () => {
+    expect(checkHangul('에', find('ㅐ')).status).toBe('wrong');
+  });
+  it('accepts what the recogniser writes for the same sound', () => {
+    expect(checkSpeech(['외'], find('왜')).status).toBe('correct');
+    expect(checkSpeech(['와'], find('왜')).status).not.toBe('correct');
+  });
+  it('never offers two right answers to a sound', () => {
+    for (const item of ALL_ITEMS) {
+      for (let n = 0; n < 5; n++) {
+        const { options } = makeQuestion(item, ALL_ITEMS, ['listen-pick']);
+        expect(options).toHaveLength(4);
+        expect(options.filter((o) => soundAlike(o.syllable) === soundAlike(item.syllable))).toEqual([item]);
+      }
+    }
+  });
+});
+
+describe('tapping a letter', () => {
+  it('plays nothing for the silent ㅇ, and something for every other letter', () => {
+    expect(letterSay('ㅇ')).toBe('');
+    for (const c of [...BASIC_CONSONANTS, ...DOUBLE_CONSONANTS]) if (c.char !== 'ㅇ') expect(letterSay(c.char)).toBe(c.name);
+    expect(letterSay('ㅏ')).toBe('아');
   });
 });

@@ -57,6 +57,19 @@ export function decompose(ch) {
 /** The silent-ㅇ syllable for a vowel: ㅏ → 아. */
 export const withIeung = (vowel) => compose('ㅇ', vowel) ?? vowel;
 
+// Vowels most speakers today say the same way (Lesson 2 says so), so no one can tell them apart by ear.
+const SAME_SOUND = { ㅔ: 'ㅐ', ㅖ: 'ㅒ', ㅚ: 'ㅙ', ㅞ: 'ㅙ' };
+
+/** Text with same-sounding vowels made equal: two texts that sound alike give the same result. */
+export const soundAlike = (text) =>
+  [...text]
+    .map((ch) => {
+      const p = decompose(ch);
+      if (p) return compose(p.cho, SAME_SOUND[p.jung] ?? p.jung, p.jong);
+      return SAME_SOUND[ch] ?? ch;
+    })
+    .join('');
+
 /** Vertical vowels take ㅇ on the left; horizontal and mixed ones put it on top. */
 export function vowelOrientation(vowel) {
   if ('ㅏㅐㅑㅒㅓㅔㅕㅖㅣ'.includes(vowel)) return 'vertical';

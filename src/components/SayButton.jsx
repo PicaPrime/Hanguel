@@ -48,6 +48,7 @@ export function SayButton({ text, slow = false, size = 'md', label, className = 
   const { speak, speaking } = useSpeech();
   const silent = useSilent(text);
   const [told, tell] = useTold();
+  if (!text) return null;
   const active = speaking === text;
   const name =
     label ?? (slow ? t('Listen slowly to {label}', { label: text }) : t('Listen to {label}', { label: text }));
@@ -72,6 +73,7 @@ export function SayButton({ text, slow = false, size = 'md', label, className = 
 
 /** Normal and slow listen buttons side by side. */
 export function SayPair({ text, size = 'md' }) {
+  if (!text) return null;
   return (
     <span className="say-pair">
       <SayButton text={text} size={size} />
@@ -85,7 +87,7 @@ export function useSayPick() {
   const { speak, canSay } = useSpeech();
   const { settings } = useProgress();
   return (text) => {
-    if (canSay(text) && !settings.noAudio) speak(text);
+    if (text && canSay(text) && !settings.noAudio) speak(text);
   };
 }
 
@@ -114,9 +116,13 @@ export function SayBlock({ as: Tag = 'button', text, label = text, onSay, classN
 
 const SquareButton = (props) => <PracticeSquare as="button" {...props} />;
 
-/** A practice square that says what is written in it when tapped. Takes the same sizes as PracticeSquare. */
-export function SaySquare(props) {
-  return <SayBlock as={SquareButton} {...props} />;
+/**
+ * A practice square that says what is written in it when tapped. Takes the same sizes as PracticeSquare.
+ * With no `text` (the silent ㅇ) it is a plain square, not a button.
+ */
+export function SaySquare({ text, label, ...square }) {
+  if (!text) return <PracticeSquare {...square} />;
+  return <SayBlock as={SquareButton} text={text} label={label} {...square} />;
 }
 
 /** Inline Hangul you can tap to hear. With no Korean voice, a tap shows how it sounds in letters instead. */

@@ -221,8 +221,11 @@ export const DOUBLE_CONSONANTS = localize([
 
 const CONSONANT_NAMES = new Map([...BASIC_CONSONANTS, ...DOUBLE_CONSONANTS].map((c) => [c.char, c.name]));
 
-/** What tapping a letter on its own says: a consonant's name (ㄱ is 기역), a vowel with the silent ㅇ (ㅏ is 아). */
-export const letterSay = (char) => CONSONANT_NAMES.get(char) ?? withIeung(char);
+/**
+ * What tapping a letter on its own says: a consonant's name (ㄱ is 기역), a vowel with the silent ㅇ (ㅏ is 아).
+ * ㅇ itself says nothing: it's taught as silent, so a sound there would contradict the lesson.
+ */
+export const letterSay = (char) => (char === 'ㅇ' ? '' : (CONSONANT_NAMES.get(char) ?? withIeung(char)));
 
 // Words: hangul, roman, meaning, source ('core' | 'extra'), optional romanAlt, note, speech (extra accepted transcripts).
 const LESSON1_WORDS = localize([

@@ -84,7 +84,7 @@ function ReadRound({ round, visit }) {
     if (result) return;
     setResult(r);
     dispatch({ type: 'answer', correct: r.correct });
-    if (canSay(sound) && !settings.noAudio) speak(sound);
+    if (sound && canSay(sound) && !settings.noAudio) speak(sound);
   };
 
   if (phase === 'done') {
@@ -210,6 +210,7 @@ function Intro({ round, onNext }) {
       <p className="round__hint">
         {t('Tap a letter to hear it.')}
         {letters.some((l) => l.kind === 'consonant') && ` ${t('For a consonant, you hear its name.')}`}
+        {letters.some((l) => !letterSay(l.char)) && ` ${t('ㅇ is silent, so it has no sound to play.')}`}
       </p>
       <div className="round__nav">
         <NextButton onClick={onNext}>{t('Meet the letters')}</NextButton>
@@ -219,6 +220,7 @@ function Intro({ round, onNext }) {
 }
 
 function NewLetter({ letter, last, onNext, onBack }) {
+  const example = { syllable: <strong lang="ko">{letter.syllable}</strong>, roman: romanize(letter.syllable) };
   return (
     <>
       <div className="new-letter">
@@ -235,10 +237,9 @@ function NewLetter({ letter, last, onNext, onBack }) {
           <p className="new-letter__guide">{letter.guide}</p>
           <p>{letter.tip}</p>
           <p className="new-letter__hear">
-            {tx('Hear it in {syllable} [{roman}]', {
-              syllable: <strong lang="ko">{letter.syllable}</strong>,
-              roman: romanize(letter.syllable),
-            })}
+            {letterSay(letter.char)
+              ? tx('Hear it in {syllable} [{roman}]', example)
+              : tx('ㅇ adds no sound, so {syllable} is just the vowel [{roman}]', example)}
             <SayPair text={letter.syllable} size="sm" />
           </p>
           <p className="new-letter__fonts">
@@ -289,7 +290,7 @@ function SoundCheck({ letter, round, result, onAnswer }) {
                 : t('Not quite: {char} is “{sound}”.', letter),
               detail: r.correct ? '' : `${r.detail} ${t('You’ll see this one again.')}`,
             },
-            letter.syllable,
+            letterSay(letter.char) && letter.syllable, // nothing after “ㅇ is silent”
           )
         }
         render={(o) => <span>{o.sound}</span>}

@@ -14,6 +14,7 @@ import {
   isVowel,
   jamoSimilarity,
   romanize,
+  soundAlike,
   withIeung,
 } from './hangul.js';
 
@@ -146,6 +147,16 @@ export function checkHangul(input, item) {
   };
 }
 
+/** Typed answer to a sound. A spelling that sounds the same (에 for 애) counts softly: the ear can't tell them apart. */
+export function checkDictation(input, item) {
+  const r = checkHangul(input, item);
+  if (r.status !== 'wrong') return r;
+  const heard = soundAlike(normalizeHangul(input));
+  if (!hangulTargets(item).some((target) => soundAlike(target) === heard)) return r;
+  const word = item.kind === 'word' ? item.hangul : item.syllable;
+  return { status: 'correct', soft: true, detail: t('It sounds the same, but here it’s spelled {word}.', { word }) };
+}
+
 /** Syllables by their romanization, for a set of final consonants: “yo” → 요. */
 const syllablesByRoman = (finals) => {
   const map = new Map();
@@ -249,7 +260,9 @@ export function checkSpeech(alternatives, item) {
 
   const targets = [...hangulTargets(item), ...(item.speech ?? []).map((s) => digitsToHangul(normalizeHangul(s)))];
   const target = item.kind === 'word' ? item.hangul : item.syllable;
-  const hit = guesses.find((g) => targets.includes(g));
+  // 왜 and 외 sound the same, so the recogniser may write either.
+  const sounds = targets.map(soundAlike);
+  const hit = guesses.find((g) => sounds.includes(soundAlike(g)));
   if (hit) return { status: 'correct', heard: hit };
 
   // Some engines join a repeated word or add filler; accept a guess that contains the word.
