@@ -1,33 +1,10 @@
-// The "Learn to read" track: a fast way in. Each round teaches a few letters,
-// then uses them straight away in real words, most of which an English speaker
-// already knows by sound (피자, 커피, 드라마). A round only uses letters from
-// itself and the rounds before it; reading.test.js checks this.
-import { localize, t } from '../i18n/index.js';
+// The "Learn to read" track: a fast way in. Each round shows a few letters on
+// one screen, then practises them in at least ten real words. Words an English
+// speaker already knows by sound (피자, 커피, 드라마) come first. A round only uses
+// letters from itself and the rounds before it; reading.test.js checks this.
+import { localize } from '../i18n/index.js';
 import { compose, romanize, withIeung } from '../lib/hangul.js';
-import { BASIC_CONSONANTS, BASIC_VOWELS, COMPOUND_VOWELS } from './lessons.js';
-
-// Letters are described in lessons.js. These replace a lesson tip where it
-// leans on a letter or lesson this track hasn't reached.
-const TIPS = {
-  ㅍ: 'A p with a strong puff of air. Hold your hand in front of your mouth: you should feel it.',
-  ㅋ: 'A k with a crisp burst of air from the back of the mouth.',
-  ㅌ: 'A t with a strong puff of air.',
-  ㅇ: 'Every block has to start with a consonant. When a syllable starts with a vowel, ㅇ fills the empty place and makes no sound.',
-  ㅂ: 'Both lips press together and release gently: softer than ㅍ, with no puff of air. It’s spelled b in these rounds.',
-  ㄱ: 'Softer than ㅋ, with no puff of air. It lands somewhere between g and k, and it’s spelled g in these rounds.',
-  ㄷ: 'Softer than ㅌ, with no puff of air. It lands somewhere between d and t, and it’s spelled d in these rounds.',
-  ㄹ: 'One light tap of the tongue tip, somewhere between English r and l. It’s spelled r at the start of a block.',
-};
-
-export const DOUBLE_CONSONANTS = localize([
-  { char: 'ㄲ', name: '쌍기역', nameRoman: 'Ssang-giyeok', sound: 'kk', guide: 'a tight k, as in sky', tip: 'ㄱ written twice. Tense your throat and let out no air.' },
-  { char: 'ㄸ', name: '쌍디귿', nameRoman: 'Ssang-digeut', sound: 'tt', guide: 'a tight t, as in stop', tip: 'ㄷ written twice: the same place, held tighter.' },
-  { char: 'ㅃ', name: '쌍비읍', nameRoman: 'Ssang-bieup', sound: 'pp', guide: 'a tight p, as in spy', tip: 'ㅂ written twice. Press your lips firmly, then release without a puff.' },
-  { char: 'ㅆ', name: '쌍시옷', nameRoman: 'Ssang-siot', sound: 'ss', guide: 'a tense, hissed s', tip: 'ㅅ written twice: sharper and stronger.' },
-  { char: 'ㅉ', name: '쌍지읒', nameRoman: 'Ssang-jieut', sound: 'jj', guide: 'a tight j, with no air', tip: 'ㅈ written twice: the same place, held tighter.' },
-]);
-
-const tipFor = (letter) => (TIPS[letter.char] ? t(TIPS[letter.char]) : letter.tip);
+import { BASIC_CONSONANTS, BASIC_VOWELS, COMPOUND_VOWELS, DOUBLE_CONSONANTS } from './lessons.js';
 
 const LETTERS = new Map(
   [
@@ -38,7 +15,7 @@ const LETTERS = new Map(
       syllable: withIeung(v.char),
     })),
     ...[...BASIC_CONSONANTS, ...DOUBLE_CONSONANTS].map((c) => ({ ...c, kind: 'consonant', syllable: compose(c.char, 'ㅏ') })),
-  ].map((l) => [l.char, { ...l, id: l.char, tip: tipFor(l) }]),
+  ].map((l) => [l.char, { ...l, id: l.char }]),
 );
 
 /** Everything the track says about one letter. */
@@ -64,44 +41,52 @@ export const READING_LEVELS = localize([
     summary: 'A consonant, a vowel, one block. Ten letters are enough for half a café menu.',
     rounds: [
       {
-        letters: ['ㅍ', 'ㅣ', 'ㅈ', 'ㅏ'],
+        letters: ['ㅍ', 'ㅣ', 'ㅈ', 'ㅏ', 'ㅇ', 'ㅋ'],
         intro: [
-          'Hangeul is an alphabet. Its letters aren’t written in a row: they’re packed into square blocks, and each block is one syllable.',
-          'Four letters are enough for your first word.',
+          'Letters are packed into square blocks, and one block is one syllable.',
+          'ㅣ and ㅏ stand to the right of the consonant. A block that starts with a vowel sound gets a silent ㅇ.',
         ],
         keyword: '피자',
-        build: [
-          '피자 has two blocks, so it has two syllables: pi, then ja.',
-          'ㅣ and ㅏ are tall vowels. A tall vowel stands to the right of its consonant.',
-          'Korean has no z, so it borrows the nearest sound it has, and pizza becomes pi-ja.',
-        ],
-        words: [word('피자', 'pizza'), word('파', 'green onion'), word('자', 'ruler'), word('피', 'blood')],
-      },
-      {
-        letters: ['ㅋ', 'ㅓ', 'ㅇ'],
-        intro: ['Three more letters, and one of them is silent.'],
-        keyword: '커피',
-        build: [
-          'ㅓ is a tall vowel too, so 커 is built just like 피: consonant on the left, vowel on the right.',
-          'Korean has no f either. The nearest sound is ㅍ, so coffee becomes keo-pi.',
-        ],
         words: [
-          word('커피', 'coffee'),
+          word('피자', 'pizza'),
           word('파이', 'pie'),
           word('카피', 'copy'),
           word('키', 'height / key', ['height', 'key']),
           word('아이', 'child'),
           word('아파', 'it hurts'),
+          word('파', 'green onion'),
+          word('자', 'ruler'),
+          word('피', 'blood'),
+          word('이자', 'interest (on money)', ['interest']),
+          word('이', 'tooth / two', ['tooth', 'two']),
         ],
       },
       {
-        letters: ['ㄴ', 'ㅗ', 'ㅂ'],
-        intro: ['So far every vowel has been tall. This round has your first wide one.'],
-        keyword: '피아노',
-        build: [
-          'Look at the last block, 노. ㅗ is wide, so it goes underneath its consonant instead of beside it.',
-          'In the middle block, 아, the silent ㅇ holds the consonant’s place.',
+        letters: ['ㅓ', 'ㄴ'],
+        intro: [
+          'Korean has no f. The nearest sound is ㅍ, so coffee becomes keo-pi.',
         ],
+        keyword: '커피',
+        words: [
+          word('커피', 'coffee'),
+          word('파니니', 'panini'),
+          word('지니', 'genie'),
+          word('나', 'I / me', ['me']),
+          word('너', 'you'),
+          word('저', 'I / me (polite)', ['me']),
+          word('나이', 'age'),
+          word('아니', 'no'),
+          word('커', 'it’s big', ['big']),
+          word('저자', 'author'),
+          word('자아', 'self, ego', ['self', 'ego']),
+        ],
+      },
+      {
+        letters: ['ㅗ', 'ㅂ'],
+        intro: [
+          'ㅗ is wide, so it goes underneath its consonant instead of beside it.',
+        ],
+        keyword: '피아노',
         words: [
           word('피아노', 'piano'),
           word('바나나', 'banana'),
@@ -110,6 +95,10 @@ export const READING_LEVELS = localize([
           word('나비', 'butterfly'),
           word('코', 'nose'),
           word('비', 'rain'),
+          word('오이', 'cucumber'),
+          word('바지', 'trousers', ['pants']),
+          word('오너', 'owner'),
+          word('오', 'five'),
         ],
       },
     ],
@@ -121,13 +110,10 @@ export const READING_LEVELS = localize([
     rounds: [
       {
         letters: ['ㅅ', 'ㅡ', 'ㄱ'],
-        intro: ['Korean never ends a syllable on an s sound. Here’s what it does instead.'],
-        keyword: '버스',
-        build: [
-          'To keep the s in bus, Korean gives ㅅ the lightest vowel it has: ㅡ. So bus becomes beo-seu.',
-          'ㅡ is a wide vowel, so it lies underneath ㅅ.',
-          'When a borrowed word ends in a faint “eu”, try ignoring it. The English word often appears.',
+        intro: [
+          'ㅡ is a faint “eu” that lies underneath. In borrowed words, try ignoring it: beo-seu is bus.',
         ],
+        keyword: '버스',
         words: [
           word('버스', 'bus'),
           word('가스', 'gas'),
@@ -136,16 +122,19 @@ export const READING_LEVELS = localize([
           word('서비스', 'service'),
           word('고기', 'meat'),
           word('사자', 'lion'),
+          word('아기', 'baby'),
+          word('소', 'cow'),
+          word('시소', 'seesaw'),
+          word('스키', 'ski'),
+          word('가지', 'aubergine, eggplant', ['aubergine', 'eggplant']),
         ],
       },
       {
         letters: ['ㅌ', 'ㅁ'],
-        intro: ['Only two new letters this time, and plenty to read with them.'],
-        keyword: '토마토',
-        build: [
-          'Three blocks: to, ma, to. The wide ㅗ sits underneath, and the tall ㅏ stands beside.',
+        intro: [
           'The vowel’s long stroke tells you where it goes: standing up, it’s on the right; lying down, it’s below.',
         ],
+        keyword: '토마토',
         words: [
           word('토마토', 'tomato'),
           word('버터', 'butter'),
@@ -153,16 +142,20 @@ export const READING_LEVELS = localize([
           word('마스크', 'mask'),
           word('파티', 'party'),
           word('모자', 'hat'),
+          word('토스트', 'toast'),
+          word('스타', 'star, celebrity', ['star']),
+          word('어머니', 'mother'),
+          word('이마', 'forehead'),
+          word('모기', 'mosquito'),
+          word('미소', 'smile'),
         ],
       },
       {
         letters: ['ㄷ', 'ㄹ', 'ㅜ'],
-        intro: ['With these three you can read most borrowed words that have no final consonant.'],
-        keyword: '드라마',
-        build: [
+        intro: [
           'Korean doesn’t run two consonants together, so “dr” gets a ㅡ in between: deu-ra-ma.',
-          'A 드라마 is a TV series. K-drama is short for Korean 드라마.',
         ],
+        keyword: '드라마',
         words: [
           word('드라마', 'drama, TV series', ['drama', 'tv series']),
           word('라디오', 'radio'),
@@ -171,6 +164,11 @@ export const READING_LEVELS = localize([
           word('두부', 'tofu'),
           word('아프리카', 'Africa'),
           word('바다', 'sea'),
+          word('나무', 'tree, wood', ['tree', 'wood']),
+          word('구두', 'dress shoes', ['shoes']),
+          word('다리', 'leg / bridge', ['leg', 'bridge']),
+          word('우리', 'we, us, our', ['we', 'us', 'our']),
+          word('도시', 'city'),
         ],
       },
     ],
@@ -183,15 +181,10 @@ export const READING_LEVELS = localize([
       {
         letters: ['ㅎ', 'ㅊ'],
         intro: [
-          'Until now each block has had two letters. Many have a third: a final consonant, written at the bottom.',
-          'Korean calls it 받침 (batchim), a support, because it sits under the block and holds it up.',
-        ],
-        keyword: '한국',
-        build: [
-          'In 한, read the top first, left to right, then drop to the bottom: h, a, n.',
-          '국 has a wide vowel, so all three letters stack: g, u, k.',
+          'A block can have a third letter at the bottom. Read it last: 한 is h, a, n.',
           'A final consonant is cut short. At the bottom, ㄱ sounds like k and ㄹ sounds like l.',
         ],
+        keyword: '한국',
         words: [
           word('한국', 'South Korea', ['korea', 'hankuk']),
           word('한글', 'Hangeul, the Korean alphabet', ['hangul', 'korean alphabet']),
@@ -200,20 +193,20 @@ export const READING_LEVELS = localize([
           word('김치', 'kimchi'),
           word('치킨', 'fried chicken', ['chicken']),
           word('기차', 'train'),
+          word('치즈', 'cheese'),
+          word('하늘', 'sky'),
+          word('친구', 'friend'),
+          word('집', 'house, home', ['house', 'home']),
+          word('사람', 'person'),
         ],
       },
       {
         letters: ['ㅑ', 'ㅕ'],
         intro: [
           'Add a second short stroke to ㅏ or ㅓ and you add a y: ya, yeo.',
-          'And ㅇ has been hiding something: at the bottom of a block it isn’t silent.',
+          'At the bottom of a block, ㅇ isn’t silent: it says ng, as in song.',
         ],
         keyword: '안녕',
-        build: [
-          'The ㅇ at the start of 안 is silent, as before: an.',
-          'The ㅇ at the bottom of 녕 says ng, as in song: nyeong.',
-          'Together they make an-nyeong. Friends say it for both hi and bye.',
-        ],
         words: [
           word('안녕', 'hi / bye', ['hi', 'bye', 'hello']),
           word('강남', 'Gangnam, a district of Seoul', ['kangnam']),
@@ -222,17 +215,19 @@ export const READING_LEVELS = localize([
           word('평양', 'Pyongyang'),
           word('야구', 'baseball'),
           word('영어', 'English (the language)', ['english']),
+          word('여자', 'woman'),
+          word('여름', 'summer'),
+          word('가방', 'bag'),
+          word('약', 'medicine'),
+          word('이야기', 'story'),
         ],
       },
       {
         letters: ['ㅛ', 'ㅠ'],
-        intro: ['The same trick with the wide vowels: a second short stroke turns o into yo, and u into yu.'],
-        keyword: '뉴욕',
-        build: [
-          '뉴 is n + yu, with the wide ㅠ underneath.',
-          '욕 starts with a silent ㅇ and ends in a cut-short ㄱ: yok.',
-          'Say nyu-yok at normal speed and you’re in New York.',
+        intro: [
+          'The same trick with the wide vowels: a second short stroke turns o into yo, and u into yu.',
         ],
+        keyword: '뉴욕',
         words: [
           word('뉴욕', 'New York'),
           word('뉴스', 'news'),
@@ -241,6 +236,11 @@ export const READING_LEVELS = localize([
           word('우유', 'milk'),
           word('비빔밥', 'bibimbap, rice mixed with vegetables'),
           word('불고기', 'bulgogi, marinated grilled beef'),
+          word('요리', 'cooking'),
+          word('휴지', 'tissue, toilet paper', ['tissue', 'toilet paper']),
+          word('학교', 'school'),
+          word('유리', 'glass (the material)', ['glass']),
+          word('휴가', 'holiday, time off', ['holiday', 'vacation']),
         ],
       },
     ],
@@ -253,15 +253,10 @@ export const READING_LEVELS = localize([
       {
         letters: ['ㅐ', 'ㅔ'],
         intro: [
-          'These two vowels are a letter you know plus ㅣ: ㅏ + ㅣ is ㅐ, and ㅓ + ㅣ is ㅔ.',
-          'Most people say them the same way, like the e in bed. Only the spelling tells them apart.',
+          'Most people say ㅐ and ㅔ the same way, like the e in bed.',
+          'ㅅ before ㅣ sounds like sh, so 시 is said “shi”. At the bottom of a block, ㅅ sounds like t.',
         ],
         keyword: '택시',
-        build: [
-          '택 is t + ae with a cut-short ㄱ at the bottom: taek.',
-          'ㅅ before ㅣ sounds like sh, so 시 is said “shi”. It’s still spelled si.',
-          'ㅅ at the bottom of a block is cut short too, and sounds like t. Watch for it in this round.',
-        ],
         words: [
           word('택시', 'taxi'),
           word('호텔', 'hotel'),
@@ -270,19 +265,19 @@ export const READING_LEVELS = localize([
           word('테니스', 'tennis'),
           word('케이팝', 'K-pop'),
           word('인터넷', 'internet'),
+          word('케이크', 'cake'),
+          word('노래', 'song'),
+          word('가게', 'shop', ['store']),
+          word('새', 'bird'),
+          word('배', 'pear / boat', ['pear', 'boat']),
         ],
       },
       {
         letters: ['ㅘ', 'ㅝ', 'ㅟ'],
         intro: [
-          'Run ㅗ into ㅏ quickly and you get wa. Korean writes it the same way: ㅘ.',
           'These vowels have a wide part and a tall part, so they wrap around the consonant: below it and to its right.',
         ],
         keyword: '와이파이',
-        build: [
-          'In 와, the silent ㅇ sits in the corner that ㅘ makes.',
-          'The rest you’ve known since round 2: wa-i-pa-i, the word on every café wall.',
-        ],
         words: [
           word('와이파이', 'wifi'),
           word('키위', 'kiwi'),
@@ -291,6 +286,11 @@ export const READING_LEVELS = localize([
           word('원', 'won, the Korean currency'),
           word('화장실', 'toilet, bathroom', ['toilet', 'bathroom']),
           word('태권도', 'taekwondo'),
+          word('사과', 'apple'),
+          word('과자', 'snack'),
+          word('전화', 'telephone', ['phone']),
+          word('병원', 'hospital'),
+          word('귀', 'ear'),
         ],
       },
       {
@@ -299,10 +299,6 @@ export const READING_LEVELS = localize([
           'Five consonants can be doubled. The sound gets tighter, with no puff of air, and the pair shares one letter’s space.',
         ],
         keyword: '오빠',
-        build: [
-          'ㅃ is ㅂ written twice, and the pair goes before the vowel: o-ppa.',
-          'A woman calls her older brother 오빠, or an older man she’s close to. K-dramas are full of it.',
-        ],
         words: [
           word('오빠', 'older brother (said by a woman)', ['brother', 'older brother']),
           word('아빠', 'dad'),
@@ -312,6 +308,10 @@ export const READING_LEVELS = localize([
           word('쌀', 'uncooked rice', ['rice']),
           word('찌개', 'stew'),
           word('떡', 'rice cake'),
+          word('꽃', 'flower'),
+          word('코끼리', 'elephant'),
+          word('어깨', 'shoulder'),
+          word('꼬리', 'tail'),
         ],
       },
     ],

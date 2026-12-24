@@ -64,7 +64,7 @@ Tap any block of Hangeul to hear it. Blocks stay silent only while they are the 
 
 ## Learn to read
 
-**Learn to read** in the top bar is a faster way in, separate from the lessons: 12 short rounds that teach 34 letters through words an English speaker mostly knows already, such as 피자, 커피 and 택시. Each round introduces a few letters, checks their sounds, takes one keyword apart block by block, and then asks you to read real words by typing how they sound. The meaning appears once you've answered.
+**Learn to read** in the top bar is a faster way in, separate from the lessons: 12 short rounds that teach 34 letters through words an English speaker mostly knows already, such as 피자, 커피 and 택시. Each round introduces its letters and one example word on a single screen, then asks you to read at least ten real words by typing how they sound. The meaning appears once you've answered.
 
 Rounds are written in `src/data/reading.js`. A round may only use letters from itself and earlier rounds; `npm test` checks this. Round results are saved with the rest of your progress, but the words aren't added to **Review**.
 

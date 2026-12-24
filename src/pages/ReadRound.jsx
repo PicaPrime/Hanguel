@@ -1,24 +1,22 @@
 // One round of "Learn to read", on a focused screen like a practice session:
-// new letters, a sound check, the keyword taken apart, then words to read.
+// one screen with the new letters and a first word, then words to read.
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
-import Choices from '../components/Choices.jsx';
 import { CheckIcon, CloseIcon } from '../components/Icons.jsx';
-import LetterShape from '../components/LetterShape.jsx';
-import { SayButton, SayPair, SaySquare } from '../components/SayButton.jsx';
+import { SayButton, SaySquare } from '../components/SayButton.jsx';
 import WordBlocks from '../components/WordBlocks.jsx';
 import { letterSay } from '../data/lessons.js';
 import { getRound, lettersBefore, READING_ROUNDS, readingLetter } from '../data/reading.js';
 import { t, tx } from '../i18n/index.js';
 import { blockLetters } from '../lib/blocks.js';
 import { compose, romanize } from '../lib/hangul.js';
-import { checkReading, phaseLength, roundReducer, soundOptions, startRound } from '../lib/reading.js';
+import { checkReading, phaseLength, roundReducer, startRound } from '../lib/reading.js';
 import { useSpeech } from '../speech/SpeechContext.jsx';
 import { useProgress } from '../state/ProgressContext.jsx';
 import NotFound from './NotFound.jsx';
 
 // A round survives a refresh: its state is kept for this tab only.
-const STORE = 'hangeul-reading';
+const STORE = 'hangeul-reading-round';
 
 function loadRound(key) {
   try {
@@ -31,9 +29,6 @@ function loadRound(key) {
 
 const PHASE_NAMES = {
   intro: t('Start'),
-  letters: t('New letter'),
-  check: t('Sound check'),
-  keyword: t('Keyword'),
   words: t('Word'),
 };
 const soundsOf = (hangul) => [...hangul].map((b) => romanize(b));
@@ -73,7 +68,7 @@ function ReadRound({ round, visit }) {
   useEffect(() => stop, [stop]);
 
   const next = () => {
-    if (phase === 'words' && i + 1 === phaseLength(state, round)) {
+    if (phase === 'words' && i + 1 === phaseLength(state)) {
       const first = state.log.slice(0, round.words.length);
       finishRound(round.id, first.filter((l) => l.correct).length, round.words.length);
     }
@@ -84,7 +79,7 @@ function ReadRound({ round, visit }) {
     if (result) return;
     setResult(r);
     dispatch({ type: 'answer', correct: r.correct });
-    if (sound && canSay(sound) && !settings.noAudio) speak(sound);
+    if (canSay(sound) && !settings.noAudio) speak(sound);
   };
 
   if (phase === 'done') {
@@ -98,25 +93,6 @@ function ReadRound({ round, visit }) {
       <RoundBar round={round} state={state} />
       <main className="session__main round" id="main">
         {phase === 'intro' && <Intro round={round} onNext={next} />}
-        {phase === 'letters' && (
-          <NewLetter
-            key={screen}
-            letter={readingLetter(round.letters[i])}
-            last={i + 1 === round.letters.length}
-            onNext={next}
-            onBack={() => dispatch({ type: 'back' })}
-          />
-        )}
-        {phase === 'check' && (
-          <SoundCheck
-            key={screen}
-            letter={readingLetter(state.letters[i])}
-            round={round}
-            result={result}
-            onAnswer={answer}
-          />
-        )}
-        {phase === 'keyword' && <Keyword round={round} onNext={next} />}
         {phase === 'words' && (
           <ReadWord
             key={screen}
@@ -131,19 +107,11 @@ function ReadRound({ round, visit }) {
   );
 }
 
-/** Close button, one square per screen of the round, and where you are. */
+/** Close button, one square per word of the round, and where you are. */
 function RoundBar({ round, state }) {
-  const sizes = {
-    letters: round.letters.length,
-    check: state.letters.length,
-    keyword: 1,
-    words: state.words.length,
-  };
-  const order = Object.keys(sizes);
-  const at = order.indexOf(state.phase); // -1 on the introduction
-  const total = order.reduce((n, p) => n + sizes[p], 0);
-  const before = at < 0 ? 0 : order.slice(0, at).reduce((n, p) => n + sizes[p], 0) + state.i;
-  const size = phaseLength(state, round);
+  const total = state.words.length;
+  const at = state.phase === 'words' ? state.i : -1; // -1 on the introduction
+  const size = phaseLength(state);
   const phase = PHASE_NAMES[state.phase];
   const label = size > 1 ? t('{phase} {n} of {total}', { phase, n: state.i + 1, total: size }) : phase;
   return (
@@ -158,13 +126,13 @@ function RoundBar({ round, state }) {
         aria-label={t('Round {number} progress', { number: round.number })}
         aria-valuemin={0}
         aria-valuemax={total}
-        aria-valuenow={before}
+        aria-valuenow={Math.max(at, 0)}
         aria-valuetext={label}
       >
         {Array.from({ length: total }, (_, n) => (
           <span
             key={n}
-            className={`session__cell${n < before ? ' is-done' : ''}${at >= 0 && n === before ? ' is-now' : ''}`}
+            className={`session__cell${n < at ? ' is-done' : ''}${n === at ? ' is-now' : ''}`}
           />
         ))}
       </div>
@@ -184,17 +152,13 @@ function NextButton({ children, className = '', ...rest }) {
   );
 }
 
+/** Everything a round introduces, on one screen: its letters, how they fit together, and a first word. */
 function Intro({ round, onNext }) {
   const letters = round.letters.map(readingLetter);
+  const { meaning, roman } = round.words[0];
   return (
     <>
       <h1>{t('Round {number}', { number: round.number })}</h1>
-      <div className="round__prose">
-        {round.intro.map((line) => (
-          <p key={line}>{line}</p>
-        ))}
-      </div>
-      <h2 className="round__sub">{t('New letters')}</h2>
       <ul className="round__letters">
         {letters.map((l) => (
           <li key={l.char}>
@@ -203,133 +167,25 @@ function Intro({ round, onNext }) {
                 {l.char}
               </span>
             </SaySquare>
-            <span>{l.sound}</span>
+            <span>
+              <strong>{l.sound}</strong>
+              <span className="round__guide">{l.guide}</span>
+            </span>
           </li>
         ))}
       </ul>
-      <p className="round__hint">
-        {t('Tap a letter to hear it.')}
-        {letters.some((l) => l.kind === 'consonant') && ` ${t('For a consonant, you hear its name.')}`}
-        {letters.some((l) => !letterSay(l.char)) && ` ${t('ㅇ is silent, so it has no sound to play.')}`}
-      </p>
-      <div className="round__nav">
-        <NextButton onClick={onNext}>{t('Meet the letters')}</NextButton>
-      </div>
-    </>
-  );
-}
-
-function NewLetter({ letter, last, onNext, onBack }) {
-  const example = { syllable: <strong lang="ko">{letter.syllable}</strong>, roman: romanize(letter.syllable) };
-  return (
-    <>
-      <div className="new-letter">
-        <SaySquare text={letterSay(letter.char)} size="lg">
-          <LetterShape letter={letter.char} />
-        </SaySquare>
-        <div>
-          <h1 className="new-letter__sound">
-            <span className="sr-only" lang="ko">
-              {letter.char}
-            </span>{' '}
-            {letter.sound}
-          </h1>
-          <p className="new-letter__guide">{letter.guide}</p>
-          <p>{letter.tip}</p>
-          <p className="new-letter__hear">
-            {letterSay(letter.char)
-              ? tx('Hear it in {syllable} [{roman}]', example)
-              : tx('ㅇ adds no sound, so {syllable} is just the vowel [{roman}]', example)}
-            <SayPair text={letter.syllable} size="sm" />
-          </p>
-          <p className="new-letter__fonts">
-            {tx('In print: {serif} {sans}', {
-              serif: (
-                <span className="new-letter__serif" lang="ko">
-                  {letter.char}
-                </span>
-              ),
-              sans: (
-                <span className="new-letter__sans" lang="ko">
-                  {letter.char}
-                </span>
-              ),
-            })}
-          </p>
-        </div>
-      </div>
-      <div className="round__nav">
-        <button type="button" className="btn btn--quiet btn--large" onClick={onBack}>
-          {t('Back')}
-        </button>
-        <NextButton onClick={onNext}>{last ? t('Check the sounds') : t('Next letter')}</NextButton>
-      </div>
-    </>
-  );
-}
-
-function SoundCheck({ letter, round, result, onAnswer }) {
-  const [options] = useState(() => soundOptions(letter.char, round).map(readingLetter));
-  return (
-    <>
-      <div className="prompt">
-        <p className="prompt__glyph" lang="ko">
-          {letter.char}
-        </p>
-        <h1 className="prompt__text">{t('What sound does this letter make?')}</h1>
-      </div>
-      <Choices
-        q={{ item: letter, options }}
-        result={result}
-        onAnswer={(r) =>
-          onAnswer(
-            {
-              ...r,
-              headline: r.correct
-                ? t('Yes, {char} is “{sound}”.', letter)
-                : t('Not quite: {char} is “{sound}”.', letter),
-              detail: r.correct ? '' : `${r.detail} ${t('You’ll see this one again.')}`,
-            },
-            letterSay(letter.char) && letter.syllable, // nothing after “ㅇ is silent”
-          )
-        }
-        render={(o) => <span>{o.sound}</span>}
-        explain={(o) => t('“{sound}” is {char}.', o)}
-      />
-    </>
-  );
-}
-
-function Keyword({ round, onNext }) {
-  const { meaning, roman } = round.words[0];
-  return (
-    <>
-      <h1>{t('{roman} is “{meaning}”', { roman, meaning })}</h1>
-      <WordBlocks text={round.keyword} captions={soundsOf(round.keyword)} say />
-      <p className="blocks__key">{t('The blue letters are consonants. The others are vowels.')}</p>
-      <ul className="build-steps">
-        {[...new Set(round.keyword)].map((block) => (
-          <li key={block}>
-            {blockLetters(block).map((l, n) => (
-              <span key={n}>
-                {n > 0 && ' + '}
-                <span lang="ko" className={l.part === 'vowel' ? '' : 'is-consonant'}>
-                  {l.char}
-                </span>
-              </span>
-            ))}{' '}
-            = <strong lang="ko">{block}</strong>
-            <SayButton text={block} size="sm" />
-          </li>
-        ))}
-      </ul>
+      <p className="round__hint">{t('Tap a letter to hear it.')}</p>
       <div className="round__prose">
-        {round.build.map((line) => (
+        {round.intro.map((line) => (
           <p key={line}>{line}</p>
         ))}
       </div>
+      <div className="round__example">
+        <WordBlocks text={round.keyword} captions={soundsOf(round.keyword)} say />
+        <p>{t('{roman} is “{meaning}”', { roman, meaning })}</p>
+      </div>
       <div className="round__nav">
-        <NextButton onClick={onNext}>{t('Read some words')}</NextButton>
+        <NextButton onClick={onNext}>{t('Read {n} words', { n: round.words.length })}</NextButton>
       </div>
     </>
   );

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BASIC_CONSONANTS, BASIC_VOWELS, COMPOUND_VOWELS } from '../data/lessons.js';
-import { DOUBLE_CONSONANTS } from '../data/reading.js';
+import { BASIC_CONSONANTS, BASIC_VOWELS, COMPOUND_VOWELS, DOUBLE_CONSONANTS } from '../data/lessons.js';
 import { numberPositions, shapeStrokes, strokeCount } from './shape.js';
 
 describe('letter shapes', () => {

@@ -21,7 +21,7 @@ The curriculum builds Hangeul up in a fixed order, starting with "Korean Introdu
 ## Operating Context
 
 - Learners work through a lesson (learn, letters, words, build a syllable, drills and homework), then short practice sessions of 5, 10 or 20 questions.
-- Learners who want to read first can take "Learn to read", linked from the top bar: 12 rounds, each a few letters followed by real words, mostly borrowed from English. It has its own letter order, and each round builds only on earlier rounds.
+- Learners who want to read first can take "Learn to read", linked from the top bar: 12 rounds, each one short introduction screen followed by at least ten real words, many borrowed from English. It has its own letter order, and each round builds only on earlier rounds.
 - New learners are shown around by the app map, a tree on the home page above the lessons with one "Start here". The Roadmap page shows the eight stages of Hangeul and how far the learner has come. Both recommend a route and lock nothing.
 - "Learn writing", also in the top bar, is the one place letters are animated: every letter drawn stroke by stroke, with a pad to trace it on. Lesson pages show still letters and link to it. Lesson homework is spoken: say each letter five times.
 - Missed and due items come back on a spaced-repetition schedule (Leitner boxes, from 10 minutes up to 16 days).

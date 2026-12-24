@@ -190,22 +190,6 @@ export default {
   'Throat (glottal)': 'গলা (কণ্ঠনালীয়)',
 
   /* ---------- Double consonants ---------- */
-  'Ssang-giyeok': 'সাং-গিয়ক',
-  'a tight k, as in sky': 'চাপা ক, যেমন “পাক্কা”',
-  'ㄱ written twice. Tense your throat and let out no air.': 'দুবার লেখা ㄱ। গলা শক্ত করুন, বাতাস ছাড়বেন না।',
-  'Ssang-digeut': 'সাং-দিগুত',
-  'a tight t, as in stop': 'চাপা ত, যেমন “পাত্তা”',
-  'ㄷ written twice: the same place, held tighter.': 'দুবার লেখা ㄷ: একই জায়গা, আরও শক্ত করে চাপা।',
-  'Ssang-bieup': 'সাং-বিউপ',
-  'a tight p, as in spy': 'চাপা প, যেমন “ধাপ্পা”',
-  'ㅂ written twice. Press your lips firmly, then release without a puff.':
-    'দুবার লেখা ㅂ। ঠোঁট শক্ত করে চেপে ধরুন, তারপর দমকা বাতাস ছাড়া খুলুন।',
-  'Ssang-siot': 'সাং-শিওত',
-  'a tense, hissed s': 'টানটান, শিস দেওয়া স',
-  'ㅅ written twice: sharper and stronger.': 'দুবার লেখা ㅅ: আরও তীক্ষ্ণ আর জোরালো।',
-  'Ssang-jieut': 'সাং-জিউত',
-  'a tight j, with no air': 'চাপা চ, যেমন “বাচ্চা”',
-  'ㅈ written twice: the same place, held tighter.': 'দুবার লেখা ㅈ: একই জায়গা, আরও শক্ত করে চাপা।',
 
   /* ---------- Word meanings: lessons ---------- */
   'child, kid': 'শিশু, বাচ্চা',
@@ -438,79 +422,101 @@ export default {
     'প্রতিটি সারি ধরে পড়ুন, যতক্ষণ না সব সিলেবল এক দেখায় চিনতে পারেন। শুনতে চাপ দিন।',
   Consonant: 'ব্যঞ্জনবর্ণ',
 
-  /* ---------- Reading rounds: letter tips ---------- */
-  'Softer than ㅋ, with no puff of air. It lands somewhere between g and k, and it’s spelled g in these rounds.':
-    'ㅋ-এর চেয়ে নরম, দমকা বাতাস নেই। “গ” আর “ক”-এর মাঝামাঝি; এই রাউন্ডগুলোতে বানান g।',
-  'Softer than ㅌ, with no puff of air. It lands somewhere between d and t, and it’s spelled d in these rounds.':
-    'ㅌ-এর চেয়ে নরম, দমকা বাতাস নেই। “দ” আর “ত”-এর মাঝামাঝি; এই রাউন্ডগুলোতে বানান d।',
-  'One light tap of the tongue tip, somewhere between English r and l. It’s spelled r at the start of a block.':
-    'জিভের ডগার একটি হালকা টোকা, “র” আর “ল”-এর মাঝামাঝি। ব্লকের শুরুতে বানান r।',
-  'Both lips press together and release gently: softer than ㅍ, with no puff of air. It’s spelled b in these rounds.':
-    'দুই ঠোঁট চেপে আস্তে ছাড়ুন: ㅍ-এর চেয়ে নরম, দমকা বাতাস নেই। এই রাউন্ডগুলোতে বানান b।',
-  'Every block has to start with a consonant. When a syllable starts with a vowel, ㅇ fills the empty place and makes no sound.':
-    'প্রতিটি ব্লক ব্যঞ্জনবর্ণ দিয়ে শুরু হতেই হবে। সিলেবল স্বরবর্ণ দিয়ে শুরু হলে ফাঁকা জায়গায় ㅇ বসে, তার কোনো ধ্বনি নেই।',
-  'A k with a crisp burst of air from the back of the mouth.': 'মুখের পেছন থেকে দমকা বাতাসসহ, “খ”-এর মতো।',
-  'A t with a strong puff of air.': 'জোরে দমকা বাতাসসহ, “থ”-এর মতো।',
-  'A p with a strong puff of air. Hold your hand in front of your mouth: you should feel it.':
-    '“প”-এর সঙ্গে জোরে দমকা বাতাস। মুখের সামনে হাত ধরুন, বাতাস টের পাবেন।',
-
   /* ---------- Reading rounds: level 1 ---------- */
   'Words you already know': 'যেসব শব্দ আগেই জানেন',
   'A consonant, a vowel, one block. Ten letters are enough for half a café menu.':
     'একটি ব্যঞ্জনবর্ণ, একটি স্বরবর্ণ, এক ব্লক। দশটি বর্ণেই ক্যাফের অর্ধেক মেনু পড়া যায়।',
-  'Hangeul is an alphabet. Its letters aren’t written in a row: they’re packed into square blocks, and each block is one syllable.':
-    'হাঙ্গুল একটি বর্ণমালা। বর্ণগুলো এক সারিতে লেখা হয় না: চৌকো ব্লকে সাজানো থাকে, আর প্রতিটি ব্লক একটি সিলেবল।',
-  'Four letters are enough for your first word.': 'প্রথম শব্দের জন্য চারটি বর্ণই যথেষ্ট।',
-  '피자 has two blocks, so it has two syllables: pi, then ja.': '피자-তে দুটি ব্লক, তাই দুটি সিলেবল: আগে pi, তারপর ja।',
-  'ㅣ and ㅏ are tall vowels. A tall vowel stands to the right of its consonant.':
-    'ㅣ আর ㅏ লম্বা স্বরবর্ণ। লম্বা স্বরবর্ণ দাঁড়ায় ব্যঞ্জনবর্ণের ডানে।',
-  'Korean has no z, so it borrows the nearest sound it has, and pizza becomes pi-ja.':
-    'কোরিয়ানে z নেই, তাই সবচেয়ে কাছের ধ্বনিটি নেয়, আর পিৎজা হয়ে যায় pi-ja।',
   pizza: 'পিৎজা',
   'green onion': 'পেঁয়াজপাতা',
   ruler: 'রুলার, মাপার স্কেল',
   blood: 'রক্ত',
-  'Three more letters, and one of them is silent.': 'আরও তিনটি বর্ণ, তার একটি নীরব।',
-  'ㅓ is a tall vowel too, so 커 is built just like 피: consonant on the left, vowel on the right.':
-    'ㅓ-ও লম্বা স্বরবর্ণ, তাই 커 ঠিক 피-এর মতোই তৈরি: বাঁয়ে ব্যঞ্জনবর্ণ, ডানে স্বরবর্ণ।',
-  'Korean has no f either. The nearest sound is ㅍ, so coffee becomes keo-pi.':
-    'কোরিয়ানে f-ও নেই। সবচেয়ে কাছের ধ্বনি ㅍ, তাই কফি হয়ে যায় keo-pi।',
   pie: 'পাই (মিষ্টি খাবার)',
   copy: 'কপি, অনুলিপি',
   'height / key': 'উচ্চতা / চাবি',
   child: 'শিশু',
   'it hurts': 'ব্যথা করছে',
-  'So far every vowel has been tall. This round has your first wide one.':
-    'এ পর্যন্ত সব স্বরবর্ণ ছিল লম্বা। এই রাউন্ডে আসছে প্রথম চওড়া স্বরবর্ণ।',
-  'Look at the last block, 노. ㅗ is wide, so it goes underneath its consonant instead of beside it.':
-    'শেষ ব্লক 노 দেখুন। ㅗ চওড়া, তাই ব্যঞ্জনবর্ণের পাশে নয়, নিচে বসে।',
-  'In the middle block, 아, the silent ㅇ holds the consonant’s place.':
-    'মাঝের ব্লক 아-তে নীরব ㅇ ব্যঞ্জনবর্ণের জায়গা ধরে রাখে।',
   piano: 'পিয়ানো',
   banana: 'কলা',
   cocoa: 'কোকো',
   casino: 'ক্যাসিনো',
   rain: 'বৃষ্টি',
 
+  'Letters are packed into square blocks, and one block is one syllable.':
+    'বর্ণগুলো চৌকো ব্লকে সাজানো থাকে, আর এক ব্লক মানে এক সিলেবল।',
+  'ㅣ and ㅏ stand to the right of the consonant. A block that starts with a vowel sound gets a silent ㅇ.':
+    'ㅣ আর ㅏ বসে ব্যঞ্জনবর্ণের ডানে। স্বরধ্বনি দিয়ে শুরু হওয়া ব্লকে আগে নীরব ㅇ বসে।',
+  'interest (on money)': 'সুদ',
+  'tooth / two': 'দাঁত / দুই',
+  'Korean has no f. The nearest sound is ㅍ, so coffee becomes keo-pi.':
+    'কোরিয়ানে f নেই। সবচেয়ে কাছের ধ্বনি ㅍ, তাই কফি হয়ে যায় keo-pi।',
+  panini: 'পানিনি (স্যান্ডউইচ)',
+  genie: 'জিনি, চেরাগের দৈত্য',
+  'I / me': 'আমি / আমাকে',
+  'I / me (polite)': 'আমি / আমাকে (বিনয়ী)',
+  age: 'বয়স',
+  no: 'না',
+  'it’s big': 'এটা বড়',
+  author: 'লেখক',
+  'self, ego': 'আত্ম, অহং',
+  'ㅗ is wide, so it goes underneath its consonant instead of beside it.': 'ㅗ চওড়া, তাই ব্যঞ্জনবর্ণের পাশে নয়, নিচে বসে।',
+  owner: 'মালিক',
+  five: 'পাঁচ',
+  'ㅡ is a faint “eu” that lies underneath. In borrowed words, try ignoring it: beo-seu is bus.':
+    'ㅡ একটি হালকা “eu”, বসে নিচে। ধার করা শব্দে এটি বাদ দিয়ে দেখুন: beo-seu মানে বাস।',
+  cow: 'গরু',
+  seesaw: 'ঢেঁকি দোলনা, সি-স',
+  ski: 'স্কি',
+  'aubergine, eggplant': 'বেগুন',
+  toast: 'টোস্ট',
+  'star, celebrity': 'তারকা',
+  forehead: 'কপাল',
+  mosquito: 'মশা',
+  smile: 'মুচকি হাসি',
+  city: 'শহর',
+  'A block can have a third letter at the bottom. Read it last: 한 is h, a, n.':
+    'ব্লকের নিচে তৃতীয় একটি বর্ণও থাকতে পারে। সেটি শেষে পড়ুন: 한 হলো h, a, n।',
+  cheese: 'পনির',
+  sky: 'আকাশ',
+  friend: 'বন্ধু',
+  'house, home': 'বাড়ি',
+  person: 'মানুষ',
+  'At the bottom of a block, ㅇ isn’t silent: it says ng, as in song.':
+    'ব্লকের নিচে বসলে ㅇ নীরব নয়: তখন বলে ng, “রং”-এর “ং”-এর মতো।',
+  woman: 'মহিলা',
+  summer: 'গ্রীষ্মকাল',
+  bag: 'ব্যাগ',
+  medicine: 'ওষুধ',
+  story: 'গল্প',
+  cooking: 'রান্না',
+  'tissue, toilet paper': 'টিস্যু, টয়লেট পেপার',
+  school: 'স্কুল',
+  'glass (the material)': 'কাচ',
+  'holiday, time off': 'ছুটি',
+  'Most people say ㅐ and ㅔ the same way, like the e in bed.': 'বেশির ভাগ মানুষ ㅐ আর ㅔ একইভাবে বলেন, “এবার”-এর “এ”-র মতো।',
+  'ㅅ before ㅣ sounds like sh, so 시 is said “shi”. At the bottom of a block, ㅅ sounds like t.':
+    'ㅣ-এর আগে ㅅ শোনায় “শ”, তাই 시 বলা হয় “শি”। ব্লকের নিচে ㅅ শোনায় “ত্”-এর মতো।',
+  cake: 'কেক',
+  song: 'গান',
+  shop: 'দোকান',
+  bird: 'পাখি',
+  'pear / boat': 'নাশপাতি / নৌকা',
+  apple: 'আপেল',
+  snack: 'হালকা খাবার, স্ন্যাকস',
+  telephone: 'টেলিফোন',
+  hospital: 'হাসপাতাল',
+  ear: 'কান',
+  flower: 'ফুল',
+  shoulder: 'কাঁধ',
+
   /* ---------- Reading rounds: level 2 ---------- */
   'Out and about': 'পথেঘাটে',
   'Eight more letters, and why borrowed words grow extra syllables.':
     'আরও আটটি বর্ণ, আর ধার করা শব্দে কেন বাড়তি সিলেবল জোটে।',
-  'Korean never ends a syllable on an s sound. Here’s what it does instead.':
-    'কোরিয়ানে কোনো সিলেবল “স” ধ্বনিতে শেষ হয় না। তার বদলে কী হয় দেখুন।',
-  'To keep the s in bus, Korean gives ㅅ the lightest vowel it has: ㅡ. So bus becomes beo-seu.':
-    'বাসের “স” ধরে রাখতে কোরিয়ান ㅅ-এর সঙ্গে সবচেয়ে হালকা স্বরবর্ণ ㅡ জুড়ে দেয়। তাই বাস হয়ে যায় beo-seu।',
-  'ㅡ is a wide vowel, so it lies underneath ㅅ.': 'ㅡ চওড়া স্বরবর্ণ, তাই ㅅ-এর নিচে শুয়ে থাকে।',
-  'When a borrowed word ends in a faint “eu”, try ignoring it. The English word often appears.':
-    'ধার করা শব্দ হালকা “eu”-তে শেষ হলে সেটি বাদ দিয়ে দেখুন। প্রায়ই ইংরেজি শব্দটি বেরিয়ে আসে।',
   bus: 'বাস',
   gas: 'গ্যাস',
   kiss: 'চুমু',
   boss: 'বস, প্রধান',
   service: 'সার্ভিস, সেবা',
-  'Only two new letters this time, and plenty to read with them.': 'এবার নতুন বর্ণ মাত্র দুটি, কিন্তু পড়ার আছে অনেক।',
-  'Three blocks: to, ma, to. The wide ㅗ sits underneath, and the tall ㅏ stands beside.':
-    'তিনটি ব্লক: to, ma, to। চওড়া ㅗ বসে নিচে, লম্বা ㅏ দাঁড়ায় পাশে।',
   'The vowel’s long stroke tells you where it goes: standing up, it’s on the right; lying down, it’s below.':
     'স্বরবর্ণের লম্বা টানই বলে দেয় কোথায় বসবে: দাঁড়ানো হলে ডানে, শোয়ানো হলে নিচে।',
   butter: 'মাখন',
@@ -518,12 +524,8 @@ export default {
   mask: 'মাস্ক',
   party: 'পার্টি',
   hat: 'টুপি',
-  'With these three you can read most borrowed words that have no final consonant.':
-    'এই তিনটি জানলে শেষ ব্যঞ্জনবর্ণ নেই এমন বেশির ভাগ ধার করা শব্দ পড়তে পারবেন।',
   'Korean doesn’t run two consonants together, so “dr” gets a ㅡ in between: deu-ra-ma.':
     'কোরিয়ানে যুক্তব্যঞ্জন নেই, তাই “dr”-এর মাঝে একটি ㅡ বসে: deu-ra-ma।',
-  'A 드라마 is a TV series. K-drama is short for Korean 드라마.':
-    '드라마 মানে টিভি সিরিজ। কে-ড্রামা হলো কোরিয়ান 드라마-র ছোট নাম।',
   'drama, TV series': 'নাটক, টিভি সিরিজ',
   radio: 'রেডিও',
   juice: 'জুস',
@@ -535,14 +537,6 @@ export default {
   'Around Korea': 'কোরিয়া ঘুরে',
   'Blocks with a third letter at the bottom: cities, signs and dinner.':
     'নিচে তৃতীয় বর্ণওয়ালা ব্লক: শহর, সাইনবোর্ড আর রাতের খাবার।',
-  'Until now each block has had two letters. Many have a third: a final consonant, written at the bottom.':
-    'এ পর্যন্ত প্রতিটি ব্লকে ছিল দুটি বর্ণ। অনেক ব্লকে তৃতীয়টিও থাকে: নিচে লেখা শেষ ব্যঞ্জনবর্ণ।',
-  'Korean calls it 받침 (batchim), a support, because it sits under the block and holds it up.':
-    'কোরিয়ানে এর নাম 받침 (বাতছিম), মানে ঠেকনা, কারণ এটি ব্লকের নিচে বসে তাকে ধরে রাখে।',
-  'In 한, read the top first, left to right, then drop to the bottom: h, a, n.':
-    '한-এ আগে ওপরের অংশ বাঁ থেকে ডানে পড়ুন, তারপর নিচে নামুন: h, a, n।',
-  '국 has a wide vowel, so all three letters stack: g, u, k.':
-    '국-এ স্বরবর্ণটি চওড়া, তাই তিনটি বর্ণই ওপর-নিচে সাজানো: g, u, k।',
   'A final consonant is cut short. At the bottom, ㄱ sounds like k and ㄹ sounds like l.':
     'শেষ ব্যঞ্জনবর্ণ ছোট করে থেমে যায়। নিচে বসলে ㄱ শোনায় “ক্”, আর ㄹ শোনায় “ল্”।',
   'South Korea': 'দক্ষিণ কোরিয়া',
@@ -553,12 +547,6 @@ export default {
   'fried chicken': 'ফ্রাইড চিকেন',
   'Add a second short stroke to ㅏ or ㅓ and you add a y: ya, yeo.':
     'ㅏ বা ㅓ-তে দ্বিতীয় একটি ছোট টান দিলে y যোগ হয়: ya, yeo।',
-  'And ㅇ has been hiding something: at the bottom of a block it isn’t silent.':
-    'আর ㅇ একটি কথা লুকিয়ে রেখেছিল: ব্লকের নিচে বসলে এটি আর নীরব নয়।',
-  'The ㅇ at the start of 안 is silent, as before: an.': '안-এর শুরুর ㅇ আগের মতোই নীরব: an।',
-  'The ㅇ at the bottom of 녕 says ng, as in song: nyeong.': '녕-এর নিচের ㅇ বলে ng, “রং”-এর “ং”-এর মতো: nyeong।',
-  'Together they make an-nyeong. Friends say it for both hi and bye.':
-    'দুটো মিলে an-nyeong। বন্ধুরা দেখা হলেও এটি বলে, বিদায় নিতেও।',
   'hi / bye': 'হাই / বিদায়',
   'Gangnam, a district of Seoul': 'গ্যাংনাম, সিউলের একটি এলাকা',
   airport: 'বিমানবন্দর',
@@ -568,10 +556,6 @@ export default {
   'English (the language)': 'ইংরেজি (ভাষা)',
   'The same trick with the wide vowels: a second short stroke turns o into yo, and u into yu.':
     'চওড়া স্বরবর্ণেও একই কৌশল: দ্বিতীয় একটি ছোট টানে o হয় yo, আর u হয় yu।',
-  '뉴 is n + yu, with the wide ㅠ underneath.': '뉴 হলো n + yu, নিচে চওড়া ㅠ।',
-  '욕 starts with a silent ㅇ and ends in a cut-short ㄱ: yok.':
-    '욕 শুরু হয় নীরব ㅇ দিয়ে, শেষ হয় থেমে যাওয়া ㄱ দিয়ে: yok।',
-  'Say nyu-yok at normal speed and you’re in New York.': 'স্বাভাবিক গতিতে nyu-yok বলুন, পৌঁছে গেলেন নিউ ইয়র্কে।',
   'New York': 'নিউ ইয়র্ক',
   news: 'খবর',
   yoga: 'ইয়োগা, যোগব্যায়াম',
@@ -583,15 +567,6 @@ export default {
   'Joined and doubled': 'জোড়া লাগানো আর দ্বিগুণ',
   'Nothing new to draw: every letter here is made of ones you can already read.':
     'নতুন কিছু আঁকতে হবে না: এখানকার প্রতিটি বর্ণ চেনা বর্ণ দিয়েই তৈরি।',
-  'These two vowels are a letter you know plus ㅣ: ㅏ + ㅣ is ㅐ, and ㅓ + ㅣ is ㅔ.':
-    'এই দুটি স্বরবর্ণ হলো চেনা বর্ণ আর ㅣ: ㅏ + ㅣ মিলে ㅐ, ㅓ + ㅣ মিলে ㅔ।',
-  'Most people say them the same way, like the e in bed. Only the spelling tells them apart.':
-    'বেশির ভাগ মানুষ দুটোই একইভাবে বলেন, “এবার”-এর “এ”-র মতো। তফাত শুধু বানানে।',
-  '택 is t + ae with a cut-short ㄱ at the bottom: taek.': '택 হলো t + ae, নিচে থেমে যাওয়া ㄱ: taek।',
-  'ㅅ before ㅣ sounds like sh, so 시 is said “shi”. It’s still spelled si.':
-    'ㅣ-এর আগে ㅅ শোনায় “শ”, তাই 시 বলা হয় “শি”। বানান কিন্তু si-ই থাকে।',
-  'ㅅ at the bottom of a block is cut short too, and sounds like t. Watch for it in this round.':
-    'ব্লকের নিচের ㅅ-ও থেমে যায়, শোনায় “ত্”-এর মতো। এই রাউন্ডে খেয়াল রাখুন।',
   taxi: 'ট্যাক্সি',
   hotel: 'হোটেল',
   camera: 'ক্যামেরা',
@@ -599,13 +574,8 @@ export default {
   tennis: 'টেনিস',
   'K-pop': 'কে-পপ',
   internet: 'ইন্টারনেট',
-  'Run ㅗ into ㅏ quickly and you get wa. Korean writes it the same way: ㅘ.':
-    'ㅗ থেকে দ্রুত ㅏ-তে গেলে হয় wa। কোরিয়ানে লেখাও হয় সেভাবেই: ㅘ।',
   'These vowels have a wide part and a tall part, so they wrap around the consonant: below it and to its right.':
     'এই স্বরবর্ণগুলোর একটি অংশ চওড়া, একটি লম্বা। তাই এরা ব্যঞ্জনবর্ণকে ঘিরে বসে: নিচে আর ডানে।',
-  'In 와, the silent ㅇ sits in the corner that ㅘ makes.': '와-তে নীরব ㅇ বসে ㅘ-এর তৈরি কোণটিতে।',
-  'The rest you’ve known since round 2: wa-i-pa-i, the word on every café wall.':
-    'বাকিটা রাউন্ড ২ থেকেই জানেন: wa-i-pa-i, সব ক্যাফের দেয়ালে লেখা শব্দ।',
   wifi: 'ওয়াইফাই',
   kiwi: 'কিউই',
   shower: 'শাওয়ার, গোসল',
@@ -615,10 +585,6 @@ export default {
   taekwondo: 'তায়কোয়ান্দো',
   'Five consonants can be doubled. The sound gets tighter, with no puff of air, and the pair shares one letter’s space.':
     'পাঁচটি ব্যঞ্জনবর্ণ দ্বিগুণ হতে পারে। ধ্বনি হয় আরও চাপা, দমকা বাতাস ছাড়া, আর জোড়াটি বসে এক বর্ণের জায়গায়।',
-  'ㅃ is ㅂ written twice, and the pair goes before the vowel: o-ppa.':
-    'ㅃ হলো দুবার লেখা ㅂ, জোড়াটি বসে স্বরবর্ণের আগে: o-ppa।',
-  'A woman calls her older brother 오빠, or an older man she’s close to. K-dramas are full of it.':
-    'মেয়েরা বড় ভাইকে, বা বয়সে বড় কাছের কোনো ছেলেকে 오빠 ডাকে। কে-ড্রামায় শব্দটি সারাক্ষণ শোনা যায়।',
   'older brother (said by a woman)': 'বড় ভাই (মেয়েরা বলে)',
   dad: 'আব্বু, বাবা',
   bread: 'রুটি, পাউরুটি',

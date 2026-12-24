@@ -2246,12 +2246,6 @@ button.hw-write__cell:disabled {
   font-size: 1.25rem;
   font-weight: 600;
 }
-.blocks__key {
-  margin: 10px 0 0;
-  color: var(--mute);
-  font-size: 0.9375rem;
-}
-
 .read__now {
   display: flex;
   flex-wrap: wrap;
@@ -2307,29 +2301,47 @@ button.hw-write__cell:disabled {
   padding-top: clamp(16px, 4vw, 40px);
 }
 .round__prose {
+  margin-top: 18px;
   font-size: 1.125rem;
   max-width: 58ch;
 }
-.round__sub {
-  font-size: 1.125rem;
-  margin-top: 28px;
-}
 .round__letters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 12px 20px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 .round__letters li {
   display: grid;
-  justify-items: center;
-  gap: 4px;
-  font-weight: 600;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
 }
 .round__letters .square--sm {
-  width: 84px;
+  width: 64px;
+}
+.round__letters .say-block__glyph {
+  font-size: 2rem;
+}
+.round__guide {
+  display: block;
+  color: var(--mute);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.round__example {
+  --block: 84px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.round__example p {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 .round__hint {
   margin: 14px 0 0;
@@ -2348,73 +2360,6 @@ button.hw-write__cell:disabled {
 }
 .round__answer label {
   font-weight: 600;
-}
-
-.new-letter {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: clamp(20px, 4vw, 40px);
-  align-items: start;
-}
-.new-letter__sound {
-  font-size: 2.75rem;
-  margin: 0;
-}
-.new-letter__guide {
-  color: var(--mute);
-  font-size: 1.125rem;
-}
-.new-letter__hear {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.new-letter__hear strong {
-  font: 700 1.5rem/1 var(--glyph);
-}
-.new-letter__fonts {
-  margin: 0;
-  color: var(--mute);
-}
-.new-letter__fonts [lang='ko'] {
-  margin-left: 10px;
-  color: var(--ink);
-  font-size: 1.75rem;
-  line-height: 1;
-}
-.new-letter__serif {
-  font-family: var(--glyph);
-  font-weight: 700;
-}
-.new-letter__sans {
-  font-family: var(--ui);
-}
-
-/* How each block of the keyword is put together. */
-.build-steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 32px;
-  list-style: none;
-  margin: 20px 0 24px;
-  padding: 0;
-  font-size: 1.25rem;
-}
-.build-steps li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.build-steps [lang='ko'] {
-  font-family: var(--glyph);
-  font-weight: 700;
-}
-.build-steps strong {
-  font-size: 1.6rem;
-}
-.build-steps .is-consonant {
-  color: var(--blue);
 }
 
 /* A hint: the sound of each letter, grouped by block. */
@@ -2460,11 +2405,25 @@ button.hw-write__cell:disabled {
     --block: 56px;
     grid-column: 1 / -1;
   }
-  .new-letter {
-    grid-template-columns: minmax(0, 1fr);
+  /* Two letters to a row, so the whole introduction stays close to one screen. */
+  .round__letters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .new-letter .square--lg {
-    width: min(200px, 56vw);
+  .round__letters li {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .round__letters .square--sm {
+    width: 48px;
+  }
+  .round__letters .say-block__glyph {
+    font-size: 1.5rem;
+  }
+  .round__guide {
+    font-size: 0.8125rem;
+  }
+  .round__example {
+    --block: 64px;
   }
   .round__nav .btn--primary {
     flex: 1;

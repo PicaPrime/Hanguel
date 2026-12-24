@@ -4,7 +4,7 @@ import { STROKES } from '../data/strokes.js';
 import { blockLetters, blockStrokes } from './blocks.js';
 import { decompose } from './hangul.js';
 import { bounds, fit } from './paths.js';
-import { checkReading, nextRound, roundReducer, soundOptions, startRound } from './reading.js';
+import { checkReading, nextRound, roundReducer, startRound } from './reading.js';
 
 const allWords = READING_ROUNDS.flatMap((r) => r.words);
 const word = (h) => allWords.find((w) => w.hangul === h);
@@ -21,12 +21,20 @@ describe('reading rounds', () => {
       expect(round.words[0].hangul).toBe(round.keyword);
     }
   });
+  it('practise at least ten different words each, all with a meaning', () => {
+    for (const round of READING_ROUNDS) {
+      expect(new Set(round.words.map((w) => w.hangul)).size, `round ${round.id}`).toBe(round.words.length);
+      expect(round.words.length, `round ${round.id}`).toBeGreaterThanOrEqual(10);
+      for (const w of round.words) expect(w.meaning, w.hangul).toBeTruthy();
+    }
+    expect(new Set(allWords.map((w) => w.hangul)).size).toBe(allWords.length);
+  });
   it('teach each letter once, with strokes and a description', () => {
     const all = READING_ROUNDS.flatMap((r) => r.letters);
     expect(new Set(all).size).toBe(all.length);
     for (const c of all) {
       expect(STROKES[c]?.length, c).toBeGreaterThan(0);
-      expect(readingLetter(c)).toMatchObject({ id: c, sound: expect.any(String), tip: expect.any(String) });
+      expect(readingLetter(c)).toMatchObject({ id: c, sound: expect.any(String), guide: expect.any(String) });
     }
   });
   it('use no final consonants before level 3', () => {
@@ -65,20 +73,12 @@ describe('roundReducer', () => {
     let s = startRound(round);
     const seen = [s.phase];
     while (s.phase !== 'done') {
-      if (s.phase === 'check' || s.phase === 'words') s = answer(s, true);
+      if (s.phase === 'words') s = answer(s, true);
       s = next(s);
       if (seen.at(-1) !== s.phase) seen.push(s.phase);
     }
-    expect(seen).toEqual(['intro', 'letters', 'check', 'keyword', 'words', 'done']);
+    expect(seen).toEqual(['intro', 'words', 'done']);
     expect(s.log).toHaveLength(round.words.length);
-  });
-  it('asks a missed letter again until it is right', () => {
-    let s = { ...startRound(round), phase: 'check' };
-    const missed = s.letters[0];
-    s = answer(s, false);
-    expect(s.letters.at(-1)).toBe(missed);
-    s = answer({ ...s, i: s.letters.length - 1 }, false);
-    expect(s.letters.filter((c) => c === missed)).toHaveLength(3);
   });
   it('asks a missed word once more only', () => {
     let s = { ...startRound(round), phase: 'words' };
@@ -86,22 +86,6 @@ describe('roundReducer', () => {
     expect(s.words).toHaveLength(round.words.length + 1);
     s = answer({ ...s, i: s.words.length - 1 }, false);
     expect(s.words).toHaveLength(round.words.length + 1);
-  });
-  it('goes back through the letters to the introduction', () => {
-    let s = next(next(startRound(round)));
-    expect([s.phase, s.i]).toEqual(['letters', 1]);
-    s = roundReducer(roundReducer(s, { type: 'back' }), { type: 'back' });
-    expect(s.phase).toBe('intro');
-  });
-});
-
-describe('soundOptions', () => {
-  it('gives four different letters including the answer', () => {
-    for (const round of READING_ROUNDS) {
-      const opts = soundOptions(round.letters[0], round);
-      expect(new Set(opts).size).toBe(4);
-      expect(opts).toContain(round.letters[0]);
-    }
   });
 });
 

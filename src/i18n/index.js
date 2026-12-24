@@ -101,7 +101,6 @@ export const TEXT_FIELDS = [
   'summary',
   'goals',
   'intro',
-  'build',
   'meaning',
   'guide',
   'tip',
