@@ -259,6 +259,12 @@ a {
   height: 100%;
   object-fit: cover;
 }
+/* In the top bar the photo is a circle inside its square. */
+.avatar--sm img {
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  border-radius: 50%;
+}
 .avatar--lg {
   width: 112px;
   height: 112px;
