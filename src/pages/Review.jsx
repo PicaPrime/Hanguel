@@ -3,16 +3,8 @@ import ProgressSquares, { ProgressLegend } from '../components/ProgressSquares.j
 import { LESSONS, lessonItems } from '../data/lessons.js';
 import { t, tn, tx } from '../i18n/index.js';
 import { isDue, stage } from '../lib/srs.js';
+import { untilText } from '../lib/until.js';
 import { useProgress } from '../state/ProgressContext.jsx';
-
-function untilText(ms) {
-  const min = Math.round(ms / 60000);
-  if (min < 60) return tn(Math.max(1, min), '{n} minute', '{n} minutes');
-  const h = Math.round(min / 60);
-  if (h < 36) return tn(h, '{n} hour', '{n} hours');
-  const d = Math.round(h / 24);
-  return tn(d, '{n} day', '{n} days');
-}
 
 export default function Review() {
   const { items: records } = useProgress();
@@ -32,7 +24,8 @@ export default function Review() {
       <p className="lead">
         {t(
           'Letters and words come back just before you’re likely to forget them: soon after a miss, then after a day, three days, a week and longer as you keep getting them right.',
-        )}
+        )}{' '}
+        {t('A letter or word counts as known once you’ve remembered it on a later day. Extra practice before it’s due is useful, but doesn’t count towards that.')}
       </p>
 
       <div className="review__now">

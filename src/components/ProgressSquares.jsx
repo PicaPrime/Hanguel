@@ -1,6 +1,6 @@
 // Lesson progress as a row of practice squares: ruled for new, outlined in blue
 // while learning, filled with ink once known.
-import { isLetterItem, letterSay } from '../data/lessons.js';
+import { itemSay } from '../data/lessons.js';
 import { num, t } from '../i18n/index.js';
 import { stage } from '../lib/srs.js';
 import { useSpeech } from '../speech/SpeechContext.jsx';
@@ -24,7 +24,7 @@ export default function ProgressSquares({ items, records, size = 'sm' }) {
           lang="ko"
           aria-hidden="true"
           onClick={() => {
-            const text = isLetterItem(item) ? letterSay(item.hangul) : item.syllable;
+            const text = itemSay(item);
             if (!text) return; // ㅇ is silent
             if (silent) tell();
             else speak(text);

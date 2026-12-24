@@ -5,6 +5,34 @@
 // Fixed terms: vowel স্বরবর্ণ, consonant ব্যঞ্জনবর্ণ, letter বর্ণ, syllable সিলেবল,
 // block ব্লক, stroke টান, vertical খাড়া, horizontal শোয়ানো, review রিভিশন.
 export default {
+  /* ---------- Privacy page ---------- */
+  Privacy: 'গোপনীয়তা',
+  'You can use the whole app without an account. It has no ads, and nothing in it follows what you do.':
+    'অ্যাকাউন্ট ছাড়াই পুরো অ্যাপ ব্যবহার করতে পারেন। এতে কোনো বিজ্ঞাপন নেই, আর আপনি কী করছেন তার ওপর নজর রাখার কিছুও নেই।',
+  'Last changed on 25 December 2026.': 'সর্বশেষ পরিবর্তন: ২৫ ডিসেম্বর ২০২৬।',
+  'On this device': 'এই ডিভাইসে',
+  'Your answers, review schedule, streak and settings are saved in this browser or app. Without an account they stay there. Resetting your progress in Settings, or clearing the browser’s data, removes them.':
+    'আপনার উত্তর, রিভিশনের সময়সূচি, টানা অনুশীলনের দিন আর সেটিংস এই ব্রাউজার বা অ্যাপেই জমা থাকে। অ্যাকাউন্ট না থাকলে এগুলো এখানেই থাকে। সেটিংস থেকে অগ্রগতি রিসেট করলে বা ব্রাউজারের ডেটা মুছলে এগুলো মুছে যায়।',
+  'If you sign in': 'সাইন ইন করলে',
+  'Signing in with Google stores these in your account, so your progress follows you between devices:':
+    'Google দিয়ে সাইন ইন করলে এগুলো আপনার অ্যাকাউন্টে জমা হয়, যাতে সব ডিভাইসে আপনার অগ্রগতি পান:',
+  'your email address, name and photo link, which Google gives us': 'আপনার ইমেইল ঠিকানা, নাম ও ছবির লিংক, যা Google আমাদের দেয়',
+  'the name, goal and photo you add to your profile': 'প্রোফাইলে আপনি যে নাম, লক্ষ্য ও ছবি দেন',
+  'your progress and settings': 'আপনার অগ্রগতি ও সেটিংস',
+  'They’re kept in a database run by Supabase. Other learners can’t see any of it. Whoever runs this app can open the database to keep it working. We don’t sell your details or use them for advertising.':
+    'এগুলো Supabase-এর চালানো ডেটাবেসে থাকে। অন্য শিক্ষার্থীরা এর কিছুই দেখতে পারেন না। অ্যাপটি যিনি চালান, তিনি এটি সচল রাখতে ডেটাবেস খুলতে পারেন। আমরা আপনার তথ্য বিক্রি করি না, বিজ্ঞাপনেও ব্যবহার করি না।',
+  'Your voice': 'আপনার কণ্ঠ',
+  'To check your speaking, your browser or phone turns your voice into text. Chrome and Android usually send it to Google, Edge to Microsoft and Safari to Apple. Recordings you make to compare yourself stay on this device and are never uploaded.':
+    'আপনার বলা যাচাই করতে ব্রাউজার বা ফোন আপনার কথা লেখায় বদলায়। Chrome ও Android সাধারণত তা Google-এ, Edge Microsoft-এ আর Safari Apple-এ পাঠায়। মিলিয়ে দেখার জন্য করা রেকর্ড এই ডিভাইসেই থাকে, কোথাও আপলোড হয় না।',
+  'You can leave speaking out, or use offline recognition where your browser has it, in <link>Settings</link>.':
+    'বলার প্রশ্ন বাদ দিতে, বা ব্রাউজারে থাকলে অফলাইনে চেনা ব্যবহার করতে <link>সেটিংস</link>-এ যান।',
+  'Other services': 'অন্যান্য সেবা',
+  'The app loads its lettering from Google Fonts, and the website is hosted by Vercel. Like any site you visit, they can see your internet address when your browser asks them for a file.':
+    'অ্যাপের হরফ আসে Google Fonts থেকে, আর ওয়েবসাইটটি চলে Vercel-এ। অন্য যেকোনো সাইটের মতোই, আপনার ব্রাউজার ফাইল চাইলে তারা আপনার ইন্টারনেট ঠিকানা দেখতে পায়।',
+  'Deleting your account': 'অ্যাকাউন্ট মোছা',
+  'Sign in, open <link>your profile</link> and choose “Delete account…”. Your account, name, goal, photo and progress are deleted straight away, and can’t be brought back. Progress saved on another device stays there until you clear it on that device.':
+    'সাইন ইন করে <link>আপনার প্রোফাইল</link> খুলুন, তারপর “অ্যাকাউন্ট মুছুন…” বেছে নিন। আপনার অ্যাকাউন্ট, নাম, লক্ষ্য, ছবি ও অগ্রগতি সঙ্গে সঙ্গে মুছে যায়, আর ফেরানো যায় না। অন্য ডিভাইসে জমা অগ্রগতি সেখানেই থাকে, যতক্ষণ না আপনি সেই ডিভাইস থেকে মুছছেন।',
+
   /* ---------- Top bar, footer, notices ---------- */
   'Hangeul practice': 'হাঙ্গুল অনুশীলন',
   'Hangeul practice, home': 'হাঙ্গুল অনুশীলন, হোম',
@@ -451,6 +479,10 @@ export default {
   'Heard “{heard}”.': 'শুনলাম “{heard}”।',
   'Marked right.': 'ঠিক ধরা হলো।',
   'Right, after hearing it.': 'ঠিক, তবে শোনার পরে।',
+  'Can’t speak now': 'এখন বলতে পারছি না',
+  'Can’t listen now': 'এখন শুনতে পারছি না',
+  'No more listening questions this session. To leave them out every time, turn them off in <link>Settings</link>.':
+    'এই সেশনে আর শোনার প্রশ্ন আসবে না। সব সময় বাদ দিতে <link>সেটিংস</link> থেকে বন্ধ করুন।',
   'No more speaking questions this session. To leave them out every time, turn them off in <link>Settings</link>.':
     'এই সেশনে আর বলার প্রশ্ন আসবে না। সব সময় বাদ দিতে <link>সেটিংস</link> থেকে বন্ধ করুন।',
 
@@ -467,8 +499,8 @@ export default {
   'Squares after the line are second tries.': 'দাগের পরের ঘরগুলো দ্বিতীয় চেষ্টা।',
   'Worth another look': 'আরেকবার দেখে নিন',
   'These come back in Review in about 10 minutes.': 'প্রায় ১০ মিনিট পর এগুলো রিভিশনে ফিরে আসবে।',
-  'No misses. These items will come back for review in a few days.':
-    'একটিও ভুল হয়নি। কয়েক দিন পর এগুলো রিভিশনে ফিরে আসবে।',
+  'No misses. The first of these comes back for review in about {time}.':
+    'কোনো ভুল নেই। এর মধ্যে প্রথমটি প্রায় {time} পর রিভিশনে ফিরে আসবে।',
   'Practise the {n} missed': 'ভুল হওয়া {n}টি অনুশীলন করুন',
   'Practise again': 'আবার অনুশীলন করুন',
   Done: 'শেষ',
@@ -537,6 +569,8 @@ export default {
   'Done with this letter.': 'এই বর্ণ শেষ।',
 
   /* ---------- Review ---------- */
+  'A letter or word counts as known once you’ve remembered it on a later day. Extra practice before it’s due is useful, but doesn’t count towards that.':
+    'পরের কোনো দিন মনে করতে পারলে তবেই একটি বর্ণ বা শব্দ জানা বলে ধরা হয়। সময়ের আগে বাড়তি অনুশীলন কাজে লাগে, তবে এই হিসাবে যোগ হয় না।',
   'Letters and words come back just before you’re likely to forget them: soon after a miss, then after a day, three days, a week and longer as you keep getting them right.':
     'ভুলে যাওয়ার ঠিক আগে বর্ণ আর শব্দগুলো ফিরে আসে: ভুল হলে অল্প পরেই, তারপর এক দিন, তিন দিন, এক সপ্তাহ পরে। যত ঠিক হবে, বিরতি তত বাড়বে।',
   '<strong>{n}</strong> due now': 'এখন <strong>{n}</strong>টি বাকি',
@@ -667,6 +701,16 @@ export default {
   'Saved to your account.': 'অ্যাকাউন্টে জমা হয়েছে।',
   'Can’t reach your account right now. Your progress is safe on this device and is saved when you’re back online.':
     'এখন অ্যাকাউন্টে পৌঁছানো যাচ্ছে না। আপনার অগ্রগতি এই ডিভাইসে নিরাপদে আছে, ইন্টারনেট ফিরলে জমা হবে।',
+  'Your account has been deleted.': 'আপনার অ্যাকাউন্ট মুছে ফেলা হয়েছে।',
+  '<link>What’s stored, and how to delete it</link>': '<link>কী জমা থাকে, আর কীভাবে মুছবেন</link>',
+  'Your account wasn’t deleted. Check your internet connection and try again.':
+    'আপনার অ্যাকাউন্ট মোছা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।',
+  'Delete your account? Your progress, name, goal and photo are erased from your account and this device. This can’t be undone.':
+    'অ্যাকাউন্ট মুছে ফেলবেন? আপনার অগ্রগতি, নাম, লক্ষ্য ও ছবি অ্যাকাউন্ট আর এই ডিভাইস থেকে মুছে যাবে। এটি আর ফেরানো যাবে না।',
+  'Deleting…': 'মোছা হচ্ছে…',
+  'Delete account': 'অ্যাকাউন্ট মুছুন',
+  'Keep my account': 'অ্যাকাউন্ট রাখুন',
+  'Delete account…': 'অ্যাকাউন্ট মুছুন…',
   'Sign out? Your progress stays in your account and is removed from this device.':
     'সাইন আউট করবেন? আপনার অগ্রগতি অ্যাকাউন্টে থেকে যাবে, শুধু এই ডিভাইস থেকে মুছে যাবে।',
   'Sign out': 'সাইন আউট করুন',
@@ -777,4 +821,82 @@ export default {
   'One space, one size': 'এক জায়গা, এক মাপ',
   'From letters to words': 'বর্ণ থেকে শব্দ',
   'The full syllable chart': 'পুরো সিলেবল ছক',
+
+  /* ---------- Lesson 5 interface ---------- */
+  'final consonants': 'শেষ ব্যঞ্জনবর্ণ',
+  'First consonant': 'প্রথম ব্যঞ্জনবর্ণ',
+  'Final consonant': 'শেষ ব্যঞ্জনবর্ণ',
+  '{answer} makes the same sound as {letter} here.': 'এখানে {answer} আর {letter}-এর ধ্বনি একই।',
+  'The two sound the same, so the spelling has to be learned with the word.':
+    'দুটির উচ্চারণ একই, তাই শব্দের সঙ্গে বানানটিও মনে রাখতে হয়।',
+  '{final} at the bottom sounds like [{sound}].': 'নিচে বসলে {final}-এর উচ্চারণ [{sound}]।',
+  '{final} at the bottom sounds like [{sound}], the same as {same}.':
+    'নিচে বসলে {final}-এর উচ্চারণ [{sound}], ঠিক {same}-এর মতো।',
+  'The same block with each final sound:': 'একই ব্লক, প্রতিটি শেষ ধ্বনিসহ:',
+  'Put {cons} and {vowel} together, with {final} underneath, in one block.':
+    '{cons} আর {vowel} জুড়ে নিচে {final} বসিয়ে একটি ব্লক বানান।',
+  'Stack the letters into one square block, with the last one at the bottom, then build whole words.':
+    'বর্ণগুলো সাজিয়ে একটি চৌকো ব্লক বানান, শেষেরটি থাকবে নিচে। তারপর পুরো শব্দ গড়ুন।',
+  'hear each final sound and see every letter that makes it.':
+    'প্রতিটি শেষ ধ্বনি শুনুন, আর কোন কোন বর্ণে সেটি হয় দেখুন।',
+  'put a third letter under a block, and fill in the worksheet. Optional.':
+    'ব্লকের নিচে তৃতীয় বর্ণ বসান, আর ওয়ার্কশিট পূরণ করুন। ঐচ্ছিক।',
+  'Tall vowel': 'খাড়া স্বরবর্ণ',
+  'Wide vowel': 'শোয়ানো স্বরবর্ণ',
+  'Mixed vowel': 'মিশ্র স্বরবর্ণ',
+  'So far every block has had two letters. Many blocks have a third, a consonant at the bottom. It’s called {say} (batchim), which means a support, because the rest of the block rests on it.':
+    'এতক্ষণ প্রতিটি ব্লকে দুটি বর্ণ ছিল। অনেক ব্লকে তৃতীয় একটি বর্ণও থাকে, নিচে বসা একটি ব্যঞ্জনবর্ণ। এর নাম {say} (বাতছিম), মানে ঠেকনা, কারণ ব্লকের বাকিটা এর ওপর ভর দিয়ে থাকে।',
+  'Write the top of the block just as before, then the final consonant underneath. Read it in the same order: the consonant, the vowel, then the bottom. It’s still one block and one beat.':
+    'ওপরের অংশ আগের মতোই লিখুন, তারপর নিচে শেষ ব্যঞ্জনবর্ণ। পড়ার ক্রমও একই: ব্যঞ্জনবর্ণ, স্বরবর্ণ, তারপর নিচেরটি। তবু এটি একটিই ব্লক, এক টানেই বলতে হয়।',
+  'Changing only the bottom letter gives a new syllable: {list}':
+    'শুধু নিচের বর্ণ বদলালেই নতুন সিলেবল হয়: {list}',
+  'A final consonant is <strong>closed, not released</strong>. Put your mouth in place for the letter, then stop. Nothing comes after it.':
+    'শেষ ব্যঞ্জনবর্ণে মুখ <strong>বন্ধ হয়, কিন্তু খোলে না</strong>। বর্ণটির জন্য মুখ ঠিক জায়গায় নিয়ে থেমে যান। এর পরে আর কিছু নেই। বাংলার হসন্তের মতো।',
+  '<strong>Three are stopped dead:</strong> {k} [ak], {t} [at] and {p} [ap]. The air is shut in, so you hear the vowel end suddenly.':
+    '<strong>তিনটি হঠাৎ থেমে যায়:</strong> {k} [ak], {t} [at] আর {p} [ap]। বাতাস ভেতরেই আটকে যায়, তাই স্বরটি আচমকা থেমে যেতে শোনা যায়।',
+  '<strong>Four can be held:</strong> {n} [an], {m} [am], {ng} [ang] and {l} [al]. You can hum them for as long as you like.':
+    '<strong>চারটি টেনে ধরা যায়:</strong> {n} [an], {m} [am], {ng} [ang] আর {l} [al]। যতক্ষণ খুশি টেনে বলতে পারেন।',
+  'Don’t add a small vowel at the end. {good} is one beat, “bap”; “ba-peu” would be {bad}, two beats.':
+    'শেষে ছোট কোনো স্বর জুড়বেন না। {good} এক টানে “bap”। “ba-peu” বললে হয়ে যায় {bad}, দুই টান।',
+  'ㅇ has two jobs': 'ㅇ-এর দুই কাজ',
+  'At the start of a block ㅇ is silent, as in {silent}. At the bottom it says ng, as in {ng}. In {both} it does both.':
+    'ব্লকের শুরুতে ㅇ নীরব, যেমন {silent}। নিচে বসলে এর ধ্বনি “ং”, যেমন {ng}। আর {both}-এ দুটি কাজই করে।',
+  'Sixteen of the 19 consonants can sit at the bottom, but they make only <strong>seven sounds</strong> there. Learn the seven, then which letters share each one.':
+    '১৯টি ব্যঞ্জনবর্ণের ষোলোটি নিচে বসতে পারে, কিন্তু সেখানে ধ্বনি হয় মাত্র <strong>সাতটি</strong>। আগে সাতটি ধ্বনি শিখুন, তারপর কোন ধ্বনি কোন কোন বর্ণে হয়।',
+  'Under 아': '아-এর নিচে',
+  'Letters that make it': 'যেসব বর্ণে হয়',
+  'The puff of air and the tightness both disappear at the bottom, so ㅋ and ㄲ end up like ㄱ, and ㅍ like ㅂ. Only ㄸ, ㅃ and ㅉ are never used there.':
+    'নিচে বসলে দমকা বাতাস আর চাপা ভাব দুটিই মিলিয়ে যায়। তাই ㅋ আর ㄲ শোনায় ㄱ-এর মতো, ㅍ শোনায় ㅂ-এর মতো। শুধু ㄸ, ㅃ আর ㅉ কখনো নিচে বসে না।',
+  'Two letters can also share the bottom, as in 닭 and 값. They follow rules of their own and aren’t in this lesson.':
+    'নিচে একসঙ্গে দুটি বর্ণও বসতে পারে, যেমন 닭 আর 값। তাদের নিয়ম আলাদা, এই পাঠে সেগুলো নেই।',
+  'a sickle': 'কাস্তে',
+  'a face': 'চেহারা',
+  'a single piece': 'একটিমাত্র',
+  'These four words are spelled differently, but all of them are said {sound} [nat]. Tap each one and listen.':
+    'এই চারটি শব্দের বানান আলাদা, কিন্তু সবগুলোর উচ্চারণ {sound} [nat]। প্রতিটিতে ট্যাপ করে শুনুন।',
+  'So you can always read a final consonant aloud, but you can’t always spell it by ear. Learn the spelling together with the word.':
+    'তাই শেষ ব্যঞ্জনবর্ণ দেখে সব সময় পড়া যায়, কিন্তু শুনে সব সময় বানান করা যায় না। শব্দের সঙ্গে বানানটিও শিখে নিন।',
+  'Why keep different spellings?': 'তাহলে আলাদা বানান কেন?',
+  'Because the real letter comes back when a vowel follows. {day} is [낟], but with 이 after it, {dayIs} is said [나지]. {clothes} is [옫], but {clothesAre} is said [오시].':
+    'কারণ পরে স্বরধ্বনি এলে আসল বর্ণটি ফিরে আসে। {day} হলো [낟], কিন্তু পরে 이 বসলে {dayIs}-এর উচ্চারণ [나지]। {clothes} হলো [옫], কিন্তু {clothesAre}-এর উচ্চারণ [오시]।',
+  'You don’t need that rule yet: no word in this lesson uses it. It’s the next stage on the <link>Roadmap</link>.':
+    'এই নিয়ম এখনই লাগবে না, এই পাঠের কোনো শব্দে এটি নেই। এটি <link>রোডম্যাপ</link>-এর পরের ধাপ।',
+  'Third letter': 'তৃতীয় বর্ণ',
+  'A letter at the bottom': 'নিচে একটি বর্ণ',
+  'Cut short': 'হঠাৎ থামা',
+  'Close it, then stop': 'মুখ বন্ধ করে থামুন',
+  'Seven sounds': 'সাত ধ্বনি',
+  'Sixteen letters, seven sounds': 'ষোলো বর্ণ, সাত ধ্বনি',
+  'Same sound': 'একই ধ্বনি',
+  'Different spelling, same sound': 'বানান আলাদা, ধ্বনি এক',
+  'Under 아 it reads {syllable} [{roman}]. The sound is {sound}':
+    '아-এর নিচে বসলে পড়া হয় {syllable} [{roman}]। ধ্বনিটি {sound}',
+  'Letters that make this sound:': 'যেসব বর্ণে এই ধ্বনি হয়:',
+  'Only one letter makes this sound:': 'শুধু একটি বর্ণে এই ধ্বনি হয়:',
+  'mostly in verbs, such as 있다, “to be, to have”': 'বেশির ভাগ ক্রিয়াপদে, যেমন 있다, “থাকা, আছে”',
+  'rare: its own name, 히읗, is the usual example': 'বিরল: এর নিজের নাম 히읗-ই সাধারণ উদাহরণ',
+  'The final sound {sound}: {guide}': 'শেষ ধ্বনি {sound}: {guide}',
+  'Type a letter that makes it, on its own or under 아. Both count.':
+    'এই ধ্বনি হয় এমন একটি বর্ণ লিখুন, একা অথবা 아-এর নিচে বসিয়ে। দুটিই চলবে।',
+  '{done} of {total} final sounds known': '{total}টি শেষ ধ্বনির মধ্যে {done}টি জানা',
 };

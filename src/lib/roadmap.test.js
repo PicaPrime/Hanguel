@@ -22,7 +22,7 @@ describe('roadmap', () => {
       'basic-consonants': 'todo',
       'real-words': 'todo',
       'double-consonants': 'todo',
-      'final-consonants': 'soon',
+      'final-consonants': 'todo',
       'sound-changes': 'soon',
       beyond: 'beyond',
     });

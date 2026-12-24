@@ -22,6 +22,7 @@ const STATUS = {
 function countLine({ unit, ...count }) {
   if (unit === 'vowel') return t('{done} of {total} vowels known', count);
   if (unit === 'consonant') return t('{done} of {total} consonants known', count);
+  if (unit === 'final') return t('{done} of {total} final sounds known', count);
   return t('{done} of {total} rounds done', count);
 }
 

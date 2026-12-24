@@ -4,7 +4,7 @@ import { READING_ROUNDS } from '../data/reading.js';
 import { ROADMAP } from '../data/roadmap.js';
 import { stage as itemStage } from './srs.js';
 
-// How far along a stage is, counted in `unit`s: vowel, consonant or round.
+// How far along a stage is, counted in `unit`s: vowel, consonant, final or round.
 function measure(stage, { items, reading, visited }) {
   if (stage.lesson) {
     const lesson = getLesson(stage.lesson);

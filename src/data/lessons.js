@@ -1,6 +1,7 @@
 // Lesson content. Lesson 1: Korean introduction and the basic vowels.
 // Lesson 2: the compound vowels. Lesson 3: the basic consonants.
 // Lesson 4: the double consonants, and reading whole words.
+// Lesson 5: final consonants (받침), the letter at the bottom of a block.
 
 import { localize, t } from '../i18n/index.js';
 import { compose, romanize, withIeung } from '../lib/hangul.js';
@@ -219,6 +220,47 @@ export const DOUBLE_CONSONANTS = localize([
   },
 ]).map((c) => ({ ...c, syllable: compose(c.char, 'ㅏ'), roman: romanize(compose(c.char, 'ㅏ')) }));
 
+// The seven sounds a block can end in. `char` is the letter that stands for the
+// sound, `spelled` every single letter that makes it at the bottom of a block.
+// Each is practised under 아 (악, 안…).
+export const FINAL_CONSONANTS = localize([
+  {
+    char: 'ㄱ', sound: 'k', ipa: 'k̚', spelled: ['ㄱ', 'ㅋ', 'ㄲ'], guide: 'k cut short, as in book',
+    tip: 'Close the back of the tongue as for ㄱ and stop there. Don’t let go, or it turns into “a-kuh”.',
+    place: 'Back of the tongue, held closed',
+  },
+  {
+    char: 'ㄴ', sound: 'n', ipa: 'n', spelled: ['ㄴ'], guide: 'n, as in ten',
+    tip: 'Leave the tongue tip behind your upper front teeth and let the sound hum through your nose.',
+    place: 'Tongue tip, air through the nose',
+  },
+  {
+    char: 'ㄷ', sound: 't', ipa: 't̚', spelled: ['ㄷ', 'ㅌ', 'ㅅ', 'ㅆ', 'ㅈ', 'ㅊ', 'ㅎ'], guide: 't cut short, as in cat',
+    tip: 'Seven letters share this one sound. Press the tongue tip up and stop the air. Even ㅅ makes no hiss here.',
+    place: 'Tongue tip, held closed',
+  },
+  {
+    char: 'ㄹ', sound: 'l', ipa: 'l', spelled: ['ㄹ'], guide: 'a clear l, as in leaf',
+    tip: 'Not a flap this time. Touch the tongue tip behind your upper teeth and keep it there: 물, 달.',
+    place: 'Tongue tip, air round the sides',
+  },
+  {
+    char: 'ㅁ', sound: 'm', ipa: 'm', spelled: ['ㅁ'], guide: 'm, as in ham',
+    tip: 'Close your lips and hum. Keep them closed until the sound is over.',
+    place: 'Both lips, air through the nose',
+  },
+  {
+    char: 'ㅂ', sound: 'p', ipa: 'p̚', spelled: ['ㅂ', 'ㅍ'], guide: 'p cut short, as in cup',
+    tip: 'Close your lips and stop. If they pop open, you’ve added an extra sound.',
+    place: 'Both lips, held closed',
+  },
+  {
+    char: 'ㅇ', sound: 'ng', ipa: 'ŋ', spelled: ['ㅇ'], guide: 'ng, as in song',
+    tip: 'Silent at the start of a block, but ng at the bottom. 앙 has both: a silent ㅇ on top, ng underneath.',
+    place: 'Back of the tongue, air through the nose',
+  },
+]).map((c) => ({ ...c, syllable: compose('ㅇ', 'ㅏ', c.char), roman: romanize(compose('ㅇ', 'ㅏ', c.char)) }));
+
 const CONSONANT_NAMES = new Map([...BASIC_CONSONANTS, ...DOUBLE_CONSONANTS].map((c) => [c.char, c.name]));
 
 /**
@@ -333,17 +375,53 @@ const LESSON4_WORDS = localize([
   { hangul: '짜다', roman: 'jja-da', meaning: 'to be salty', source: 'extra' },
 ]);
 
+// Words whose blocks don't change each other's sound, so each one is said as it's
+// spelled. No two of them sound alike, which dictation depends on.
+const LESSON5_WORDS = localize([
+  { hangul: '책', roman: 'chaek', meaning: 'book', source: 'core' },
+  { hangul: '산', roman: 'san', meaning: 'mountain', source: 'core' },
+  { hangul: '물', roman: 'mul', meaning: 'water', source: 'core' },
+  { hangul: '밥', roman: 'bap', meaning: 'cooked rice, a meal', source: 'core' },
+  { hangul: '집', roman: 'jip', meaning: 'house, home', source: 'core' },
+  { hangul: '강', roman: 'gang', meaning: 'river', source: 'core' },
+  { hangul: '봄', roman: 'bom', meaning: 'spring (the season)', source: 'core' },
+  { hangul: '국', roman: 'guk', meaning: 'soup', source: 'core' },
+  { hangul: '옷', roman: 'ot', meaning: 'clothes', source: 'core', note: 'ㅅ at the bottom sounds like t.' },
+  { hangul: '꽃', roman: 'kkot', meaning: 'flower', source: 'core', note: 'ㅊ at the bottom sounds like t.' },
+  { hangul: '앞', roman: 'ap', meaning: 'front', source: 'core', note: 'ㅍ at the bottom sounds like p, with no puff of air.' },
+  { hangul: '밖', roman: 'bak', meaning: 'outside', source: 'core', note: 'ㄲ at the bottom sounds like k.' },
+  { hangul: '사람', roman: 'sa-ram', meaning: 'person', source: 'core' },
+  { hangul: '친구', roman: 'chin-gu', meaning: 'friend', source: 'core' },
+  { hangul: '가방', roman: 'ga-bang', meaning: 'bag', source: 'core' },
+  { hangul: '한글', roman: 'han-geul', meaning: 'the Korean alphabet', source: 'core' },
+  { hangul: '곧', roman: 'got', meaning: 'soon', source: 'extra', note: 'One of the few everyday words that really is spelled with ㄷ at the bottom.' },
+  { hangul: '낮', roman: 'nat', meaning: 'daytime', source: 'extra', note: 'ㅈ at the bottom sounds like t.' },
+  { hangul: '끝', roman: 'kkeut', meaning: 'the end', source: 'extra', note: 'ㅌ at the bottom sounds like t, with no puff of air.' },
+  { hangul: '부엌', roman: 'bu-eok', meaning: 'kitchen', source: 'extra', note: 'ㅋ at the bottom sounds like k, with no puff of air.' },
+  { hangul: '빵', roman: 'ppang', meaning: 'bread', source: 'extra' },
+  { hangul: '딸기', roman: 'ttal-gi', meaning: 'strawberry', source: 'extra' },
+  { hangul: '사랑', roman: 'sa-rang', meaning: 'love', source: 'extra' },
+  { hangul: '가족', roman: 'ga-jok', meaning: 'family', source: 'extra' },
+  { hangul: '서울', roman: 'seo-ul', meaning: 'Seoul', source: 'extra' },
+  { hangul: '한국', roman: 'han-guk', meaning: 'South Korea', source: 'extra' },
+]);
+
+// Written three times each and read aloud.
+const HOMEWORK5 = [
+  '산', '물', '밥', '집', '강', '옷', '꽃', '앞', '밖', '책', '사람', '친구', '가방', '한글', '부엌',
+];
+
 export const LESSONS = localize([
   {
     id: '1',
     number: 1,
     title: 'Korean introduction & basic vowels',
     korean: '한글 소개 및 기본 모음 10개',
-    summary: 'Where Hangeul comes from, the 10 basic vowels, and the silent ㅇ that turns a vowel into a syllable.',
+    summary: 'The 10 basic vowels, the silent ㅇ that turns a vowel into a syllable, and how Hangeul letters are built.',
     goals: [
-      'Understand the history, philosophy and structure of Hangeul (한글).',
       'Recognise, pronounce and write the 10 basic vowels in the right stroke order.',
       'Combine the silent placeholder ㅇ with vowels to form syllables and read basic words.',
+      'Understand the history, philosophy and structure of Hangeul (한글).',
     ],
     letterKind: 'vowel',
     letters: BASIC_VOWELS,
@@ -452,21 +530,56 @@ export const LESSONS = localize([
       readAloud: HOMEWORK4,
     },
   },
+  {
+    id: '5',
+    number: 5,
+    title: 'Final consonants',
+    korean: '받침',
+    summary: 'The consonant at the bottom of a block, the seven sounds it can make, and why 낫, 낮, 낯 and 낱 all sound the same.',
+    goals: [
+      'Read and write blocks with a third letter at the bottom, such as 산, 물 and 밥.',
+      'Say the seven final sounds, cutting ㄱ, ㄷ and ㅂ short.',
+      'Know which of the seven sounds a letter makes at the bottom, so 옷 is “ot” and 앞 is “ap”.',
+    ],
+    letterKind: 'final',
+    letters: FINAL_CONSONANTS,
+    words: LESSON5_WORDS,
+    drills: [
+      { id: 'A', title: 'Drill set A', note: 'The seven final sounds', items: ['악', '안', '앋', '알', '암', '압', '앙'] },
+      { id: 'B', title: 'Drill set B', note: 'Only the bottom letter changes', items: ['가', '각', '간', '갇', '갈', '감', '갑', '강'] },
+      { id: 'C', title: 'Drill set C', note: 'Four spellings, one sound', items: ['낫', '낮', '낯', '낱'] },
+      { id: 'D', title: 'Word drill A', note: 'One-block words', items: ['산', '물', '밥', '집', '꽃', '책'] },
+      { id: 'E', title: 'Word drill B', note: 'Two-block words', items: ['사람', '친구', '가방', '딸기', '한국'] },
+    ],
+    worksheet: [
+      ['ㅅ', 'ㅏ', 'ㄴ'], ['ㅁ', 'ㅜ', 'ㄹ'], ['ㅂ', 'ㅏ', 'ㅂ'], ['ㄱ', 'ㅏ', 'ㅇ'],
+      ['ㄱ', 'ㅜ', 'ㄱ'], ['ㅂ', 'ㅗ', 'ㅁ'], ['ㅇ', 'ㅗ', 'ㅅ'], ['ㅇ', 'ㅏ', 'ㅍ'],
+    ],
+    wordWorksheet: ['사람', '친구', '가방', '한글', '딸기', '부엌'],
+    matchWords: ['물', '밥', '책', '꽃', '집'],
+    homework: {
+      sayTimes: 5,
+      writeTimes: 3,
+      writeItems: HOMEWORK5,
+      readAloud: HOMEWORK5,
+    },
+  },
 ]);
 
 /** The five vowels the syllable chart pairs with each consonant. */
 export const CHART_VOWELS = ['ㅏ', 'ㅓ', 'ㅗ', 'ㅜ', 'ㅣ'];
 
-/** “vowel” or “consonant”, for headings and counts. */
+/** “vowel”, “consonant” or “final consonant”, for headings and counts. */
 export function letterNoun(lesson, plural = false) {
   if (lesson.letterKind === 'vowel') return plural ? t('vowels') : t('vowel');
+  if (lesson.letterKind === 'final') return plural ? t('final consonants') : t('final consonant');
   return plural ? t('consonants') : t('consonant');
 }
 
 export const getLesson = (id) => LESSONS.find((l) => l.id === String(id));
 
 // Practice items: one per letter and one per word. A letter item is practised
-// as its open syllable: a vowel with the silent ㅇ (아), a consonant with ㅏ (가).
+// in a block: a vowel with the silent ㅇ (아), a consonant with ㅏ (가), a final under 아 (악).
 export const itemId = (lessonId, kind, hangul) => `${lessonId}:${kind}:${hangul}`;
 
 const wordItem = (lesson, w) => ({
@@ -493,12 +606,30 @@ function reviewItem(lesson, hangul) {
   throw new Error(`Lesson ${lesson.id} reviews ${hangul}, which no earlier lesson teaches.`);
 }
 
-/** Letters (vowels or consonants) as opposed to words. */
+/** Letters (vowels, consonants or finals) as opposed to words. */
 export const isLetterItem = (item) => item.kind !== 'word';
 
-export function lessonItems(lesson) {
+/** What tapping an item says: a word as it is, a letter as letterSay has it, a final in its block (악). */
+export const itemSay = (item) =>
+  isLetterItem(item) && item.kind !== 'final' ? letterSay(item.hangul) : item.syllable;
+
+/** One of the seven final sounds, practised as the block 아 with the letter under it. */
+const finalItem = (lesson, v) => ({
+  id: itemId(lesson.id, 'f', v.char),
+  kind: 'final',
+  lessonId: lesson.id,
+  hangul: v.char,
+  syllable: v.syllable,
+  roman: v.roman,
+  romanAlt: [],
+  hint: v.guide,
+  meaning: `[${v.sound}] ${v.guide}`,
+  letter: v,
+});
+
+function letterItem(lesson, v) {
   const consonant = lesson.letterKind === 'consonant';
-  const letters = lesson.letters.map((v) => ({
+  return {
     id: itemId(lesson.id, consonant ? 'c' : 'v', v.char),
     kind: consonant ? 'consonant' : 'vowel',
     lessonId: lesson.id,
@@ -510,7 +641,12 @@ export function lessonItems(lesson) {
     hint: consonant ? `${v.nameRoman}: ${v.guide}` : t('as in {guide}', { guide: v.guide }),
     meaning: consonant ? `[${v.sound}] ${v.nameRoman}` : `[${v.roman}] ${t('as in {guide}', { guide: v.guide })}`,
     letter: v,
-  }));
+  };
+}
+
+export function lessonItems(lesson) {
+  const toItem = lesson.letterKind === 'final' ? finalItem : letterItem;
+  const letters = lesson.letters.map((v) => toItem(lesson, v));
   const words = lesson.words.map((w) => wordItem(lesson, w));
   const review = (lesson.reviewWords ?? []).map((h) => reviewItem(lesson, h));
   return [...letters, ...words, ...review];

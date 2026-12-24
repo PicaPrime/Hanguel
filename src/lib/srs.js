@@ -1,5 +1,7 @@
-// Spaced repetition with Leitner boxes. A right answer moves an item up a box
-// and pushes its next review further out; a wrong answer sends it back to box 1.
+// Spaced repetition with Leitner boxes. A right answer to an item that is new or
+// due moves it up a box and pushes its next review further out; a wrong answer
+// sends it back to box 1. A right answer before the item is due is extra practice:
+// it can't move the item up, so nothing becomes "known" by repeating it in one sitting.
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -14,6 +16,14 @@ export const emptyRecord = () => ({ box: 0, due: 0, right: 0, wrong: 0, last: 0 
 /** Update one item's record after an answer. `soft` = right, but with help (no box jump). */
 export function grade(record, correct, now = Date.now(), { soft = false } = {}) {
   const r = { ...emptyRecord(), ...record };
+  const early = r.box > 0 && r.due > now;
+  if (correct && early) {
+    r.right += 1;
+    r.last = now;
+    // Keep the review where it was, but never so soon that the learner has only just seen it.
+    r.due = Math.max(r.due, now + INTERVALS[1]);
+    return r;
+  }
   if (correct) {
     r.right += 1;
     r.box = soft ? Math.max(1, r.box) : Math.min(MAX_BOX, r.box + 1);

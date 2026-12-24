@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_ITEMS, BASIC_CONSONANTS, DOUBLE_CONSONANTS, getLesson, lessonItems, letterSay } from '../data/lessons.js';
+import { ALL_ITEMS, BASIC_CONSONANTS, DOUBLE_CONSONANTS, getLesson, itemSay, lessonItems, letterSay } from '../data/lessons.js';
 import { STROKES } from '../data/strokes.js';
-import { decompose, romanize, soundAlike } from './hangul.js';
+import { asHeard, decompose, finalSound, romanize, soundAlike } from './hangul.js';
 import { checkDictation, checkHangul, checkRoman, checkSpeech, explainDifference } from './match.js';
 import { makeQuestion } from './questions.js';
 
@@ -130,6 +130,65 @@ describe('double consonants and words (lesson 4)', () => {
   });
 });
 
+describe('final consonants (lesson 5)', () => {
+  const l = getLesson('5');
+  const l5 = lessonItems(l);
+  const c = (h) => l5.find((i) => i.hangul === h);
+  it('practises each final sound under 아', () => {
+    expect(l.letters.map((x) => c(x.char).syllable).join('')).toBe('악안앋알암압앙');
+    expect(c('ㅇ').roman).toBe('ang');
+  });
+  it('sorts all 16 single finals into the seven sounds', () => {
+    for (const f of l.letters) for (const x of f.spelled) expect(finalSound(x), x).toBe(f.char);
+    expect(l.letters.flatMap((f) => f.spelled)).toHaveLength(16);
+  });
+  it('accepts any letter that makes the sound, alone or in a block', () => {
+    for (const a of ['ㄷ', '앋', '앗', 'ㅊ']) expect(checkHangul(a, c('ㄷ')).status, a).toBe('correct');
+    expect(checkHangul('앗', c('ㄷ')).detail).toBe('앗 makes the same sound as ㄷ here.');
+  });
+  it('names a wrong final by the sound it makes at the bottom', () => {
+    expect(checkHangul('ㅇ', c('ㄴ')).detail).toBe('You typed ㅇ [ng]; this one is ㄴ [n].');
+    expect(checkHangul('안', c('ㅁ')).detail).toBe('The final consonant should be ㅁ, not ㄴ.');
+    expect(checkHangul('아', c('ㅁ')).status).toBe('wrong');
+  });
+  it('says so when a misspelling sounds right', () => {
+    const r = checkHangul('꼿', c('꽃'));
+    expect(r.status).toBe('wrong');
+    expect(r.detail).toMatch(/should be ㅊ, not ㅅ.*sound the same/);
+    expect(checkHangul('꼰', c('꽃')).detail).not.toMatch(/sound the same/);
+  });
+  it('counts a spoken word heard under another spelling', () => {
+    expect(checkSpeech(['낫'], c('낮')).status).toBe('correct');
+    expect(checkSpeech(['난'], c('낮')).status).not.toBe('correct');
+    // A vowel and a final that both sound the same: 벳 for 뱉.
+    expect(checkSpeech(['벳'], { ...c('낮'), hangul: '뱉', syllable: '뱉', speech: [] }).status).toBe('correct');
+    expect(asHeard('옷이')).toBe('옷이'); // the ㅅ moves over: 오시
+  });
+  it('romanizes every word the way the data says', () => {
+    for (const w of l5) {
+      if (w.kind === 'word') expect(romanize(w.hangul)).toBe(w.roman);
+      expect(checkRoman(w.roman, w).status, w.hangul).toBe('correct');
+    }
+  });
+  it('only uses words said the way they are spelled, no two alike', () => {
+    const words = l5.filter((i) => i.kind === 'word').map((i) => i.hangul);
+    expect(new Set(words.map(asHeard)).size).toBe(words.length);
+    for (const w of words) {
+      expect([...w].some((b) => decompose(b).jong), w).toBe(true);
+      [...w].slice(1).forEach((b, i) => {
+        const { jong } = decompose(w[i]);
+        const { cho } = decompose(b);
+        const slides = cho === 'ㅇ' && jong && jong !== 'ㅇ';
+        const changes = 'ㄱㄷㅂ'.includes(finalSound(jong) || '-') || (jong === 'ㄴ' && cho === 'ㄹ') || (jong === 'ㄹ' && cho === 'ㄴ');
+        expect(slides || changes, w).toBeFalsy();
+      });
+    }
+  });
+  it('has a word item behind every worksheet, matching and homework word', () => {
+    for (const w of [...l.wordWorksheet, ...l.matchWords, ...l.homework.writeItems]) expect(c(w)?.kind, w).toBe('word');
+  });
+});
+
 describe('consonant letters (lesson 3)', () => {
   const l3 = lessonItems(getLesson('3'));
   const c = (h) => l3.find((i) => i.hangul === h);
@@ -195,6 +254,9 @@ describe('sounds that can’t be told apart', () => {
 describe('tapping a letter', () => {
   it('plays nothing for the silent ㅇ, and something for every other letter', () => {
     expect(letterSay('ㅇ')).toBe('');
+    // At the bottom of a block ㅇ does have a sound, so Lesson 5's ㅇ is heard.
+    const l5 = lessonItems(getLesson('5'));
+    expect(itemSay(l5.find((i) => i.kind === 'final' && i.hangul === 'ㅇ'))).toBe('앙');
     for (const c of [...BASIC_CONSONANTS, ...DOUBLE_CONSONANTS]) if (c.char !== 'ㅇ') expect(letterSay(c.char)).toBe(c.name);
     expect(letterSay('ㅏ')).toBe('아');
   });

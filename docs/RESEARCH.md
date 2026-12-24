@@ -24,7 +24,7 @@ Sources: [Duolingo UX breakdown, 1 year of daily use](https://uxplanet.org/duoli
 
 **Finding:** reviewing an item just before you would forget it beats cramming. A Leitner box system is the simplest version that still works, and it needs no server.
 
-**What the app does:** every letter and word sits in one of five boxes. A correct answer moves it up a box; a miss sends it back to box 1. Boxes come due after 10 minutes, 1 day, 3 days, 7 days and 16 days. Sessions take due items first, then weak ones, then new ones. Items in box 3 or higher count as "known" and fill in their square on the progress grid. A correct answer given after asking for a hint, or a self-graded "I said it right", counts as a soft pass: the item keeps its box instead of moving up.
+**What the app does:** every letter and word sits in one of five boxes. A correct answer moves a new or due item up a box; a miss sends it back to box 1. A correct answer before the item is due counts as extra practice and doesn't move it, so repeating a letter in one sitting can't make it "known". Boxes come due after 10 minutes, 1 day, 3 days, 7 days and 16 days. Sessions take due items first, then weak ones, then new ones. Items in box 3 or higher count as "known" and fill in their square on the progress grid. A correct answer given after asking for a hint, or a self-graded "I said it right", counts as a soft pass: the item keeps its box instead of moving up.
 
 ## 3. Typing Hangul
 

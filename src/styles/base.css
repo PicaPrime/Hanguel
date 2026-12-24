@@ -18,6 +18,7 @@
   --red: light-dark(#c62a36, #ff8b90);
   --red-wash: light-dark(#fcefef, #2c1b1d);
   --green: light-dark(#1b7445, #72d4a2);
+  --on-green: light-dark(#ffffff, #0d1a13);
   --green-wash: light-dark(#ebf6ef, #18261f);
 
   --ui: 'IBM Plex Sans KR', system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
@@ -499,7 +500,7 @@ a {
 }
 .btn--good {
   background: var(--green);
-  color: #fff;
+  color: var(--on-green);
 }
 .btn--small {
   min-height: 38px;

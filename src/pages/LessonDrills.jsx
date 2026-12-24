@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { MicIcon, PlayIcon, StopIcon } from '../components/Icons.jsx';
 import SpeakCheck from '../components/SpeakCheck.jsx';
-import { letterNoun, letterSay } from '../data/lessons.js';
+import { itemSay, letterNoun } from '../data/lessons.js';
 import { Say, SayBlock, useSayPick, useSilent } from '../components/SayButton.jsx';
 import { num, t, tx } from '../i18n/index.js';
 import { soundAlike } from '../lib/hangul.js';
@@ -245,7 +245,7 @@ function SayEach({ lesson, items, noMic }) {
 
   const pick = (i) => {
     setCurrent(i.hangul);
-    if (letterSay(i.hangul)) say(i.syllable); // the silent ㅇ stays silent
+    if (itemSay(i)) say(i.syllable); // the silent ㅇ stays silent; as a final it's heard
   };
   const count = () => addSaying(lesson.id, current);
 

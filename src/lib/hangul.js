@@ -199,7 +199,27 @@ export function compareBlocks(target, attempt) {
 
 export const ROM_CHO = { ㄱ: 'g', ㄲ: 'kk', ㄴ: 'n', ㄷ: 'd', ㄸ: 'tt', ㄹ: 'r', ㅁ: 'm', ㅂ: 'b', ㅃ: 'pp', ㅅ: 's', ㅆ: 'ss', ㅇ: '', ㅈ: 'j', ㅉ: 'jj', ㅊ: 'ch', ㅋ: 'k', ㅌ: 't', ㅍ: 'p', ㅎ: 'h' };
 export const ROM_JUNG = { ㅏ: 'a', ㅐ: 'ae', ㅑ: 'ya', ㅒ: 'yae', ㅓ: 'eo', ㅔ: 'e', ㅕ: 'yeo', ㅖ: 'ye', ㅗ: 'o', ㅘ: 'wa', ㅙ: 'wae', ㅚ: 'oe', ㅛ: 'yo', ㅜ: 'u', ㅝ: 'wo', ㅞ: 'we', ㅟ: 'wi', ㅠ: 'yu', ㅡ: 'eu', ㅢ: 'ui', ㅣ: 'i' };
-const ROM_JONG = { '': '', ㄱ: 'k', ㄲ: 'k', ㄳ: 'k', ㄴ: 'n', ㄵ: 'n', ㄶ: 'n', ㄷ: 't', ㄹ: 'l', ㄺ: 'k', ㄻ: 'm', ㄼ: 'l', ㄽ: 'l', ㄾ: 'l', ㄿ: 'p', ㅀ: 'l', ㅁ: 'm', ㅂ: 'p', ㅄ: 'p', ㅅ: 't', ㅆ: 't', ㅇ: 'ng', ㅈ: 't', ㅊ: 't', ㅋ: 'k', ㅌ: 't', ㅍ: 'p', ㅎ: 't' };
+export const ROM_JONG = { '': '', ㄱ: 'k', ㄲ: 'k', ㄳ: 'k', ㄴ: 'n', ㄵ: 'n', ㄶ: 'n', ㄷ: 't', ㄹ: 'l', ㄺ: 'k', ㄻ: 'm', ㄼ: 'l', ㄽ: 'l', ㄾ: 'l', ㄿ: 'p', ㅀ: 'l', ㅁ: 'm', ㅂ: 'p', ㅄ: 'p', ㅅ: 't', ㅆ: 't', ㅇ: 'ng', ㅈ: 't', ㅊ: 't', ㅋ: 'k', ㅌ: 't', ㅍ: 'p', ㅎ: 't' };
+
+// The seven sounds a block can end in, each under the letter that stands for it.
+const FINAL_SOUNDS = { k: 'ㄱ', n: 'ㄴ', t: 'ㄷ', l: 'ㄹ', m: 'ㅁ', p: 'ㅂ', ng: 'ㅇ' };
+
+/** The sound a final consonant makes at the bottom of a block: ㅍ → ㅂ, ㅅ → ㄷ. */
+export const finalSound = (jong) => FINAL_SOUNDS[ROM_JONG[jong]] ?? '';
+
+/**
+ * A word with every final consonant written as it sounds: 낮 → 낟, 앞 → 압. Words that come out the same
+ * can't be told apart by ear. A final before a silent ㅇ slides over and keeps its own sound, so it's left alone.
+ */
+export const asHeard = (text) =>
+  [...text]
+    .map((ch, i, all) => {
+      const p = decompose(ch);
+      if (!p?.jong) return ch;
+      if (p.jong !== 'ㅇ' && decompose(all[i + 1])?.cho === 'ㅇ') return ch;
+      return compose(p.cho, p.jung, finalSound(p.jong));
+    })
+    .join('');
 
 /** Letter-by-letter romanization (no sound-change rules), blocks joined with hyphens. */
 export function romanize(text) {
