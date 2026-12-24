@@ -6,10 +6,18 @@ name: Android APK
 
 on:
   workflow_dispatch:
+  # Changes to the Android project itself are built straight away, to catch a broken build early.
+  push:
+    branches: [android-app]
+    paths:
+      - 'android/**'
+      - 'capacitor.config.json'
+      - '.github/workflows/android-apk.yml'
 
 jobs:
   apk:
-    runs-on: ubuntu-latest
+    # This machine comes with the Android SDK (platform 36 and build tools), so nothing is installed here.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -22,8 +30,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-
-      - uses: android-actions/setup-android@v3
 
       - run: npm ci
 
